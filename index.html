@@ -6181,6 +6181,19 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         return texto.toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
 
+    // Copia de un registro con todos sus textos escapados, para armar HTML.
+    // El original queda intacto: los PDF y los mensajes usan el texto tal cual.
+    function _escaparTextos(valor) {
+        if (typeof valor === 'string') return escaparHTML(valor);
+        if (Array.isArray(valor)) return valor.map(_escaparTextos);
+        if (valor && typeof valor === 'object') {
+            const copia = {};
+            Object.keys(valor).forEach(k => { copia[k] = _escaparTextos(valor[k]); });
+            return copia;
+        }
+        return valor;
+    }
+
     // Devuelve una URL de logo segura para usar en src="".
     // Solo permite https:// y data:image/... (imágenes reales).
     // Bloquea javascript:, data:text/html y cualquier esquema raro que
@@ -6794,7 +6807,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         return `<a href="https://api.whatsapp.com/send?phone=${num}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:#25D366;font-size:12.5px;font-weight:800;text-decoration:none;">💬 Escribinos por WhatsApp</a>`;
     }
 
-    function generarHTMLCliente(regEncontrado, container, conf) {
+    function generarHTMLCliente(regOriginal, container, confOriginal) {
+        const regEncontrado = _escaparTextos(regOriginal);
+        const conf = Object.assign(_escaparTextos(confOriginal), { logo: confOriginal.logo }); // logoSeguro ya escapa
         const nombreTaller = conf.nombreTaller || "Servicio Técnico";
         const subtitulo = conf.subtitulo || "Seguimiento de Equipo";
         const logoHtml = conf.logo
@@ -6879,7 +6894,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 <p style="margin:0;font-size:14px;color:var(--slate-600);line-height:1.6;">${obsTexto}</p>
             </div>` : '';
 
-        registros = [regEncontrado];
+        registros = [regOriginal];
 
         // Si la orden ya fue entregada Y no quedó saldo pendiente, no se muestra el
         // seguimiento: se reemplaza por una confirmación profesional con la marca del taller.
@@ -6888,7 +6903,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const _estadoOrden = (regEncontrado.estado || '').toString();
         const _estaEntregado = (_estadoOrden === 'Entregado' || _estadoOrden.toLowerCase().startsWith('entregado'));
         if (_estaEntregado && saldoPendiente <= 0) {
-            window._reciboPublicoData = { r: regEncontrado, conf: conf };
+            window._reciboPublicoData = { r: regOriginal, conf: confOriginal };
             const tieneRecibo = typeof window.jspdf !== 'undefined';
             const esVenta = !!regEncontrado.esVentaRapida;
             const tituloEntrega = esVenta ? 'Compra registrada' : 'Equipo entregado';
@@ -7027,7 +7042,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         .catch(() => { generarHTMLPresupuestoCliente(p, container, { nombreTaller: 'Servicio Técnico' }); });
     }
 
-    function generarHTMLPresupuestoCliente(p, container, conf) {
+    function generarHTMLPresupuestoCliente(presOriginal, container, confOriginal) {
+        const p = _escaparTextos(presOriginal);
+        const conf = Object.assign(_escaparTextos(confOriginal), { logo: confOriginal.logo }); // logoSeguro ya escapa
         const nombreTaller = conf.nombreTaller || 'Servicio Técnico';
         const subtitulo = conf.subtitulo || 'Presupuesto';
         const logoHtml = conf.logo
@@ -7103,8 +7120,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             </div>` : '';
 
         // Guardar presupuesto en variable global para poder generar PDF
-        window._presupuestoClienteData = p;
-        window._presupuestoClienteConf = conf;
+        window._presupuestoClienteData = presOriginal;
+        window._presupuestoClienteConf = confOriginal;
 
         // ── Confirmación del cliente desde el link ────────────────────────
         // Si el presupuesto ya tiene respuesta (o lo cambió el taller a mano)
@@ -8276,7 +8293,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         // Van declaradas afuera de checkAccess() porque también las usa
         // grantAccess(), que es otra función.
 
-        const doLogin = (emailFinal) => {
+        // alternativas: otros emails posibles de la misma cuenta, por si el primero no es
+        // el que tiene hoy en Firebase Auth (ver continuarLogin).
+        const doLogin = (emailFinal, alternativas = []) => {
             if (u !== 'admin') localStorage.setItem('st_login_wa', u);
             if (remember) localStorage.setItem('st_session_recordada', '1');
             else localStorage.removeItem('st_session_recordada');
@@ -8317,6 +8336,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     appIniciada = false;
                 })
                 .catch((error) => {
+                    const credencialInvalida = ['auth/user-not-found', 'auth/wrong-password', 'auth/invalid-credential', 'auth/invalid-login-credentials'].includes(error && error.code);
+                    if (credencialInvalida && alternativas.length) {
+                        return doLogin(alternativas[0], alternativas.slice(1));
+                    }
                     ocultarLoader();
                     loginIntentos++;
                     localStorage.setItem('st_login_intentos', loginIntentos);
@@ -8351,20 +8374,19 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             } else if (isEmail) {
                 doLogin(u);
             } else {
-                try {
-                    db.ref('solicitudes_registro/' + u + '/authEmail').once('value')
-                        .then(snap => {
-                            const emailGuardado = snap.val();
-                            if (emailGuardado) {
-                                doLogin(emailGuardado);
-                            } else {
-                                doLogin(u + '@mitallerweb.com');
-                            }
-                        })
-                        .catch(() => doLogin(u + '@mitallerweb.com'));
-                } catch(e) {
-                    doLogin(u + '@mitallerweb.com');
-                }
+                // El email de la cuenta puede estar en la solicitud (se registró solo o lo
+                // cargó el admin al crear la licencia) o en su ficha (lo cargó después).
+                // Sin solicitud, la cuenta también puede seguir con el email interno.
+                const leerEmail = (ruta) => db.ref(ruta + '/' + u + '/authEmail').once('value')
+                    .then(snap => String(snap.val() || '').trim().toLowerCase())
+                    .catch(() => '');
+                Promise.all([leerEmail('solicitudes_registro'), leerEmail('usuarios_registrados')])
+                    .then(([emailSolicitud, emailFicha]) => {
+                        const emails = [emailSolicitud, emailFicha];
+                        if (!emailSolicitud) emails.push(u + '@mitallerweb.com');
+                        const unicos = emails.filter((e, i) => e && emails.indexOf(e) === i);
+                        doLogin(unicos[0], unicos.slice(1));
+                    });
             }
         };
 
@@ -10437,7 +10459,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
     function guardarCuentaSeguridad() {
         const newP = document.getElementById('newPass').value.trim();
-        const nEmail = _emailRecuperacionBloqueado ? '' : document.getElementById('confEmailRecuperacion').value.trim();
+        const nEmail = _emailRecuperacionBloqueado ? '' : document.getElementById('confEmailRecuperacion').value.trim().toLowerCase();
         if (nEmail && !nEmail.includes('@')) {
             showToast('⚠️ El email de recuperación no es válido', '#dc2626');
             return;
@@ -10453,14 +10475,22 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         // Cuentas creadas por el admin desde Licencias arrancan con un email
         // FALSO en Firebase Auth ({whatsapp}@mitallerweb.com): este es el lugar
         // donde el taller carga su email real para que "Olvidé mi clave" funcione.
-        const cambiarEmail = hayEmailNuevo ? authUser.updateEmail(nEmail) : Promise.resolve();
-        cambiarEmail
-            .then(() => {
-                if (hayEmailNuevo) {
-                    showToast('EMAIL ACTUALIZADO ✅', '#059669');
-                    return db.ref(fbPathPerfil()).update({ authEmail: nEmail });
-                }
-            })
+        const guardarEmailEnFicha = () => db.ref(fbPathPerfil()).update({ authEmail: nEmail });
+        const cambiarEmail = () => authUser.updateEmail(nEmail).then(
+            () => guardarEmailEnFicha().catch(err => {
+                // Si la ficha no se pudo guardar, la cuenta vuelve al email anterior:
+                // con un email distinto en cada lado el taller se queda sin acceso.
+                return authUser.updateEmail(emailActual).catch(() => {}).then(() => { throw err; });
+            }).then(() => showToast('EMAIL ACTUALIZADO ✅', '#059669')),
+            err => {
+                if (err.code !== 'auth/operation-not-allowed') throw err;
+                // El proyecto exige confirmar el email nuevo antes de cambiarlo.
+                return authUser.verifyBeforeUpdateEmail(nEmail)
+                    .then(guardarEmailEnFicha)
+                    .then(() => alert('📧 Te enviamos un email a ' + nEmail + '.\n\nAbrí el enlace para confirmarlo. Hasta entonces seguís entrando igual que siempre.'));
+            }
+        );
+        (hayEmailNuevo ? cambiarEmail() : Promise.resolve())
             .then(() => newP ? authUser.updatePassword(newP) : null)
             .then(() => {
                 ocultarLoader();
@@ -17110,7 +17140,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function crearLicencia() {
         const wa = document.getElementById('new-user-wa').value.replace(/\D/g, '');
         if(wa.length < 10) { showToast("Número inválido", "#dc2626"); return; }
-        const emailCliente = document.getElementById('new-user-email').value.trim();
+        const emailCliente = document.getElementById('new-user-email').value.trim().toLowerCase();
         if (emailCliente && !emailCliente.includes('@')) {
             showToast("El email ingresado no es válido", "#dc2626");
             return;
@@ -17128,8 +17158,21 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             const diasDuracion = tipoLicencia === 'prueba' ? (window.DIAS_PRUEBA || 15) : (plan === 'anual' ? 365 : 30);
             const expiracion = Date.now() + diasDuracion * 24 * 60 * 60 * 1000;
 
-            secondaryApp.auth().createUserWithEmailAndPassword(emailFalso, pwd)
-            .then(() => {
+            let cuentaNueva = null;
+            Promise.all([
+                db.ref('usuarios_registrados/' + wa).once('value'),
+                db.ref('solicitudes_registro/' + wa + '/authEmail').once('value')
+            ]).then(([snapFicha, snapSolicitud]) => {
+                if (snapFicha.exists() || snapSolicitud.exists()) {
+                    const e = new Error('Ese número ya tiene un taller o un registro pendiente.');
+                    e.code = 'mtw/numero-en-uso';
+                    throw e;
+                }
+                // Con email del cliente, la cuenta nace directamente con ese email.
+                return secondaryApp.auth().createUserWithEmailAndPassword(emailCliente || emailFalso, pwd);
+            })
+            .then((cred) => {
+                cuentaNueva = cred.user;
                 const pathUsuario = 'usuarios_registrados/' + wa;
                 const datosUsuario = {
                     whatsapp: wa,
@@ -17137,7 +17180,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     estado: "activo",
                     tipoLicencia: tipoLicencia,
                     fechaExpiracion: expiracion,
-                    tokenSesion: ""
+                    tokenSesion: "",
+                    uid: cuentaNueva.uid // cuenta a la que pertenece el taller
                 };
                 // planTipo es solo informativo (mensual/anual) y no afecta el
                 // bloqueo por vencimiento, que sigue dependiendo únicamente
@@ -17146,7 +17190,21 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 // El email real del cliente se carga ACÁ, al crear la licencia
                 // — no lo puede cambiar el cliente después desde Mi Perfil.
                 if (emailCliente) datosUsuario.authEmail = emailCliente;
-                db.ref(pathUsuario).set(datosUsuario).then(() => {
+                const altas = { [pathUsuario]: datosUsuario };
+                if (emailCliente) {
+                    // Igual que en el registro automático: el ingreso por número y
+                    // "Olvidé mi clave" buscan el email en la solicitud.
+                    altas['solicitudes_registro/' + wa] = {
+                        whatsapp: wa,
+                        authEmail: emailCliente,
+                        fecha: datosUsuario.fechaAlta,
+                        timestamp: Date.now(),
+                        tipo: 'alta-admin',
+                        estado: 'activado'
+                    };
+                }
+                return db.ref().update(altas).then(() => {
+                    cuentaNueva = null; // ya quedó guardada: un error posterior no la borra
                     secondaryApp.auth().signOut();
                     let msj = `¡Hola! Tu sistema de gestión Mi Taller Web ya está activado.\n\n🌐 *Enlace:* ${window.location.href}\n👤 *Usuario:* ${wa}\n🔑 *Clave:* ${pwd}\n\nIngresá ahora para cambiar tu clave y cargar tu logo.`;
                     window.open(`https://api.whatsapp.com/send?phone=${wa}&text=${encodeURIComponent(msj)}`, '_blank');
@@ -17156,7 +17214,13 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 });
             }).catch(err => {
                 ocultarLoader();
-                if (err && err.code === 'auth/email-already-in-use') {
+                // Si la cuenta se creó pero la ficha no se guardó, no dejarla suelta.
+                if (cuentaNueva) cuentaNueva.delete().catch(() => {});
+                if (err && err.code === 'mtw/numero-en-uso') {
+                    showToast('⚠️ ' + err.message, '#dc2626');
+                } else if (err && err.code === 'auth/email-already-in-use' && emailCliente) {
+                    showToast('⚠️ Ese email ya lo usa otra cuenta. Probá con otro.', '#dc2626');
+                } else if (err && err.code === 'auth/email-already-in-use') {
                     showToast("⚠️ Ese número ya existe en Firebase Authentication (aunque no tenga licencia activa en la app) — probablemente se borró antes sin borrar también al usuario en Authentication → Users.", "#dc2626");
                 } else {
                     showToast("Error: " + (err && (err.message || err.code) || "fallo desconocido"), "#dc2626");
@@ -17328,7 +17392,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                         venceHtml = `<div style="font-size:11px;">${fechaExp}</div><div class="${claseD}">${diasRestantes} día${diasRestantes !== 1 ? 's' : ''} restante${diasRestantes !== 1 ? 's' : ''}</div>`;
                     }
                 } else {
-                    venceHtml = u.fechaAlta ? `<div style="font-size:11px; color:var(--gray-600);">${u.fechaAlta.split(',')[0]}</div>` : '-';
+                    venceHtml = u.fechaAlta ? `<div style="font-size:11px; color:var(--gray-600);">${escaparHTML(String(u.fechaAlta).split(',')[0])}</div>` : '-';
                 }
 
                 const btnSuspender = u.estado !== 'suspendido'
@@ -17348,7 +17412,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                         <td style="padding:10px 8px;">
                             <b style="font-size:12px;">${escaparHTML(u.whatsapp || u.id)}</b>
                             ${u.authEmail ? `<div style="font-size:10px;color:var(--gray-500);">${escaparHTML(u.authEmail)}</div>` : ''}
-                            <div style="font-size:10px;color:var(--gray-500);margin-top:2px;">📅 ${u.fechaAlta ? u.fechaAlta.split(',')[0] : '—'}</div>
+                            <div style="font-size:10px;color:var(--gray-500);margin-top:2px;">📅 ${u.fechaAlta ? escaparHTML(String(u.fechaAlta).split(',')[0]) : '—'}</div>
                             <div style="font-size:10px;color:${u.ultimoIngreso ? '#4b5563' : 'var(--gray-300)'};">🕐 ${u.ultimoIngreso ? tiempoRelativo(u.ultimoIngreso) : 'Sin registro'}</div>
                         </td>
                         <td style="padding:10px 8px;">${badgeHtml}</td>
@@ -17608,7 +17672,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         if (_licTipoActual === 'permanente') updates.planTipo = _licPlanActual;
 
         const inputEmailLic = document.getElementById('licEmailRecuperacion');
-        const emailCliente = inputEmailLic.value.trim();
+        const emailCliente = inputEmailLic.value.trim().toLowerCase();
         if (emailCliente && !emailCliente.includes('@')) {
             ocultarLoader();
             showToast('El email ingresado no es válido', '#f59e0b');
@@ -17893,28 +17957,35 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
             const confirmacion = confirm(
                 "⚠️ ATENCIÓN — ACCIÓN IRREVERSIBLE\n\n" +
-                "Esto SOBRESCRIBIRÁ todos los datos actuales con los del backup.\n\n" +
+                "Esto SOBRESCRIBIRÁ los datos de los talleres incluidos en el backup.\n\n" +
                 "Archivo: " + file.name + "\n\n" +
                 "¿Estás completamente seguro?"
             );
             if (!confirmacion) { input.value = ''; return; }
 
-            const dobleConfirm = confirm("🔴 ÚLTIMA CONFIRMACIÓN\n\nTodos los datos actuales serán reemplazados.\n¿Continuar con la restauración?");
+            const dobleConfirm = confirm("🔴 ÚLTIMA CONFIRMACIÓN\n\nLos datos actuales de esos talleres serán reemplazados.\n¿Continuar con la restauración?");
             if (!dobleConfirm) { input.value = ''; return; }
 
             mostrarLoader("Restaurando backup... no cierres la app");
 
             fbUser.getIdToken(true).then(() => {
+                // Las reglas dan permiso por taller, no sobre la rama entera: se restaura
+                // taller por taller. Los que no están en el backup quedan como están.
                 const promesas = [];
-
-                if (data.reparaciones) promesas.push(db.ref('reparaciones').set(data.reparaciones));
-                if (data.reparaciones_archivadas) promesas.push(db.ref('reparaciones_archivadas').set(data.reparaciones_archivadas));
-                if (data.reparaciones_usuarios) promesas.push(db.ref('reparaciones_usuarios').set(data.reparaciones_usuarios));
-                if (data.reparaciones_archivadas_usuarios) promesas.push(db.ref('reparaciones_archivadas_usuarios').set(data.reparaciones_archivadas_usuarios));
-                if (data.stock) promesas.push(db.ref('stock').set(data.stock));
-                if (data.stock_usuarios) promesas.push(db.ref('stock_usuarios').set(data.stock_usuarios));
-                if (data.usuarios_registrados) promesas.push(db.ref('usuarios_registrados').set(data.usuarios_registrados));
-                if (data.configuracion) promesas.push(db.ref('configuracion').set(data.configuracion));
+                ['reparaciones', 'reparaciones_archivadas', 'stock'].forEach(rama => {
+                    if (data[rama]) promesas.push(db.ref(rama).set(data[rama]));
+                });
+                ['reparaciones_usuarios', 'reparaciones_archivadas_usuarios', 'stock_usuarios'].forEach(rama => {
+                    Object.keys(data[rama] || {}).forEach(wa => promesas.push(db.ref(rama + '/' + wa).set(data[rama][wa])));
+                });
+                Object.keys(data.usuarios_registrados || {}).forEach(wa => {
+                    // La ficha conserva la cuenta a la que pertenece si el backup es anterior a ese dato.
+                    const ref = db.ref('usuarios_registrados/' + wa);
+                    promesas.push(ref.child('uid').once('value').then(snap =>
+                        ref.set(Object.assign({}, snap.exists() ? { uid: snap.val() } : {}, data.usuarios_registrados[wa]))));
+                });
+                // El backup solo trae configuracion/admin: precios y límites no se tocan.
+                if (data.configuracion && data.configuracion.admin) promesas.push(db.ref('configuracion/admin').set(data.configuracion.admin));
 
                 return Promise.all(promesas);
             }).then(() => {
@@ -18685,7 +18756,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 html += '<div style="background:#fff;border:1px solid #fecaca;border-left:4px solid var(--danger);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12px;">'
                     + '<div style="font-weight:800;color:var(--red-700);word-break:break-word;">' + escaparHTML(e.mensaje || '(sin mensaje)') + '</div>'
                     + '<div style="color:var(--gray-600);margin-top:4px;">👤 ' + escaparHTML(e.usuario || '?') + ' · 📅 ' + escaparHTML(e.fecha || '') + ' · ' + estado + '</div>'
-                    + (e.linea ? '<div style="color:var(--gray-600);">📍 línea ' + e.linea + ':' + (e.columna || 0) + '</div>' : '')
+                    + (e.linea ? '<div style="color:var(--gray-600);">📍 línea ' + escaparHTML(e.linea) + ':' + escaparHTML(e.columna || '0') + '</div>' : '')
                     + (e.stack ? '<details style="margin-top:5px;"><summary style="cursor:pointer;color:#2563eb;">ver stack</summary><pre style="white-space:pre-wrap;word-break:break-word;font-size:11px;color:var(--gray-700);background:var(--gray-50);padding:6px;border-radius:6px;margin-top:4px;">' + escaparHTML(e.stack) + '</pre></details>' : '')
                     + (e.ua ? '<div style="color:var(--gray-500);margin-top:4px;font-size:11px;word-break:break-word;">' + escaparHTML(e.ua) + '</div>' : '')
                     + '</div>';
