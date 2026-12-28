@@ -3548,14 +3548,22 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
          <select id="confPais">
           <option value="AR">🇦🇷 Argentina ($ ARS)</option>
           <option value="BO">🇧🇴 Bolivia (Bs. BOB)</option>
+          <option value="BR">🇧🇷 Brasil (R$ BRL)</option>
           <option value="CL">🇨🇱 Chile ($ CLP)</option>
           <option value="CO">🇨🇴 Colombia ($ COP)</option>
+          <option value="CR">🇨🇷 Costa Rica (₡ CRC)</option>
+          <option value="CU">🇨🇺 Cuba ($ CUP)</option>
           <option value="EC">🇪🇨 Ecuador ($ USD)</option>
+          <option value="SV">🇸🇻 El Salvador ($ USD)</option>
           <option value="ES">🇪🇸 España (€ EUR)</option>
           <option value="GT">🇬🇹 Guatemala (Q GTQ)</option>
+          <option value="HN">🇭🇳 Honduras (L HNL)</option>
           <option value="MX">🇲🇽 México ($ MXN)</option>
+          <option value="NI">🇳🇮 Nicaragua (C$ NIO)</option>
+          <option value="PA">🇵🇦 Panamá ($ USD)</option>
           <option value="PY">🇵🇾 Paraguay (₲ PYG)</option>
           <option value="PE">🇵🇪 Perú (S/ PEN)</option>
+          <option value="PR">🇵🇷 Puerto Rico ($ USD)</option>
           <option value="DO">🇩🇴 Rep. Dominicana ($ DOP)</option>
           <option value="UY">🇺🇾 Uruguay ($ UYU)</option>
           <option value="VE">🇻🇪 Venezuela (Bs. VES)</option>
@@ -4201,7 +4209,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
           <div><label>N° Presupuesto</label><input type="text" id="pres-nro" readonly style="background:var(--slate-100);"></div>
           <div><label>Fecha</label><input type="text" id="pres-fecha" readonly style="background:var(--slate-100);"></div>
           <div><label>Cliente</label><input type="text" id="pres-cliente" placeholder="Nombre del cliente"></div>
-          <div><label>WhatsApp</label><input type="tel" inputmode="numeric" id="pres-tel" placeholder="549..."></div>
+          <div><label>WhatsApp</label><input type="tel" inputmode="tel" id="pres-tel" placeholder="549..."></div>
           <div style="position:relative;">
             <label>Equipo / Dispositivo</label>
             <div class="custom-picker-btn" id="pres-equipo-btn" onclick="openPresPickerEquipo()">
@@ -4921,7 +4929,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         </ul>
         <b>A. Formulario de Ingreso de Equipo</b>
         <ul>
-         <li><b>Cliente y WhatsApp:</b> Escribí el nombre del cliente. El número de WhatsApp debe incluir el código de país sin el "+", por ejemplo: <b>5491145678900</b>. El sistema usa ese número para enviar mensajes automáticos.</li>
+         <li><b>Cliente y WhatsApp:</b> Escribí el nombre del cliente. El número de WhatsApp podés escribirlo como lo usás en tu país (el que elegiste en Mi Perfil) o completo con el código de país, por ejemplo: <b>5491145678900</b>. Si el cliente es de otro país, escribilo completo. El sistema usa ese número para enviar mensajes automáticos.</li>
          <li><b>Equipo, Marca y Modelo:</b> Completá estos tres campos para identificar claramente el dispositivo. El autocompletado aprende de los equipos que ya ingresaste.</li>
          <li><b>IMEI:</b> Opcional pero recomendado. Te protege ante cualquier reclamo legal o confusión de equipos.</li>
          <li><b>PIN / Patrón de desbloqueo:</b> Guardalo acá para no perderlo. Usá el ícono del candado 🔒 para registrar también el <b>Costo del Repuesto</b> (privado, no aparece en el ticket del cliente).</li>
@@ -5149,7 +5157,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <p>Accedé desde el botón <b>👤 MI PERFIL</b> en la barra superior (en el celular: menú <b>☰ → Mi Perfil</b>). Está ordenado en secciones y los cambios se aplican al tocar <b>GUARDAR</b>.</p>
         <ul>
          <li><b>🔑 Licencia:</b> Tu estado, los días restantes y el botón para renovar.</li>
-         <li><b>🏪 Datos del taller:</b> Logo (JPG o PNG), nombre, subtítulo, el <b>WhatsApp en ticket</b> (el número que aparece en el pie del ticket para que el cliente te contacte) y el <b>País / Moneda</b> para el formato de moneda y fechas.</li>
+         <li><b>🏪 Datos del taller:</b> Logo (JPG o PNG), nombre, subtítulo, el <b>WhatsApp en ticket</b> (el número que aparece en el pie del ticket para que el cliente te contacte) y el <b>País / Moneda</b> para el formato de moneda, fechas y números de WhatsApp.</li>
          <li><b>📄 Documentos:</b> Los <b>términos y condiciones</b> (garantía o condiciones generales) que aparecen al pie de cada PDF.</li>
          <li><b>💬 Mensajes de WhatsApp:</b> Los textos que se envían a tus clientes, ya listos para usar y editables (ver abajo).</li>
          <li><b>⚙️ Configuración:</b> Email de recuperación, <b>Nueva Clave</b>, <b>Cerrar sesión</b> y, en la zona de peligro, <b>Eliminar mi cuenta</b> (borra todo, sin vuelta atrás).</li>
@@ -5982,12 +5990,19 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         return _scriptsCargados[url];
     }
 
+    // Deja con barras las fechas guardadas con guiones (28-12-2026). Los talleres con
+    // país Chile las guardaban así, y todo el sistema separa día/mes/año por barras.
+    function _fechaConBarras(f) {
+        return String(f || '').replace(/^\s*(\d{1,2})-(\d{1,2})-(\d{4})/, '$1/$2/$3');
+    }
+
     // ── Configuración regional dinámica ────────────────────────────────────────
+    // dateLocale tiene que escribir la fecha como día/mes/año con barras (es-CL usa guiones).
     const _PAISES = {
         AR: { locale: 'es-AR', currency: 'ARS', dateLocale: 'es-AR' },
         MX: { locale: 'es-MX', currency: 'MXN', dateLocale: 'es-MX' },
         CO: { locale: 'es-CO', currency: 'COP', dateLocale: 'es-CO' },
-        CL: { locale: 'es-CL', currency: 'CLP', dateLocale: 'es-CL' },
+        CL: { locale: 'es-CL', currency: 'CLP', dateLocale: 'es-AR' },
         UY: { locale: 'es-UY', currency: 'UYU', dateLocale: 'es-UY' },
         PE: { locale: 'es-PE', currency: 'PEN', dateLocale: 'es-PE' },
         VE: { locale: 'es-VE', currency: 'VES', dateLocale: 'es-VE' },
@@ -5997,6 +6012,17 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         GT: { locale: 'es-GT', currency: 'GTQ', dateLocale: 'es-GT' },
         DO: { locale: 'es-DO', currency: 'DOP', dateLocale: 'es-DO' },
         ES: { locale: 'es-ES', currency: 'EUR', dateLocale: 'es-ES' },
+        BR: { locale: 'pt-BR', currency: 'BRL', dateLocale: 'pt-BR' },
+        SV: { locale: 'es-SV', currency: 'USD', dateLocale: 'es-SV' },
+        HN: { locale: 'es-HN', currency: 'HNL', dateLocale: 'es-HN' },
+        NI: { locale: 'es-NI', currency: 'NIO', dateLocale: 'es-NI' },
+        CU: { locale: 'es-CU', currency: 'CUP', dateLocale: 'es-CU' },
+        // Estos tres usan el formato de un país vecino a propósito: es-PA y es-PR
+        // escriben la fecha como mes/día, y es-CR separa los miles con un espacio
+        // que parseMoney no entiende.
+        CR: { locale: 'es-GT', currency: 'CRC', dateLocale: 'es-GT' },
+        PA: { locale: 'es-SV', currency: 'USD', dateLocale: 'es-SV' },
+        PR: { locale: 'es-SV', currency: 'USD', dateLocale: 'es-SV' },
     };
     window._paisActual = 'AR';
     let fmt = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 0 });
@@ -6005,12 +6031,116 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function aplicarLocale(pais) {
         const cfg = _PAISES[pais] || _PAISES['AR'];
         window._paisActual = pais;
-        _localeActual = cfg.locale;
+        _localeActual = cfg.dateLocale;
         fmt = new Intl.NumberFormat(cfg.locale, { style: 'currency', currency: cfg.currency, minimumFractionDigits: 0 });
         window.fmt = fmt;
+        const ejemplo = pais === 'AR' || !_TEL_PAISES[pais] ? '549...' : _TEL_PAISES[pais].cod + '...';
+        ['tel', 'pres-tel', 'confWappTicket'].forEach(id => {
+            const campo = document.getElementById(id);
+            if (campo) campo.placeholder = (id === 'confWappTicket' ? 'Ej: ' : '') + ejemplo;
+        });
     }
     window.fmt = fmt;
     window.aplicarLocale = aplicarLocale;
+
+    // ── Números de WhatsApp por país ───────────────────────────────────────────
+    // cod: código de país. movil: cómo es un celular sin el código ni el 0 inicial.
+    const _TEL_PAISES = {
+        AR: { cod: '54',  movil: /^9[1-3]\d{9}$/ },
+        BO: { cod: '591', movil: /^[67]\d{7}$/ },
+        BR: { cod: '55',  movil: /^(?:[14689][1-9]|2[12478]|3[1-578]|5[13-5]|7[13-579])(?:9\d{8}|[6-9]\d{7})$/ },
+        CL: { cod: '56',  movil: /^9\d{8}$/ },
+        CO: { cod: '57',  movil: /^3\d{9}$/ },
+        CR: { cod: '506', movil: /^[5-8]\d{7}$/ },
+        CU: { cod: '53',  movil: /^[56]\d{7}$/ },
+        DO: { cod: '1',   movil: /^8[024]9\d{7}$/ },
+        EC: { cod: '593', movil: /^9\d{8}$/ },
+        ES: { cod: '34',  movil: /^[67]\d{8}$/ },
+        GT: { cod: '502', movil: /^[3-5]\d{7}$/ },
+        HN: { cod: '504', movil: /^[37-9]\d{7}$/ },
+        MX: { cod: '52',  movil: /^[2-9]\d{9}$/ },
+        NI: { cod: '505', movil: /^[5-8]\d{7}$/ },
+        PA: { cod: '507', movil: /^6\d{7}$/ },
+        PE: { cod: '51',  movil: /^9\d{8}$/ },
+        PR: { cod: '1',   movil: /^(?:787|939)\d{7}$/ },
+        PY: { cod: '595', movil: /^9\d{8}$/ },
+        SV: { cod: '503', movil: /^[5-7]\d{7}$/ },
+        UY: { cod: '598', movil: /^9\d{7}$/ },
+        VE: { cod: '58',  movil: /^4\d{9}$/ },
+    };
+
+    // Devuelve el número completo si `n` (sin código de país) es un celular de `pais`; si no, ''.
+    function _celularDe(pais, n) {
+        n = n.replace(/^0+/, '');
+        if (pais === 'AR') {
+            // WhatsApp pide 54 + 9 + área + número, sin el 15.
+            if (/^9(\d{10}|\d{12})$/.test(n)) n = n.slice(1);
+            if (n.length === 12) n = n.replace(/^(11)15(\d{8})$|^(\d{3})15(\d{7})$|^(\d{4})15(\d{6})$/, '$1$2$3$4$5$6');
+            n = '9' + n;
+        } else if (pais === 'MX') {
+            n = n.replace(/^4[45](\d{10})$/, '$1'); // viejos 044 / 045
+        } else if (pais === 'DO' || pais === 'PR') {
+            n = n.replace(/^1(\d{10})$/, '$1');
+        }
+        const p = _TEL_PAISES[pais];
+        return p.movil.test(n) ? p.cod + n : '';
+    }
+
+    // Reconoce un número que ya trae el código de cualquiera de los países de la tabla.
+    function _celularConCodigo(d) {
+        // El selector de registro usa 1809 / 1787 como código, y queda el área repetida.
+        d = d.replace(/^1(?:809|787)((?:809|829|849|787|939)\d{7})$/, '1$1');
+        if (/^521[2-9]\d{9}$/.test(d)) return d; // México con el 1 viejo: se respeta como está
+        for (const pais in _TEL_PAISES) {
+            const cod = _TEL_PAISES[pais].cod;
+            const num = d.startsWith(cod) && _celularDe(pais, d.slice(cod.length));
+            if (num) return num;
+        }
+        return '';
+    }
+
+    // Convierte un teléfono, escrito como sea, al número que usan los links de WhatsApp.
+    // `pais` es el del taller: solo se usa si el teléfono no trae código de país.
+    // Devuelve { numero, valido }. Con valido = false no se reconoció el formato y
+    // `numero` es el mejor intento ('' si no había dígitos).
+    // Es solo para armar links: NO usar para identificar talleres ni para iniciar sesión.
+    function normalizarWhatsApp(tel, pais) {
+        const texto = String(tel || '').trim();
+        let d = texto.replace(/\D/g, '');
+        if (!d) return { numero: '', valido: false };
+        if (!_TEL_PAISES[pais]) pais = 'AR';
+
+        if (/^\(?\+/.test(texto) || d.startsWith('00')) {
+            d = d.replace(/^0+/, '');
+            const num = _celularConCodigo(d);
+            return { numero: num || d, valido: !!num };
+        }
+        const num = _celularDe(pais, d) || (d[0] !== '0' && _celularConCodigo(d));
+        if (num) return { numero: num, valido: true };
+
+        // Formato desconocido (un fijo, otro país, le falta un dígito...)
+        const cod = _TEL_PAISES[pais].cod;
+        d = d.replace(/^0+/, '');
+        if (!d.startsWith(cod) || d.length < cod.length + 7) {
+            if (d.length >= 11) return { numero: d, valido: false }; // ya trae otro código de país
+            d = cod + d;
+        }
+        if (pais === 'AR') d = d.replace(/^54(?!9)/, '549');
+        return { numero: d, valido: false };
+    }
+    function numeroWhatsApp(tel, pais) {
+        return normalizarWhatsApp(tel, pais || window._paisActual).numero;
+    }
+
+    // País de un taller que todavía no lo eligió en Mi Perfil, según el número de su cuenta.
+    function _paisDeCuenta(usuario) {
+        const d = String(usuario || '').replace(/\D/g, '');
+        if (/^1(787|939)/.test(d)) return 'PR';
+        if (/^1(809|829|849)/.test(d)) return 'DO';
+        return Object.keys(_TEL_PAISES).find(p => _TEL_PAISES[p].cod !== '1' && d.startsWith(_TEL_PAISES[p].cod)) || 'AR';
+    }
+    window.normalizarWhatsApp = normalizarWhatsApp;
+    window.numeroWhatsApp = numeroWhatsApp;
 
     function _fmtFecha(date, opts) {
         return date.toLocaleDateString(_localeActual, opts || {});
@@ -6267,7 +6397,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
     function parseFechaAR(fechaStr) {
         if (!fechaStr) return new Date();
-        let partes = fechaStr.split(',');
+        let partes = _fechaConBarras(fechaStr).split(',');
         let fechaPartes = partes[0].trim().split('/');
         if (fechaPartes.length !== 3) return new Date();
         return new Date(fechaPartes[2], parseInt(fechaPartes[1]) - 1, fechaPartes[0], ...((partes[1]||"00:00").trim().split(':')));
@@ -6353,8 +6483,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             const conf = snap.val() || {};
             const nombreTaller = conf.nombreTaller || "nuestro taller";
             
-            let num = String(r.tel).replace(/\D/g, ''); 
-            if (!num.startsWith('54')) num = '549' + num;
+            const num = numeroWhatsApp(r.tel);
 
             let equipoCompleto = `${r.equipo || ''} ${r.marca || ''} ${r.modelo}`.trim();
             window._waCustom = conf.plantillasWA || {};
@@ -6793,17 +6922,17 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     // en vez de abrir una vista previa, fuerza la descarga.
     let _confClientePublicoCache = null;
     
+    // País del taller en las vistas que abre el cliente sin iniciar sesión
+    function _paisTallerPublico(conf) {
+        return conf.pais || _paisDeCuenta(new URLSearchParams(window.location.search).get('u'));
+    }
+
     // Botón "Escribinos por WhatsApp" para las vistas públicas (seguimiento y
     // presupuesto). Usa el número de contacto del taller (wappTicket); si no
     // está cargado, no muestra nada — no rompe el link, solo no aparece.
-    function _botonContactoTaller(wappTicket) {
-        const raw = String(wappTicket || '').replace(/\D/g, '');
-        if (!raw) return '';
-        let num;
-        if (raw.startsWith('549'))      num = raw;
-        else if (raw.startsWith('54'))  num = raw.replace(/^54/, '549');
-        else if (raw.startsWith('9') && raw.length >= 10) num = '54' + raw;
-        else                            num = '549' + raw;
+    function _botonContactoTaller(conf) {
+        const num = numeroWhatsApp(conf.wappTicket, _paisTallerPublico(conf));
+        if (!num) return '';
         return `<a href="https://api.whatsapp.com/send?phone=${num}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:#25D366;font-size:12.5px;font-weight:800;text-decoration:none;">💬 Escribinos por WhatsApp</a>`;
     }
 
@@ -6936,7 +7065,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
                     <div style="border-top:1px solid var(--slate-100);padding-top:22px;">
                         <p style="color:var(--slate-400);font-size:13px;line-height:1.6;margin:0;">Gracias por confiar en <b style="color:var(--slate-600);">${nombreTaller}</b>.<br>Ante cualquier consulta, comunicate con el taller.</p>
-                        ${_botonContactoTaller(conf.wappTicket)}
+                        ${_botonContactoTaller(conf)}
                     </div>
                 </div>
 
@@ -6991,7 +7120,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
                 <div style="padding:12px 24px 20px;text-align:center;background:var(--slate-50);border-top:1px solid var(--gray-150);">
                     <p style="margin:0;font-size:12px;color:var(--slate-400);">Ante cualquier consulta, comunicate con el taller</p>
-                    ${_botonContactoTaller(conf.wappTicket)}
+                    ${_botonContactoTaller(conf)}
                 </div>
 
             </div>`;
@@ -7204,13 +7333,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function _presCliWappTaller(resp) {
         const conf = window._presupuestoClienteConf || {};
         const p = window._presupuestoClienteData || {};
-        const raw = String(conf.wappTicket || '').replace(/\D/g, '');
-        if (!raw) return '';
-        let num;
-        if (raw.startsWith('549'))      { num = raw; }
-        else if (raw.startsWith('54'))  { num = raw.replace(/^54/, '549'); }
-        else if (raw.startsWith('9') && raw.length >= 10) { num = '54' + raw; }
-        else                            { num = '549' + raw; }
+        const num = numeroWhatsApp(conf.wappTicket, _paisTallerPublico(conf));
+        if (!num) return '';
         const txt = (resp === 'Aprobado' ? '¡Hola! Acepto el presupuesto N° ' : 'Hola, rechazo el presupuesto N° ')
             + (p.nro || '') + (p.cliente ? ' (' + p.cliente + ')' : '') + '.';
         return `<a href="https://api.whatsapp.com/send?phone=${num}&text=${encodeURIComponent(txt)}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;background:#25D366;color:white;padding:14px;border-radius:12px;font-size:14px;font-weight:800;text-decoration:none;font-family:'Outfit',sans-serif;">💬 Avisar al taller por WhatsApp</a>`;
@@ -7328,9 +7452,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     // que en PC no abre WhatsApp.
                     btnComp.style.display = 'block';
                     btnComp.onclick = () => {
-                        let tel = (r.tel || '').replace(/\D/g, '');
-                        if (tel && !tel.startsWith('54')) tel = '549' + tel;
-                        else if (tel && tel.startsWith('54') && !tel.startsWith('549')) tel = tel.replace(/^54/, '549');
+                        const tel = numeroWhatsApp(r.tel);
                         const equipoWA = [r.equipo, r.marca, r.modelo].filter(Boolean).join(' ');
                         window._waCustom = conf.plantillasWA || {};
                         const msg = waRender('ticket', Object.assign(waVarsOrden(r, conf), { cliente: r.cliente || '', orden: r.orden || '', equipo: equipoWA, estado: r.estado || '', link: linkSeg }));
@@ -9779,7 +9901,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         // Cargar locale del perfil silenciosamente al iniciar sesión
         const _pathPerfilLocale = isAdmin ? 'configuracion/admin' : 'usuarios_registrados/' + u;
         db.ref(_pathPerfilLocale).child('pais').once('value', snap => {
-            const pais = snap.val() || 'AR';
+            const pais = snap.val() || _paisDeCuenta(u);
             if (typeof aplicarLocale === 'function') aplicarLocale(pais);
         });
         
@@ -9989,7 +10111,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     db.ref('perfil_publico/Admin/nombreTaller').once('value').then(sp => {
                         if (sp.exists()) return;
                         const esp = {};
-                        ['nombreTaller','subtitulo','logo','wappTicket','garantia'].forEach(k => { if (conf[k] !== undefined) esp[k] = conf[k]; });
+                        ['nombreTaller','subtitulo','logo','wappTicket','garantia','pais'].forEach(k => { if (conf[k] !== undefined) esp[k] = conf[k]; });
                         if (Object.keys(esp).length) return db.ref('perfil_publico/Admin').update(esp);
                     }).catch(() => {});
                 } catch (e) {}
@@ -10352,8 +10474,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             document.getElementById('confSubtitulo').value = d.subtitulo || "";
             document.getElementById('confWappTicket').value = d.wappTicket || "";
             document.getElementById('confGarantia').value = d.garantia || "";
-            document.getElementById('confPais').value = d.pais || "AR";
-            if (typeof aplicarLocale === 'function') aplicarLocale(d.pais || 'AR');
+            document.getElementById('confPais').value = d.pais || _paisDeCuenta(currentUser);
+            if (typeof aplicarLocale === 'function') aplicarLocale(d.pais || _paisDeCuenta(currentUser));
             try { waConstruirEditor(d.plantillasWA || {}); } catch(e) { console.error(e); }
             
             logoTemporalBase64 = d.logo || null;
@@ -10671,7 +10793,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         // — ahí vive si pagó, su WhatsApp de login, etc. Así que mantenemos
         // un espejo aparte con solo lo que necesitan mostrar: nombre, logo,
         // subtítulo y el WhatsApp de contacto del ticket.
-        const perfilPublicoUpdates = { nombreTaller: nTaller, subtitulo: nSub, wappTicket: nWapp, garantia: nGarantia };
+        const perfilPublicoUpdates = { nombreTaller: nTaller, subtitulo: nSub, wappTicket: nWapp, garantia: nGarantia, pais: nPais };
         if (updates.logo !== undefined) perfilPublicoUpdates.logo = updates.logo;
 
         mostrarLoader("Guardando Perfil...");
@@ -11648,8 +11770,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             const conf = snap.val() || {}; 
             const nombreHeader = conf.nombreTaller || "";
             const subHeader = conf.subtitulo || "";
-            let num = String(r.tel).replace(/\D/g, ''); 
-            if (!num.startsWith('54')) num = '549' + num;
+            const num = numeroWhatsApp(r.tel);
             
             const nroLimpio = String(r.orden || '').replace('ORD-', '');
             const baseUrl = window.location.origin + window.location.pathname; 
@@ -13647,7 +13768,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 var idsDelMes = Object.keys(indice).filter(function(id) {
                     var entrada = indice[id];
                     if (!entrada.archivado || !entrada.fechaEntrega) return false;
-                    var partes = entrada.fechaEntrega.split('/');
+                    var partes = _fechaConBarras(entrada.fechaEntrega).split('/');
                     return partes.length >= 3 && parseInt(partes[1]) === month && parseInt(partes[2]) === year;
                 });
                 var promesas = idsDelMes.map(function(id) {
@@ -13681,7 +13802,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                         }
                     }
                     if (!fechaStr) return false;
-                    var partes = fechaStr.split('/');
+                    var partes = _fechaConBarras(fechaStr).split('/');
                     if (partes.length >= 3) return parseInt(partes[1]) === month && parseInt(partes[2]) === year;
                     try { var dt = new Date(fechaStr); return dt.getMonth() + 1 === month && dt.getFullYear() === year; }
                     catch(e2) { return false; }
@@ -14721,8 +14842,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             const conf = snap.val() || {}; 
             const nombreHeader = conf.nombreTaller || "";
             const subHeader = conf.subtitulo || "";
-            let num = String(r.tel).replace(/\D/g, ''); 
-            if (!num.startsWith('54')) num = '549' + num;
+            const num = numeroWhatsApp(r.tel);
             
             const nroLimpio = String(r.orden || '').replace('ORD-', '');
             
@@ -15918,7 +16038,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             const parseFecha = f => {
                 if (!f) return 0;
                 // formato: "DD/MM/YYYY, HH:MM:SS"
-                const [fecha, hora] = f.split(', ');
+                const [fecha, hora] = _fechaConBarras(f).split(', ');
                 if (!fecha) return 0;
                 const [dd, mm, yyyy] = fecha.split('/');
                 return new Date(`${yyyy}-${mm}-${dd}T${hora || '00:00:00'}`).getTime();
@@ -16143,7 +16263,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         todasLasOrdenes.forEach(r => {
             let datePart = r.fecha ? r.fecha.split(/[, ]+/)[0].trim() : "";
             if (!datePart) return;
-            let partes = datePart.split('/');
+            let partes = _fechaConBarras(datePart).split('/');
             if (partes.length !== 3) return;
         
             let coincideIngreso = false;
@@ -16168,7 +16288,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 if (estadoEntregado) {
 
                     const _matchFechaConta = (fStr) => {
-                        let evP = (fStr || '').split(/[, ]+/)[0].trim().split('/');
+                        let evP = _fechaConBarras(fStr).split(/[, ]+/)[0].trim().split('/');
                         if (evP.length !== 3) return false;
                         if (diaFiltro) {
                             let df = diaFiltro.split('-');
@@ -16274,7 +16394,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         gastosExtraCache.forEach(g => {
             let datePartG = g.fecha ? g.fecha.split(/[, ]+/)[0].trim() : "";
             if (!datePartG) return;
-            let partesG = datePartG.split('/');
+            let partesG = _fechaConBarras(datePartG).split('/');
             if (partesG.length !== 3) return;
 
             let coincideG = false;
@@ -16942,7 +17062,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
         const coincideFecha = (fechaStr) => {
             if (!fechaStr) return false;
-            let p = fechaStr.split(',')[0].trim().split('/');
+            let p = _fechaConBarras(fechaStr).split(',')[0].trim().split('/');
             if (p.length !== 3) return false;
             if (d) {
                 let df = d.split('-');
@@ -17207,7 +17327,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     cuentaNueva = null; // ya quedó guardada: un error posterior no la borra
                     secondaryApp.auth().signOut();
                     let msj = `¡Hola! Tu sistema de gestión Mi Taller Web ya está activado.\n\n🌐 *Enlace:* ${window.location.href}\n👤 *Usuario:* ${wa}\n🔑 *Clave:* ${pwd}\n\nIngresá ahora para cambiar tu clave y cargar tu logo.`;
-                    window.open(`https://api.whatsapp.com/send?phone=${wa}&text=${encodeURIComponent(msj)}`, '_blank');
+                    window.open(`https://api.whatsapp.com/send?phone=${numeroWhatsApp('+' + wa)}&text=${encodeURIComponent(msj)}`, '_blank');
                     document.getElementById('new-user-wa').value = "";
                     document.getElementById('new-user-email').value = "";
                     ocultarLoader();
@@ -17287,7 +17407,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             }).then(() => {
                 ocultarLoader();
                 const msj = `¡Hola! Te enviamos un email a *${emailUsuario}* con un enlace para restablecer tu contraseña de Mi Taller Web.\n\n📧 Revisá tu bandeja (y la carpeta de spam).\n\n👤 *Usuario:* ${wa}\n\nSi no lo recibís en unos minutos, escribinos de nuevo.`;
-                window.open(`https://api.whatsapp.com/send?phone=${wa}&text=${encodeURIComponent(msj)}`, '_blank');
+                window.open(`https://api.whatsapp.com/send?phone=${numeroWhatsApp('+' + wa)}&text=${encodeURIComponent(msj)}`, '_blank');
                 showToast(`✅ Email de recuperación enviado a ${emailUsuario}`, "#059669");
             });
         }).catch(err => {
@@ -18031,10 +18151,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         
         document.getElementById('hcNombre').innerText = nombre;
         
-        const telLimpio = String(tel || '').replace(/\D/g, '');
-        let waNum = telLimpio;
-        if (waNum && !waNum.startsWith('54')) waNum = '549' + waNum;
-        else if (waNum && waNum.startsWith('54') && !waNum.startsWith('549')) waNum = waNum.replace(/^54/, '549');
+        const waNum = numeroWhatsApp(tel);
         
         const waBtn = tel ? `<a href="https://api.whatsapp.com/send?phone=${waNum}" target="_blank" title="Enviar WhatsApp" style="display:inline-flex;align-items:center;gap:4px;background:var(--wapp);color:white;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;text-decoration:none;font-family:'Outfit',sans-serif;flex-shrink:0;">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
@@ -18049,7 +18166,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         function _renderHistorial(ordenes) {
             const parseD = (str) => {
                 if (!str) return 0;
-                let p = str.split(',');
+                let p = _fechaConBarras(str).split(',');
                 if (!p[0]) return 0;
                 let f = p[0].trim().split('/');
                 if (f.length !== 3) return 0;
@@ -18671,6 +18788,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 if (d.subtitulo !== undefined)    campo.subtitulo    = d.subtitulo;
                 if (d.logo !== undefined)         campo.logo         = d.logo;
                 if (d.wappTicket !== undefined)   campo.wappTicket   = d.wappTicket;
+                if (d.pais !== undefined)         campo.pais         = d.pais;
                 if (d.garantia !== undefined)     campo.garantia     = d.garantia;
                 if (Object.keys(campo).length === 0) return; // nada cargado, no hay nada que copiar
                 Object.keys(campo).forEach(k => { updates[wa + '/' + k] = campo[k]; });
@@ -18705,7 +18823,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function _parsearFechaAlta(str) {
         if (!str || typeof str !== 'string') return null;
         try {
-            const [fechaParte, horaParte] = str.split(',').map(s => s.trim());
+            const [fechaParte, horaParte] = _fechaConBarras(str).split(',').map(s => s.trim());
             if (!fechaParte) return null;
             const [d, m, y] = fechaParte.split('/').map(n => parseInt(n, 10));
             if (!d || !m || !y) return null;
@@ -20708,14 +20826,8 @@ function enviarWappPresupuesto(id) {
     const p = presupuestosCache.find(x => x.id === id);
     if (!p) return;
 
-    // Normalize phone number — same logic as orders
-    let rawTel = String(p.tel || '').replace(/\D/g, '');
-    if (!rawTel) { showToast('⚠️ Este presupuesto no tiene número de WhatsApp', '#f59e0b'); return; }
-    let num;
-    if (rawTel.startsWith('549'))      { num = rawTel; }
-    else if (rawTel.startsWith('54'))  { num = rawTel.replace(/^54/, '549'); }
-    else if (rawTel.startsWith('9') && rawTel.length >= 10) { num = '54' + rawTel; }
-    else                               { num = '549' + rawTel; }
+    const num = numeroWhatsApp(p.tel);
+    if (!num) { showToast('⚠️ Este presupuesto no tiene número de WhatsApp', '#f59e0b'); return; }
 
     mostrarLoader('Generando PDF...');
     const confPath = fbPathPerfil();
@@ -21626,7 +21738,7 @@ function showPresPickerModal(title, options, currentVal, onSelect, btnEl, esMarc
 
     function _parseFechaOrden(r) {
         // Soporta "DD/M/YYYY, HH:MM:SS", "DD/MM/YYYY HH:MM:SS", "DD/MM/YYYY", ISO
-        const raw = r.fechaEntrega || r.fechaEstado || r.fecha || '';
+        const raw = _fechaConBarras(r.fechaEntrega || r.fechaEstado || r.fecha);
         if (!raw) return null;
         try {
             if (raw.includes('/')) {
@@ -22205,9 +22317,7 @@ function showPresPickerModal(title, options, currentVal, onSelect, btnEl, esMarc
             const taller = conf.nombreTaller || 'el taller';
             const total  = _fmtMonto(_totalOrden(r));
             const equipo = [r.equipo, r.marca, r.modelo].filter(Boolean).join(' ');
-            let tel = (r.tel || '').replace(/\D/g, '');
-            if (tel && !tel.startsWith('54')) tel = '549' + tel;
-            else if (tel && tel.startsWith('54') && !tel.startsWith('549')) tel = tel.replace(/^54/, '549');
+            const tel = numeroWhatsApp(r.tel);
 
             // Link permanente (mismo mecanismo que el seguimiento de la orden) donde
             // el cliente puede ver y descargar el recibo cuando quiera. Funciona igual
