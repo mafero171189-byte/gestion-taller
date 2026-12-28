@@ -5990,12 +5990,19 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         return _scriptsCargados[url];
     }
 
+    // Deja con barras las fechas guardadas con guiones (28-12-2026). Los talleres con
+    // país Chile las guardaban así, y todo el sistema separa día/mes/año por barras.
+    function _fechaConBarras(f) {
+        return String(f || '').replace(/^\s*(\d{1,2})-(\d{1,2})-(\d{4})/, '$1/$2/$3');
+    }
+
     // ── Configuración regional dinámica ────────────────────────────────────────
+    // dateLocale tiene que escribir la fecha como día/mes/año con barras (es-CL usa guiones).
     const _PAISES = {
         AR: { locale: 'es-AR', currency: 'ARS', dateLocale: 'es-AR' },
         MX: { locale: 'es-MX', currency: 'MXN', dateLocale: 'es-MX' },
         CO: { locale: 'es-CO', currency: 'COP', dateLocale: 'es-CO' },
-        CL: { locale: 'es-CL', currency: 'CLP', dateLocale: 'es-CL' },
+        CL: { locale: 'es-CL', currency: 'CLP', dateLocale: 'es-AR' },
         UY: { locale: 'es-UY', currency: 'UYU', dateLocale: 'es-UY' },
         PE: { locale: 'es-PE', currency: 'PEN', dateLocale: 'es-PE' },
         VE: { locale: 'es-VE', currency: 'VES', dateLocale: 'es-VE' },
@@ -6024,7 +6031,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function aplicarLocale(pais) {
         const cfg = _PAISES[pais] || _PAISES['AR'];
         window._paisActual = pais;
-        _localeActual = cfg.locale;
+        _localeActual = cfg.dateLocale;
         fmt = new Intl.NumberFormat(cfg.locale, { style: 'currency', currency: cfg.currency, minimumFractionDigits: 0 });
         window.fmt = fmt;
         const ejemplo = pais === 'AR' || !_TEL_PAISES[pais] ? '549...' : _TEL_PAISES[pais].cod + '...';
@@ -6390,7 +6397,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
     function parseFechaAR(fechaStr) {
         if (!fechaStr) return new Date();
-        let partes = fechaStr.split(',');
+        let partes = _fechaConBarras(fechaStr).split(',');
         let fechaPartes = partes[0].trim().split('/');
         if (fechaPartes.length !== 3) return new Date();
         return new Date(fechaPartes[2], parseInt(fechaPartes[1]) - 1, fechaPartes[0], ...((partes[1]||"00:00").trim().split(':')));
@@ -13761,7 +13768,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 var idsDelMes = Object.keys(indice).filter(function(id) {
                     var entrada = indice[id];
                     if (!entrada.archivado || !entrada.fechaEntrega) return false;
-                    var partes = entrada.fechaEntrega.split('/');
+                    var partes = _fechaConBarras(entrada.fechaEntrega).split('/');
                     return partes.length >= 3 && parseInt(partes[1]) === month && parseInt(partes[2]) === year;
                 });
                 var promesas = idsDelMes.map(function(id) {
@@ -13795,7 +13802,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                         }
                     }
                     if (!fechaStr) return false;
-                    var partes = fechaStr.split('/');
+                    var partes = _fechaConBarras(fechaStr).split('/');
                     if (partes.length >= 3) return parseInt(partes[1]) === month && parseInt(partes[2]) === year;
                     try { var dt = new Date(fechaStr); return dt.getMonth() + 1 === month && dt.getFullYear() === year; }
                     catch(e2) { return false; }
@@ -16031,7 +16038,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             const parseFecha = f => {
                 if (!f) return 0;
                 // formato: "DD/MM/YYYY, HH:MM:SS"
-                const [fecha, hora] = f.split(', ');
+                const [fecha, hora] = _fechaConBarras(f).split(', ');
                 if (!fecha) return 0;
                 const [dd, mm, yyyy] = fecha.split('/');
                 return new Date(`${yyyy}-${mm}-${dd}T${hora || '00:00:00'}`).getTime();
@@ -16256,7 +16263,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         todasLasOrdenes.forEach(r => {
             let datePart = r.fecha ? r.fecha.split(/[, ]+/)[0].trim() : "";
             if (!datePart) return;
-            let partes = datePart.split('/');
+            let partes = _fechaConBarras(datePart).split('/');
             if (partes.length !== 3) return;
         
             let coincideIngreso = false;
@@ -16281,7 +16288,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 if (estadoEntregado) {
 
                     const _matchFechaConta = (fStr) => {
-                        let evP = (fStr || '').split(/[, ]+/)[0].trim().split('/');
+                        let evP = _fechaConBarras(fStr).split(/[, ]+/)[0].trim().split('/');
                         if (evP.length !== 3) return false;
                         if (diaFiltro) {
                             let df = diaFiltro.split('-');
@@ -16387,7 +16394,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         gastosExtraCache.forEach(g => {
             let datePartG = g.fecha ? g.fecha.split(/[, ]+/)[0].trim() : "";
             if (!datePartG) return;
-            let partesG = datePartG.split('/');
+            let partesG = _fechaConBarras(datePartG).split('/');
             if (partesG.length !== 3) return;
 
             let coincideG = false;
@@ -17055,7 +17062,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
         const coincideFecha = (fechaStr) => {
             if (!fechaStr) return false;
-            let p = fechaStr.split(',')[0].trim().split('/');
+            let p = _fechaConBarras(fechaStr).split(',')[0].trim().split('/');
             if (p.length !== 3) return false;
             if (d) {
                 let df = d.split('-');
@@ -18159,7 +18166,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         function _renderHistorial(ordenes) {
             const parseD = (str) => {
                 if (!str) return 0;
-                let p = str.split(',');
+                let p = _fechaConBarras(str).split(',');
                 if (!p[0]) return 0;
                 let f = p[0].trim().split('/');
                 if (f.length !== 3) return 0;
@@ -18816,7 +18823,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function _parsearFechaAlta(str) {
         if (!str || typeof str !== 'string') return null;
         try {
-            const [fechaParte, horaParte] = str.split(',').map(s => s.trim());
+            const [fechaParte, horaParte] = _fechaConBarras(str).split(',').map(s => s.trim());
             if (!fechaParte) return null;
             const [d, m, y] = fechaParte.split('/').map(n => parseInt(n, 10));
             if (!d || !m || !y) return null;
@@ -21731,7 +21738,7 @@ function showPresPickerModal(title, options, currentVal, onSelect, btnEl, esMarc
 
     function _parseFechaOrden(r) {
         // Soporta "DD/M/YYYY, HH:MM:SS", "DD/MM/YYYY HH:MM:SS", "DD/MM/YYYY", ISO
-        const raw = r.fechaEntrega || r.fechaEstado || r.fecha || '';
+        const raw = _fechaConBarras(r.fechaEntrega || r.fechaEstado || r.fecha);
         if (!raw) return null;
         try {
             if (raw.includes('/')) {
