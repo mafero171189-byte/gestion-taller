@@ -5983,6 +5983,13 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         _debounceTimers[key] = setTimeout(fn, delay);
     }
 
+    // Importar stock o clientes desde Excel: el código está en importar.js y se
+    // baja recién la primera vez que se usa.
+    function abrirImportador(tipo) {
+        _cargarScriptExterno('importar.js').then(() => window._abrirImportador(tipo))
+            .catch(() => showToast('No se pudo abrir el importador. Revisá tu internet.', '#dc2626', 3000));
+    }
+
     // Carga diferida de librerías pesadas (Quagga, pdf.js) que antes se
     // descargaban SIEMPRE al abrir la app, aunque el usuario nunca escaneara
     // un código de barras ni imprimiera un PDF. Ahora se piden recién cuando
@@ -5999,13 +6006,6 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             document.head.appendChild(s);
         });
         return _scriptsCargados[url];
-    }
-
-    // Importar stock o clientes desde Excel: el código está en importar.js y se
-    // baja recién la primera vez que se usa.
-    function abrirImportador(tipo) {
-        _cargarScriptExterno('importar.js').then(() => window._abrirImportador(tipo))
-            .catch(() => showToast('No se pudo abrir el importador. Revisá tu internet.', '#dc2626', 3000));
     }
 
     // ── Configuración regional dinámica ────────────────────────────────────────
