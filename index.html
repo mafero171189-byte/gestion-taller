@@ -3548,6 +3548,34 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <textarea id="confGarantia" rows="3" placeholder="Ej: Pasados los 90 días no nos hacemos cargo. La garantía es de 30 días." style="resize:vertical; min-height:80px;" oninput="if(this.dataset.exp==='1'){this.style.height='auto';this.style.height=this.scrollHeight+'px';}"></textarea>
       </div>
 
+      <!-- IMPRESIÓN -->
+      <div class="pf-card">
+       <div class="pf-card-title">🖨️ Impresión de órdenes</div>
+       <label for="confImpModo">¿Qué imprimís?</label>
+       <select id="confImpModo" onchange="_verCamposImpresion()">
+        <option value="ambas">Hoja A4 y etiqueta</option>
+        <option value="a4">Solo hoja A4</option>
+        <option value="etiqueta">Solo etiqueta con QR</option>
+       </select>
+       <div id="confImpEtiqueta" style="margin-top:10px;">
+        <label for="confImpMedida">Medida de la etiqueta</label>
+        <select id="confImpMedida" onchange="_verCamposImpresion()">
+         <option value="50x30">50 x 30 mm</option>
+         <option value="40x30">40 x 30 mm</option>
+         <option value="50x25">50 x 25 mm</option>
+         <option value="60x40">60 x 40 mm</option>
+         <option value="r58">Rollo continuo de 58 mm</option>
+         <option value="r80">Rollo continuo de 80 mm</option>
+         <option value="otra">Otra medida</option>
+        </select>
+        <div id="confImpOtra" style="display:none; gap:10px; margin-top:10px;">
+         <div style="flex:1;"><label for="confImpAncho">Ancho (mm)</label><input type="number" id="confImpAncho" inputmode="decimal" min="20" max="110"></div>
+         <div style="flex:1;"><label for="confImpAlto">Alto (mm)</label><input type="number" id="confImpAlto" inputmode="decimal" min="20" max="150"></div>
+        </div>
+        <p class="pf-note">La medida suele figurar en el paquete del rollo. Si no la sabés, medí una etiqueta con una regla.</p>
+       </div>
+      </div>
+
       <!-- MENSAJES DE WHATSAPP -->
       <div class="pf-card">
        <div class="pf-card-title">💬 Mensajes de WhatsApp</div>
@@ -3679,6 +3707,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
      <p style="font-size:16px; font-weight:bold; margin-bottom:18px;">📄 Ticket PDF — ¿Qué querés hacer?</p>
      <div style="display:flex; flex-direction:column; gap:10px;">
       <button id="btnPDFVer" style="padding:12px 13px; border:none; border-radius:10px; background:var(--secondary); color:white; font-weight:bold; font-size:14px; cursor:pointer; text-align:left; line-height:1.3;">👁️ Ver/Imprimir PDF<div style="font-weight:500; font-size:11px; opacity:0.85; margin-top:2px;">Orden completa: copia taller + copia cliente</div></button>
+      <button id="btnPDFEtiqueta" style="padding:12px 13px; border:none; border-radius:10px; background:#0f766e; color:white; font-weight:bold; font-size:14px; cursor:pointer; display:none; text-align:left; line-height:1.3;">🏷️ Etiqueta para el equipo<div style="font-weight:500; font-size:11px; opacity:0.85; margin-top:2px;">Chica, con QR, para impresora térmica</div></button>
       <button id="btnPDFDescargar" style="display:none;"></button>
       <button id="btnPDFCompartir" style="padding:12px 13px; border:none; border-radius:10px; background:var(--wapp); color:white; font-weight:bold; font-size:14px; cursor:pointer; display:none; text-align:left; line-height:1.3;">📲 Compartir<div style="font-weight:500; font-size:11px; opacity:0.85; margin-top:2px;">Solo la copia del cliente, para mandarle por WhatsApp</div></button>
       <button id="btnPDFRecibo" onclick="abrirReciboDesdePDFModal()" style="padding:12px 13px; border:none; border-radius:10px; background:linear-gradient(135deg,var(--purple-600),var(--purple-800)); color:white; font-weight:bold; font-size:14px; cursor:pointer; display:none; text-align:left; line-height:1.3;">🧾 Generar Recibo<div style="font-weight:500; font-size:11px; opacity:0.85; margin-top:2px;">Cuando el cliente retira/paga el equipo</div></button>
@@ -5230,6 +5259,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <summary class="faq-summary">🖨️ Impresión y Tickets PDF <span>+</span></summary>
        <div class="faq-content">
         <p><b>¿Cómo genero el ticket de una reparación?</b><br>Presioná el botón 📄 en la fila de la orden. Se genera un PDF en <b>dos copias</b> (taller y cliente), con el logo de tu taller, los datos de la reparación, el desglose de pagos, tus términos y condiciones, la clave/patrón de desbloqueo y un <b>código QR en cada copia</b>. Desde el modal podés verlo/imprimirlo en una pestaña nueva o compartirlo directamente por WhatsApp u otras apps.</p>
+        <p><b>¿Puedo imprimir una etiqueta chica para pegar en el equipo?</b><br>Sí, con una impresora térmica. Presioná 📄 en la orden y elegí <b>🏷️ Etiqueta para el equipo</b>: trae el número de orden, el cliente, el equipo, la falla y un QR que abre la orden en el sistema. En <b>👤 Mi Perfil</b>, sección <b>🖨️ Impresión de órdenes</b>, elegís la medida de tus etiquetas y si querés usar la hoja A4, la etiqueta o las dos.</p>
         <p><b>¿Cómo lo imprimo desde el celular?</b><br>Con el PDF abierto, tocá el ícono de compartir y seleccioná tu impresora. Si tenés una impresora térmica por Bluetooth o Wi-Fi, también aparece como opción.</p>
         <p><b>¿Para qué sirven los QR que aparecen en el ticket?</b><br>Son dos. El de la <b>copia del cliente</b> es de seguimiento: al escanearlo, el cliente accede en tiempo real al estado de su reparación sin necesidad de guardar ningún link ni contactarte. El de la <b>copia del taller</b> abre la orden directamente en el sistema para editarla o cambiarle el estado sin buscarla a mano.</p>
         <p><b>Mi logo no aparece en el PDF.</b><br>Verificá en <b>👤 Mi Perfil</b> que hayas cargado la imagen con "📷 CARGAR LOGO" y presionado "GUARDAR". El logo debe ser JPG o PNG.</p>
@@ -5963,6 +5993,18 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function abrirImportador(tipo) {
         _cargarScriptExterno('importar.js').then(() => window._abrirImportador(tipo))
             .catch(() => showToast('No se pudo abrir el importador. Revisá tu internet.', '#dc2626', 3000));
+    }
+
+    // Etiqueta chica con QR para impresora térmica: el código está en etiquetas.js.
+    function abrirEtiqueta(r, conf, link) {
+        _cargarScriptExterno('etiquetas.js').then(() => window._abrirEtiqueta(r, conf, link))
+            .catch(() => showToast('No se pudo abrir la etiqueta. Revisá tu internet.', '#dc2626', 3000));
+    }
+
+    // Mi Perfil: muestra solo los campos de impresión que hacen falta.
+    function _verCamposImpresion() {
+        document.getElementById('confImpEtiqueta').style.display = document.getElementById('confImpModo').value === 'a4' ? 'none' : 'block';
+        document.getElementById('confImpOtra').style.display = document.getElementById('confImpMedida').value === 'otra' ? 'flex' : 'none';
     }
 
     // Carga diferida de librerías pesadas (Quagga, pdf.js) que antes se
@@ -7429,6 +7471,16 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     const btnDesc = document.getElementById('btnPDFDescargar');
                     const btnComp = document.getElementById('btnPDFCompartir');
                     const btnRecibo = document.getElementById('btnPDFRecibo');
+                    const btnEtiq = document.getElementById('btnPDFEtiqueta');
+
+                    // Qué se ofrece según lo elegido en Mi Perfil (sin elegir: las dos)
+                    const modoImp = (conf.impresion && conf.impresion.modo) || 'ambas';
+                    btnVer.style.display = modoImp === 'etiqueta' ? 'none' : 'block';
+                    btnEtiq.style.display = modoImp === 'a4' ? 'none' : 'block';
+                    btnEtiq.onclick = () => {
+                        modal.style.display = 'none';
+                        abrirEtiqueta(r, conf, linkAbrir);
+                    };
 
                     btnVer.onclick = () => {
                         modal.style.display = 'none';
@@ -7717,6 +7769,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         // compartir el PDF si el cliente lo necesita.
         btnComp.style.display = 'none';
         if (btnRec) btnRec.style.display = 'none';
+        btnVer.style.display = 'block';
+        document.getElementById('btnPDFEtiqueta').style.display = 'none';
 
         modal._vtaRapidaActive = true;
         modal.style.display = 'flex';
@@ -10479,6 +10533,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             document.getElementById('confPais').value = d.pais || _paisDeCuenta(currentUser);
             if (typeof aplicarLocale === 'function') aplicarLocale(d.pais || _paisDeCuenta(currentUser));
             try { waConstruirEditor(d.plantillasWA || {}); } catch(e) { console.error(e); }
+            const imp = Object.assign({ modo: 'ambas', medida: '50x30', ancho: 50, alto: 30 }, d.impresion);
+            document.getElementById('confImpModo').value = imp.modo;
+            document.getElementById('confImpMedida').value = imp.medida;
+            document.getElementById('confImpAncho').value = imp.ancho;
+            document.getElementById('confImpAlto').value = imp.alto;
+            _verCamposImpresion();
             
             logoTemporalBase64 = d.logo || null;
             const prev = document.getElementById('logoPreview');
@@ -10781,6 +10841,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const path = fbPathPerfil();
         let updates = { nombreTaller: nTaller, subtitulo: nSub, wappTicket: nWapp, garantia: nGarantia, pais: nPais };
         if(logoTemporalBase64 !== null) updates.logo = logoTemporalBase64;
+        updates.impresion = {
+            modo: document.getElementById('confImpModo').value || 'ambas',
+            medida: document.getElementById('confImpMedida').value || '50x30',
+            ancho: parseFloat(document.getElementById('confImpAncho').value) || 50,
+            alto: parseFloat(document.getElementById('confImpAlto').value) || 30
+        };
         // Mensajes de WhatsApp: solo se guardan los que el taller modificó
         // (null borra la personalización y vuelve al texto original).
         if (window._waEditorListo) {
