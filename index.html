@@ -352,6 +352,8 @@
         @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(12px); } to { opacity: 0.93; transform: translateX(-50%) translateY(0); } }
         
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(8,12,24,0.75); display: none; align-items: center; justify-content: center; z-index: 4000; backdrop-filter: blur(4px); }
+        .btn-importar { width:auto; margin:0; padding:9px 14px; border-radius:8px; border:1.5px solid var(--gray-200); background:white; color:var(--secondary); font-size:13px; font-weight:700; cursor:pointer; }
+        body.dark-mode .btn-importar { background:var(--gray-900); border-color:var(--gray-600); color:var(--gray-100); }
         .modal-box { background: white; padding: 28px; border-radius: 18px; width: 320px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); transition: background-color 0.3s, border-color 0.3s; }
         /* El modal de cobro/entrega puede ser alto: scroll interno para que entre en pantalla (PC y mobile) */
         #modalCobroEntregado .modal-box { max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -3631,6 +3633,16 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        </div>
       </div>
 
+      <!-- IMPORTAR DESDE EXCEL -->
+      <div class="pf-card">
+       <div class="pf-card-title">📥 Importar desde Excel</div>
+       <p class="pf-note" style="margin-top:0;">Subí tu stock o tus clientes de una vez. Lo que ya tenés cargado no se toca.</p>
+       <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn-importar" onclick="abrirImportador('stock')">📦 Stock</button>
+        <button type="button" class="btn-importar" onclick="abrirImportador('clientes')">👤 Clientes</button>
+       </div>
+      </div>
+
       <!-- CERRAR SESIÓN -->
       <div class="cf-session">
        <div class="cf-ico">🚪</div>
@@ -3980,6 +3992,11 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
            <span style="color:var(--gray-500);font-size:14px;">›</span>
          </div>
 
+       </div>
+       <div style="margin-top:12px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12px; color:var(--gray-600);">
+         <span>¿Ya tenés todo en un Excel?</span>
+         <button type="button" class="btn-importar" onclick="abrirImportador('stock')">📥 Importar stock</button>
+         <button type="button" class="btn-importar" onclick="abrirImportador('clientes')">📥 Importar clientes</button>
        </div>
        <div style="margin-top:14px; text-align:center;">
          <div id="ob-progreso-bar" style="height:6px;background:var(--gray-200);border-radius:3px;overflow:hidden;">
@@ -4452,6 +4469,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
       <input type="text" id="search-stock" placeholder="🔎 Buscar repuesto en inventario..." onkeyup="renderStock()" style="flex:1; padding:12px; border-radius:8px; border:1px solid var(--gray-200); box-sizing: border-box; font-size:15px;">
       <button type="button" class="btn-scan-inline" onclick="abrirScanner('stock-buscar')" title="Escanear código de barras">📷 Scan</button>
      </div>
+     <button type="button" onclick="abrirImportador('stock')" class="btn-importar" style="margin-bottom:15px;">📥 Importar stock desde Excel</button>
      <div class="form-grid" id="stock-form-grid">
       <input type="hidden" id="stockId">
       <input type="hidden" id="stockMinimo">
@@ -5118,6 +5136,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <ul>
          <li>Completá el nombre, costo de compra, precio de venta y cantidad disponible.</li>
          <li><b>Código de barras:</b> Podés asignarle un código a cada artículo (campo "Código"). Al escanearlo desde la Venta Rápida o la Nueva Venta, el sistema lo encuentra instantáneamente sin necesidad de escribir.</li>
+         <li><b>Importar desde Excel 📥:</b> Si ya tenés tu inventario en una planilla, tocá <b>Importar stock desde Excel</b> y subilo de una vez. Ves qué se va a sumar antes de guardar, y lo que ya tenías no se toca. Tus clientes se importan igual desde <b>⚙️ Configuración</b>.</li>
          <li><b>Stock mínimo 🔔:</b> Configurá una cantidad mínima por artículo. Cuando el stock caiga por debajo de ese límite, aparecerá una alerta visual.</li>
         </ul>
         <b>Scanner de Código de Barras 📷</b>
@@ -5980,6 +5999,13 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             document.head.appendChild(s);
         });
         return _scriptsCargados[url];
+    }
+
+    // Importar stock o clientes desde Excel: el código está en importar.js y se
+    // baja recién la primera vez que se usa.
+    function abrirImportador(tipo) {
+        _cargarScriptExterno('importar.js').then(() => window._abrirImportador(tipo))
+            .catch(() => showToast('No se pudo abrir el importador. Revisá tu internet.', '#dc2626', 3000));
     }
 
     // ── Configuración regional dinámica ────────────────────────────────────────
@@ -10233,6 +10259,16 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 let _syncListoStock = false;
                 setTimeout(() => { _syncListoStock = true; }, 2000);
 
+                // Una importación dispara miles de avisos juntos: se redibuja una sola vez.
+                let _stockPendiente = null;
+                const redibujarStock = (avisar) => {
+                    clearTimeout(_stockPendiente);
+                    _stockPendiente = setTimeout(() => {
+                        if (document.getElementById('page-stock').style.display === 'block') renderStock();
+                        if (avisar) showToast('🔄 Stock actualizado', '#0ea5e9');
+                    }, 100);
+                };
+
                 const onCambioStock = childSnap => {
                     if (!_syncListoStock) return;
                     const id = childSnap.key;
@@ -10241,14 +10277,13 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     const idx = stockData.findIndex(a => a.id === id);
                     if (idx !== -1) stockData[idx] = { id, ...data };
                     else stockData.push({ id, ...data });
-                    if (document.getElementById('page-stock').style.display === 'block') renderStock();
-                    showToast('🔄 Stock actualizado', '#0ea5e9');
+                    redibujarStock(true);
                 };
 
                 const onRemovidoStock = childSnap => {
                     if (!_syncListoStock) return;
                     stockData = stockData.filter(a => a.id !== childSnap.key);
-                    if (document.getElementById('page-stock').style.display === 'block') renderStock();
+                    redibujarStock(false);
                 };
 
                 refStock.on('child_added',   onCambioStock);
@@ -13359,11 +13394,14 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     // índice Firebase (keys: cliente/tel en lowercase, ~KB). El índice se
     // cachea en localStorage 24h para no releer en cada sesión.
     let _clienteACTimer;
-    let _indiceClientesCache = null; // { "nombre lower": "tel", ... }
-    const _INDICE_CACHE_KEY_BASE = 'mtw_indice_clientes_v2';
+    let _indiceClientesCache = null; // [ [nombre, tel], ... ]
+    const _INDICE_CACHE_KEY_BASE = 'mtw_indice_clientes_v3';
     function _indiceCacheKey() { return _INDICE_CACHE_KEY_BASE + ':' + fbPathIndice(); }
     let _indiceClientesOwner = null;
-    try { localStorage.removeItem('mtw_indice_clientes_v1'); } catch(e) {}
+    try {
+        localStorage.removeItem('mtw_indice_clientes_v1');
+        Object.keys(localStorage).filter(k => k.startsWith('mtw_indice_clientes_v2')).forEach(k => localStorage.removeItem(k));
+    } catch(e) {}
     const _INDICE_CACHE_TTL = 7 * 24 * 60 * 60 * 1000; // 7 días
 
     function _buildMapaMemoria() {
@@ -13388,7 +13426,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             const match   = escaparHTML(c.nombre.slice(idx, idx + q.length));
             const despues = escaparHTML(c.nombre.slice(idx + q.length));
             div.innerHTML = `${antes}<b style="color:var(--secondary)">${match}</b>${despues}` +
-                (c.tel ? `<span style="font-size:11px;color:var(--gray-500);margin-left:8px;">📱${c.tel}</span>` : '');
+                (c.tel ? `<span style="font-size:11px;color:var(--gray-500);margin-left:8px;">📱${escaparHTML(c.tel)}</span>` : '');
             div.onmousedown = function(e) {
                 e.preventDefault();
                 document.getElementById('cliente').value = c.nombre;
@@ -13402,10 +13440,21 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         listDiv.style.display = 'block';
     }
 
+    // La lista guardada en este dispositivo dura 7 días. Si se importaron clientes
+    // desde otro, la marca cambia y hay que bajarla de nuevo. Se mira una vez por sesión.
+    let _marcaClientesImportados = null;
+    function _leerMarcaImportados() {
+        if (!_marcaClientesImportados) {
+            _marcaClientesImportados = db.ref(fbPathPerfil() + '/clientesImportados').once('value')
+                .then(s => s.val() || 0).catch(() => { _marcaClientesImportados = null; return null; });
+        }
+        return _marcaClientesImportados;
+    }
+
     function _buscarEnIndice(q, mapaMemoria) {
         // Cache por usuario: si cambió la cuenta, descartar lo de la anterior
         const _owner = fbPathIndice();
-        if (_indiceClientesOwner !== _owner) { _indiceClientesCache = null; _indiceClientesOwner = _owner; }
+        if (_indiceClientesOwner !== _owner) { _indiceClientesCache = null; _marcaClientesImportados = null; _indiceClientesOwner = _owner; }
         // Primero intentar cache local
         let indice = _indiceClientesCache;
         if (!indice) {
@@ -13416,6 +13465,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     if (Date.now() - parsed.ts < _INDICE_CACHE_TTL) {
                         indice = parsed.data;
                         _indiceClientesCache = indice;
+                        _leerMarcaImportados().then(m => {
+                            if (m !== null && m !== (parsed.marca || 0)) {
+                                _invalidarCacheIndiceClientes();
+                                _buscarEnIndice(q, mapaMemoria);
+                            }
+                        });
                     }
                 }
             } catch(e) {}
@@ -13425,16 +13480,20 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             _aplicarIndice(q, mapaMemoria, indice);
         } else {
             // Una sola lectura Firebase del índice, luego cachear
-            db.ref(fbPathIndice()).once('value').then(function(snap) {
+            Promise.all([db.ref(fbPathIndice()).once('value'), _leerMarcaImportados()]).then(function([snap, marca]) {
                 const raw = snap.val() || {};
-                // Construir mapa nombre→tel (solo clientes no vacios)
-                const data = {};
+                // Lista nombre + tel sin repetir (los importados traen el nombre tal como se escribió)
+                const data = [], vistos = new Set();
                 Object.values(raw).forEach(function(e) {
-                    if (e.cliente) data[e.cliente] = e.tel || '';
+                    if (!e.cliente) return;
+                    const k = e.cliente + '|' + (e.tel || '');
+                    if (vistos.has(k)) return;
+                    vistos.add(k);
+                    data.push([e.nombre || e.cliente.replace(/(^|[\s\-.('])(\S)/g, (m, a, b) => a + b.toUpperCase()), e.tel || '']);
                 });
                 _indiceClientesCache = data;
                 try {
-                    localStorage.setItem(_indiceCacheKey(), JSON.stringify({ ts: Date.now(), data }));
+                    localStorage.setItem(_indiceCacheKey(), JSON.stringify({ ts: Date.now(), marca: marca || 0, data }));
                 } catch(e) {}
                 _aplicarIndice(q, mapaMemoria, data);
             }).catch(function() {});
@@ -13442,13 +13501,23 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     }
 
     function _aplicarIndice(q, mapaMemoria, indice) {
-        // Combinar índice con lo que ya está en memoria (sin duplicar)
-        Object.keys(indice).forEach(function(nombreLower) {
-            if (!mapaMemoria.has(nombreLower)) {
-                // Capitalizar primera letra de cada palabra para mostrar bonito
-                const nombreDisplay = nombreLower.replace(/\b\w/g, function(c) { return c.toUpperCase(); });
-                mapaMemoria.set(nombreLower, { nombre: nombreDisplay, tel: indice[nombreLower] });
+        // Combinar índice con lo que ya está en memoria. Dos clientes con el mismo
+        // nombre y distinto teléfono son dos personas: se muestran los dos.
+        const cola = t => String(t || '').replace(/\D/g, '').slice(-8);
+        const tels = new Map();
+        mapaMemoria.forEach(function(v, k) { tels.set(k, new Set([cola(v.tel)])); });
+        indice.forEach(function([nombre, tel]) {
+            const k = nombre.toLowerCase();
+            if (!mapaMemoria.has(k)) {
+                mapaMemoria.set(k, { nombre, tel });
+                tels.set(k, new Set([cola(tel)]));
+                return;
             }
+            const vistos = tels.get(k), t = cola(tel);
+            if (!t || vistos.has(t)) return;
+            vistos.add(t);
+            if (!mapaMemoria.get(k).tel) mapaMemoria.get(k).tel = tel;
+            else mapaMemoria.set(k + '|' + t, { nombre, tel });
         });
         const coincidencias = [];
         mapaMemoria.forEach(function(v) {
@@ -15543,6 +15612,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             }
         }
 
+        let filas = "";
         filtrados.forEach(i => {
             const esBajo = esStockBajo(i);
             const colorCant = esBajo ? 'color:#dc2626; font-weight:bold;' : 'color:#059669; font-weight:bold;';
@@ -15550,7 +15620,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 ? `<span style="display:inline-block;background:var(--red-50);color:var(--danger);border:1px solid var(--red-300);border-radius:5px;font-size:10px;font-weight:800;padding:1px 6px;margin-left:6px;">⚠️ BAJO</span>`
                 : '';
             const minimoTexto = (i.stockMinimo > 0) ? `<div style="font-size:10px;color:var(--gray-500);margin-top:2px;">mín: ${i.stockMinimo}</div>` : '';
-            body.innerHTML += `
+            filas += `
                 <tr style="border-bottom:2px solid #cbd5e1;${esBajo ? 'background:rgba(220,38,38,0.04);' : ''}">
                     <td><b>${escaparHTML(i.nombre)}</b>${badgeBajo}</td>
                     <td style="font-size:11px; color:var(--gray-600); font-family:monospace; letter-spacing:0.5px;">${i.codigo ? escaparHTML(i.codigo) : '<span style="color:var(--gray-300);">—</span>'}</td>
@@ -15565,6 +15635,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 </tr>
             `;
         });
+        body.innerHTML = filas;
     }
 
     // ====== MODAL CONFIGURAR STOCK MÍNIMO GLOBAL ======
