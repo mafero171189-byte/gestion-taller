@@ -51,8 +51,29 @@ function unauthorized(path) {
   });
 }
 
+// Los links que el taller le manda a su cliente (?id=…&u=… / ?presid=…&u=…) usan la misma
+// página que la portada. A los robots que arman la vista previa de WhatsApp y otros chats
+// les damos un título que hable de la reparación, no la publicidad del sistema.
+const ROBOT_PREVIA = /^WhatsApp\/|facebookexternalhit|TelegramBot|Twitterbot/i;
+
+function previaCliente(url) {
+  const q = url.searchParams;
+  if (url.pathname !== "/" || !q.get("u") || !(q.get("id") || q.get("presid"))) return null;
+  const [titulo, texto] = q.get("presid")
+    ? ["Tu presupuesto", "Tocá para verlo y responderle al taller."]
+    : ["Seguimiento de tu reparación", "Tocá para ver el estado de tu equipo."];
+  return new Response(
+    `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${titulo}</title><meta name="robots" content="noindex">` +
+    `<meta property="og:title" content="${titulo}"><meta property="og:description" content="${texto}"></head><body></body></html>`,
+    { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+}
+
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
+  if (request.method === "GET" && ROBOT_PREVIA.test(request.headers.get("User-Agent") || "")) {
+    const previa = previaCliente(url);
+    if (previa) return previa;
+  }
   if (!PROTECTED(url.pathname)) return next();
 
   const auth = request.headers.get("Authorization") || "";

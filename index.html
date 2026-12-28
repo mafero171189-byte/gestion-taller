@@ -6,7 +6,21 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Mi Taller Web - Sistema Integral</title>
+  <title>Mi Taller Web | Sistema para talleres de reparación de celulares</title>
+  <!-- compartir -->
+  <meta name="description" content="Órdenes de reparación, presupuestos, stock, ventas y ganancias de tu taller en un solo lugar. Tu cliente sigue su equipo desde un link. Probá la demo sin registrarte.">
+  <link rel="canonical" href="https://mitallerweb.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mi Taller Web">
+  <meta property="og:locale" content="es_LA">
+  <meta property="og:url" content="https://mitallerweb.pages.dev/">
+  <meta property="og:title" content="Mi Taller Web: el sistema para tu taller de celulares">
+  <meta property="og:description" content="Órdenes, presupuestos, stock y ganancias en un solo lugar. Probá la demo sin registrarte.">
+  <meta property="og:image" content="https://mitallerweb.pages.dev/img/compartir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- /compartir -->
   <meta name="theme-color" content="#06122a">
   <script>
         // Aplicar modo oscuro ANTES de renderizar y saltar Landing si corresponde
@@ -2015,58 +2029,24 @@
             position: relative;
         }
 
-        #landing-page .mockup{
-            background: var(--navy-light);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 24px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(30,77,140,0.2);
+        #landing-page .ticket-captura{ display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 24px 64px rgba(0,0,0,0.5); }
+
+
+        /* ── CAPTURAS ── */
+        #landing-page .hero-captura{ display: block; width: 100%; max-width: 980px; margin: 56px auto 0; position: relative; z-index: 1; animation: fadeUp 0.7s 0.4s ease both; }
+        #landing-page .hero-captura img{ display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 30px 80px rgba(0,0,0,0.55); }
+        #landing-page #capturas{ background: var(--navy); }
+        #landing-page .capturas-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; max-width: 960px; margin: 0 auto; }
+        #landing-page .capturas-grid img{ display: block; width: 100%; height: auto; border-radius: 22px; border: 1px solid rgba(255,255,255,0.16); }
+        #landing-page .capturas-grid figcaption{ margin-top: 18px; font-size: 15px; line-height: 1.55; color: var(--white-dim); text-align: center; }
+        #landing-page .capturas-grid figcaption b{ display: block; margin-bottom: 4px; font-size: 17px; color: var(--white); }
+        #landing-page .capturas-cta{ margin-top: 48px; text-align: center; }
+        #landing-page .capturas-cta a{ display: inline-block; }
+        @media (max-width: 768px) {
+            #landing-page .hero-captura{ margin-top: 40px; }
+            #landing-page .capturas-grid{ display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 6px; }
+            #landing-page .capturas-grid figure{ flex: 0 0 74%; scroll-snap-align: center; }
         }
-
-        #landing-page .mockup-bar{
-            background: rgba(6,18,42,0.9);
-            padding: 12px 16px;
-            display: flex; align-items: center; gap: 8px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        #landing-page .dot{ width:10px; height:10px; border-radius:50%; }
-
-        #landing-page .dot-r{ background:var(--red-500); }
- #landing-page .dot-y{ background:var(--amber-500); }
- #landing-page .dot-g{ background:var(--green-500); }
-
-        #landing-page .mockup-title{ font-size:12px; color:var(--white-dim); margin-left:8px; font-weight:600; }
-
-        #landing-page .mockup-body{ padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-
-        #landing-page .mock-row{
-            display: flex; align-items: center; gap: 10px;
-            background: rgba(255,255,255,0.03);
-            border: 1px solid var(--border);
-            border-radius: 8px; padding: 10px 14px;
-        }
-
-        #landing-page .mock-badge{
-            font-size: 10px; font-weight: 700; padding: 3px 8px;
-            border-radius: 20px; white-space: nowrap;
-        }
-
-        #landing-page .st-pend{ background:var(--amber-100); color:var(--amber-800); }
-
-        #landing-page .st-rep{ background:var(--green-100); color:var(--green-800); }
-
-        #landing-page .st-ent{ background:#e0f2fe; color:#0c4a6e; }
-
-        #landing-page .st-gar{ background:#ede9fe; color:#4c1d95; }
-
-        #landing-page .mock-info{ flex:1; }
-
-        #landing-page .mock-name{ font-size:12px; font-weight:600; color:var(--white); }
-
-        #landing-page .mock-detail{ font-size:10px; color:var(--white-dim); }
-
-        #landing-page .mock-price{ font-size:12px; font-weight:700; color:var(--green-500); }
 
 
         /* ── PRICING / PLANES ── */
@@ -2549,8 +2529,14 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
      <span>sin papel, sin caos.</span></h1>
     <p class="hero-sub">Órdenes de reparación, ventas rápidas, presupuestos, stock con escáner de código de barras, contabilidad y seguimiento de clientes. Todo en un solo lugar, desde cualquier dispositivo.</p>
     <div class="hero-actions">
-     <a href="#" onclick="showApp(); return false;" class="btn-primary">🚀 Empezar ahora</a> <a href="#features" class="btn-ghost">Ver funcionalidades ↓</a>
+     <a href="/demo" class="btn-primary">Probar la demo sin registrarte</a> <a href="#" onclick="showApp('registro'); return false;" class="btn-ghost">Crear cuenta gratis</a>
     </div>
+    <a href="/demo" class="hero-captura" aria-label="Abrir la demo">
+     <picture>
+      <source media="(max-width: 640px)" srcset="/img/ordenes-cel.webp" width="1200" height="1000">
+      <img src="/img/ordenes.webp" width="1760" height="1040" loading="lazy" alt="Lista de órdenes de reparación con cliente, equipo, estado y saldo">
+     </picture>
+    </a>
     <div class="hero-stats">
      <div class="stat">
       <div class="stat-num">
@@ -2572,6 +2558,30 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
       <div class="stat-num">0</div>
       <div class="stat-label">Instalación requerida</div>
      </div>
+    </div>
+   </section>
+   <!-- CAPTURAS -->
+   <section id="capturas">
+    <div class="container">
+     <div class="features-header reveal">
+      <h2 class="section-title">Así se ve por dentro</h2>
+      <p class="section-desc">Son pantallas reales del sistema, con datos inventados.</p>
+     </div>
+     <div class="capturas-grid">
+      <figure class="reveal">
+       <img src="/img/seguimiento.webp" width="780" height="1440" loading="lazy" alt="Página donde el cliente ve el estado de su reparación y el saldo">
+       <figcaption><b>Tu cliente sigue su equipo</b>Abre el link que le mandás por WhatsApp y ve el estado y el saldo.</figcaption>
+      </figure>
+      <figure class="reveal reveal-d1">
+       <img src="/img/presupuesto.webp" width="780" height="1440" loading="lazy" alt="Presupuesto con botones para aceptar o rechazar">
+       <figcaption><b>Acepta el presupuesto con un toque</b>La respuesta te aparece en el sistema al momento.</figcaption>
+      </figure>
+      <figure class="reveal reveal-d2">
+       <img src="/img/contabilidad.webp" width="780" height="1440" loading="lazy" alt="Resumen del mes con ingresos, saldos por cobrar, costos y ganancia">
+       <figcaption><b>Sabés cuánto ganaste</b>Ingresos, repuestos, gastos y ganancia del día y del mes.</figcaption>
+      </figure>
+     </div>
+     <div class="capturas-cta"><a href="/demo" class="btn-primary">Probar la demo</a></div>
     </div>
    </section>
    <!-- FEATURES -->
@@ -2720,7 +2730,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <a href="#" onclick="showApp('registro'); return false;" class="plan-btn plan-btn-ghost">Empezar prueba gratuita</a>
       </div>
       <div class="plan-card featured reveal reveal-d1" id="landing-plan-mensual">
-       <div class="plan-popular">⭐ Más elegido</div>
+       <div class="plan-popular">⭐ Recomendado</div>
        <div class="plan-name">Mensual</div>
        <p style="font-size:13px; color:var(--white-dim); margin-bottom:8px;">Para talleres activos</p>
        <div class="plan-price" style="color:var(--blue-400); font-size:36px; display:flex; align-items:baseline; gap:6px;">
@@ -2832,56 +2842,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        </div>
       </div>
       <div class="mockup-wrap reveal">
-       <div class="mockup">
-        <div class="mockup-bar">
-         <div class="dot dot-r"></div>
-         <div class="dot dot-y"></div>
-         <div class="dot dot-g"></div>
-         <span class="mockup-title">Mi Taller Web — Órdenes activas</span>
-        </div>
-        <div class="mockup-body">
-         <div class="mock-row">
-          <span class="mock-badge st-pend">⏳ Pendiente</span>
-          <div class="mock-info">
-           <div class="mock-name">García, Luis — Samsung A54</div>
-           <div class="mock-detail">Pantalla rota · #1042</div>
-          </div>
-          <div class="mock-price">$35.000</div>
-         </div>
-         <div class="mock-row">
-          <span class="mock-badge st-rep">✅ Reparado</span>
-          <div class="mock-info">
-           <div class="mock-name">Rodríguez, Ana — iPhone 13</div>
-           <div class="mock-detail">Sin carga · #1041</div>
-          </div>
-          <div class="mock-price">$48.000</div>
-         </div>
-         <div class="mock-row">
-          <span class="mock-badge st-gar">🔄 Garantía</span>
-          <div class="mock-info">
-           <div class="mock-name">Martínez, Pedro — Moto G62</div>
-           <div class="mock-detail">Touch falla · #1039</div>
-          </div>
-          <div class="mock-price">$22.000</div>
-         </div>
-         <div class="mock-row">
-          <span class="mock-badge st-pend">⏳ Pendiente</span>
-          <div class="mock-info">
-           <div class="mock-name">Torres, Sofía — Xiaomi 12T</div>
-           <div class="mock-detail">Micrófono · #1043</div>
-          </div>
-          <div class="mock-price">$18.000</div>
-         </div>
-         <div class="mock-row">
-          <span class="mock-badge st-ent">📦 Entregado</span>
-          <div class="mock-info">
-           <div class="mock-name">Flores, Diego — Redmi Note 11</div>
-           <div class="mock-detail">Batería · #1038</div>
-          </div>
-          <div class="mock-price" style="color:var(--gray-600);">Pagado</div>
-         </div>
-        </div>
-       </div>
+       <img class="ticket-captura" src="/img/ticket.webp" width="1100" height="770" loading="lazy" alt="Ticket en PDF para el cliente, con los datos de la orden, el saldo y un código QR">
       </div>
      </div>
     </div>
@@ -2986,6 +2947,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         });
     }
     if (landingContainer) { landingContainer.addEventListener('scroll', revealFallback, { passive: true }); setTimeout(revealFallback, 300); }
+
+    // La demo y los links de invitación entran directo a crear la cuenta: /#registro
+    if (location.hash === '#registro' && !localStorage.getItem('st_login_wa')) {
+        history.replaceState({}, document.title, location.pathname);
+        window.addEventListener('load', function() { showApp('registro'); });
+    }
 
     // Nav smooth links (scoped to landing page)
     document.querySelectorAll('#landing-page a[href^="#"]').forEach(a => {
