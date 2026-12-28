@@ -3,12 +3,15 @@
 const fs = require('fs'), path = require('path');
 const { minify } = require('terser');
 const OUT = 'dist';
-const IGNORE = new Set(['node_modules', '.git', OUT, 'build.js', 'package.json', 'package-lock.json', '.github', 'README.md', 'functions', 'licencias-schema.sql']);
+const IGNORE = new Set(['node_modules', '.git', OUT, 'build.js', 'package.json', 'package-lock.json', '.github', 'README.md', 'functions']);
+// Archivos internos que nunca se publican, estén en la carpeta que estén.
+const INTERNO = /\.(sql|md|toml|env|sh|log|bak)$/i;
+const esInterno = (f) => IGNORE.has(f) || INTERNO.test(f) || (f.startsWith('.') && f !== '.well-known');
 
 function copy(src, dst) {
   fs.mkdirSync(dst, { recursive: true });
   for (const f of fs.readdirSync(src)) {
-    if (IGNORE.has(f)) continue;
+    if (esInterno(f)) continue;
     const s = path.join(src, f), d = path.join(dst, f);
     fs.statSync(s).isDirectory() ? copy(s, d) : fs.copyFileSync(s, d);
   }
