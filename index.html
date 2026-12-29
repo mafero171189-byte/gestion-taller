@@ -3064,7 +3064,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             <option value="%">%</option>
             <option value="$">$</option>
           </select>
-          <input type="number" id="vrDescValor" placeholder="Descuento..." oninput="vrRecalcDesc()" min="0" inputmode="decimal"
+          <input type="text" autocomplete="off" id="vrDescValor" data-tipo="vrDescTipo" placeholder="Descuento..." oninput="formatInput(this); vrRecalcDesc()" inputmode="decimal"
             style="flex:1;padding:9px 10px;border:none;background:var(--red-25);color:#111;font-size:14px;font-family:'Outfit',sans-serif;outline:none;min-width:0;">
         </div>
         <div style="display:flex;align-items:center;gap:5px;padding:8px 10px;background:var(--orange-50);border-radius:8px;border:1.5px solid var(--orange-200);cursor:pointer;flex-shrink:0;" onclick="document.getElementById('vrDescEfectivo').click()" title="Descuento por pago en efectivo">
@@ -3088,7 +3088,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             <option value="%">%</option>
             <option value="$">$</option>
           </select>
-          <input type="number" id="vrRecargoValor" placeholder="Recargo..." oninput="vrRecalcDesc()" min="0" inputmode="decimal"
+          <input type="text" autocomplete="off" id="vrRecargoValor" data-tipo="vrRecargoTipo" placeholder="Recargo..." oninput="formatInput(this); vrRecalcDesc()" inputmode="decimal"
             style="flex:1;padding:9px 10px;border:none;background:var(--amber-25);color:#111;font-size:14px;font-family:'Outfit',sans-serif;outline:none;min-width:0;">
         </div>
       </div>
@@ -3369,7 +3369,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <option value="$">$</option>
         <option value="%" selected>%</option>
        </select>
-       <input type="text" id="descuentoEntregaValor" placeholder="Ej: 10" oninput="recalcDescuentoEntrega()" inputmode="decimal" style="flex:1; padding:9px 10px; border:1.5px solid var(--red-300); border-radius:7px; font-size:14px; font-family:inherit; outline:none; background:white;">
+       <input type="text" id="descuentoEntregaValor" data-tipo="descuentoEntregaTipo" placeholder="Ej: 10" oninput="formatInput(this); recalcDescuentoEntrega()" inputmode="decimal" style="flex:1; padding:9px 10px; border:1.5px solid var(--red-300); border-radius:7px; font-size:14px; font-family:inherit; outline:none; background:white;">
       </div>
       <div id="descuentoEntregaResult" style="display:none; margin-top:7px; background:var(--green-75); border-radius:7px; padding:8px 10px; border:1.5px solid var(--green-300);">
        <div style="font-size:11px; color:var(--green-700); font-weight:700; text-transform:uppercase; letter-spacing:.5px;">Nuevo saldo a cobrar</div>
@@ -3407,8 +3407,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <label style="font-size:12px; font-weight:800; color:var(--gray-700); display:block; margin-bottom:6px; text-transform:uppercase; letter-spacing:.4px;">💰 Precio <span style="font-weight:400; color:var(--gray-500);">(opcional — dejá vacío para cortesía)</span></label>
         <div style="display:flex; align-items:center; gap:6px;">
          <span style="font-size:15px; font-weight:800; color:var(--gray-700); padding:9px 10px; background:var(--gray-100); border:1.5px solid var(--gray-300); border-radius:7px;">$</span>
-         <input type="number" id="cortesiaPrecioInput" placeholder="0" inputmode="decimal" min="0"
-           oninput="recalcCortesia()"
+         <input type="text" autocomplete="off" id="cortesiaPrecioInput" placeholder="0" inputmode="decimal"
+           oninput="formatInput(this); recalcCortesia()"
            style="flex:1; padding:9px 10px; border:1.5px solid var(--gray-300); border-radius:7px; font-size:16px; font-weight:700; font-family:'Outfit',sans-serif; outline:none; background:white; color:var(--gray-900);">
         </div>
        </div>
@@ -3421,8 +3421,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
           <option value="%">%</option>
           <option value="$">$</option>
          </select>
-         <input type="number" id="cortesiaDescValor" placeholder="Ej: 10" inputmode="decimal" min="0"
-           oninput="recalcCortesia()"
+         <input type="text" autocomplete="off" id="cortesiaDescValor" data-tipo="cortesiaDescTipo" placeholder="Ej: 10" inputmode="decimal"
+           oninput="formatInput(this); recalcCortesia()"
            style="flex:1; padding:9px 10px; border:1.5px solid var(--red-300); border-radius:7px; font-size:14px; font-family:'Outfit',sans-serif; outline:none; background:white;">
         </div>
        </div>
@@ -4312,7 +4312,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
               <option value="%">%</option>
               <option value="$">$</option>
              </select>
-             <input type="text" id="pres-descuento" placeholder="Ej: 5000" oninput="calcTotalPresupuesto()" inputmode="decimal" style="flex:1; padding:10px 10px; border:none; background:var(--red-25); font-size:15px; font-family:inherit; outline:none; min-width:0;">
+             <input type="text" id="pres-descuento" placeholder="Ej: 5000" oninput="formatInput(this); calcTotalPresupuesto()" data-tipo="pres-descuento-tipo" inputmode="decimal" style="flex:1; padding:10px 10px; border:none; background:var(--red-25); font-size:15px; font-family:inherit; outline:none; min-width:0;">
             </div>
             <div style="display:flex; align-items:center; gap:6px; padding:8px 12px; background:var(--orange-50); border-radius:8px; border:1.5px solid var(--orange-200); cursor:pointer; flex-shrink:0;" onclick="document.getElementById('pres-descuento-efectivo').click()" title="Descuento por pago en efectivo">
              <input type="checkbox" id="pres-descuento-efectivo" onchange="calcTotalPresupuesto()" style="width:17px; height:17px; accent-color:var(--warning); cursor:pointer; flex-shrink:0;" onclick="event.stopPropagation()">
@@ -4444,7 +4444,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                   <option value="%">%</option>
                   <option value="$">$</option>
                 </select>
-                <input type="number" id="pvDescValor" placeholder="Descuento..." oninput="pvRecalcDesc()" min="0" inputmode="decimal"
+                <input type="text" autocomplete="off" id="pvDescValor" data-tipo="pvDescTipo" placeholder="Descuento..." oninput="formatInput(this); pvRecalcDesc()" inputmode="decimal"
                   style="flex:1;padding:9px 10px;border:none;background:transparent;color:white;font-size:14px;font-family:'Outfit',sans-serif;outline:none;min-width:0;">
               </div>
               <div id="pvDescEfectivoWrap" style="display:flex;align-items:center;gap:5px;padding:8px 10px;background:rgba(255,255,255,0.08);border-radius:8px;border:1.5px solid rgba(255,255,255,0.2);cursor:pointer;flex-shrink:0;" onclick="document.getElementById('pvDescEfectivo').click()" title="Descuento por pago en efectivo">
@@ -4469,7 +4469,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                   <option value="%">%</option>
                   <option value="$">$</option>
                 </select>
-                <input type="number" id="pvRecargoValor" placeholder="Recargo..." oninput="pvRecalcDesc()" min="0" inputmode="decimal"
+                <input type="text" autocomplete="off" id="pvRecargoValor" data-tipo="pvRecargoTipo" placeholder="Recargo..." oninput="formatInput(this); pvRecalcDesc()" inputmode="decimal"
                   style="flex:1;padding:9px 10px;border:none;background:transparent;color:white;font-size:14px;font-family:'Outfit',sans-serif;outline:none;min-width:0;">
               </div>
             </div>
@@ -4926,7 +4926,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
           </div>
           <div>
             <label style="font-size:12px;font-weight:700;color:var(--gray-600);">Monto</label>
-            <input type="number" id="gastoExtraMonto" inputmode="decimal" placeholder="0" style="width:100%;padding:12px;border-radius:8px;border:1.5px solid var(--gray-200);box-sizing:border-box;margin-top:4px;">
+            <input type="text" autocomplete="off" id="gastoExtraMonto" oninput="formatInput(this)" inputmode="decimal" placeholder="0" style="width:100%;padding:12px;border-radius:8px;border:1.5px solid var(--gray-200);box-sizing:border-box;margin-top:4px;">
           </div>
           <div>
             <label style="font-size:12px;font-weight:700;color:var(--gray-600);">Fecha</label>
@@ -6394,6 +6394,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         _localeActual = cfg.dateLocale;
         fmt = new Intl.NumberFormat(cfg.locale, { style: 'currency', currency: cfg.currency, minimumFractionDigits: 0 });
         window.fmt = fmt;
+        // Lo que ya estaba escrito pasa al separador del país
+        document.querySelectorAll('input[oninput*="formatInput"]').forEach(el => { if (el.value) el.value = mostrarMonto(el.value); });
         const ejemplo = pais === 'AR' || !_TEL_PAISES[pais] ? '549...' : _TEL_PAISES[pais].cod + '...';
         ['tel', 'pres-tel', 'confWappTicket'].forEach(id => {
             const campo = document.getElementById(id);
@@ -11603,7 +11605,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 <div style="font-size:13px;font-weight:700;color:var(--gray-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escaparHTML(item.nombre)}</div>
                 ${item.precioUni > 0
                     ? `<div style="font-size:12px;color:var(--gray-600);margin-top:1px;">${fmt.format(item.precioUni)} c/u</div>`
-                    : `<input type="number" inputmode="decimal" placeholder="⚠️ Sin precio — tocá acá" oninput="vrSetPrecio(${idx}, this.value)" style="margin-top:3px;width:150px;max-width:100%;padding:4px 7px;border-radius:6px;border:1.5px solid var(--danger);font-size:12px;font-weight:700;color:var(--danger);background:var(--red-50);">`
+                    : `<input type="text" autocomplete="off" id="vrPrecio-${idx}" inputmode="decimal" placeholder="⚠️ Sin precio — tocá acá" oninput="formatInput(this); vrSetPrecio(${idx}, this.value)" style="margin-top:3px;width:150px;max-width:100%;padding:4px 7px;border-radius:6px;border:1.5px solid var(--danger);font-size:12px;font-weight:700;color:var(--danger);background:var(--red-50);">`
                 }
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -11641,7 +11643,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function vrSetPrecio(idx, valor) {
         const item = _vrCarrito[idx];
         if (!item) return;
-        item.precioUni = parseFloat(valor) || 0;
+        item.precioUni = parseMoney(valor);
         const subtotal = fmt.format(item.precioUni * item.cantidad);
         const subVr = document.getElementById('vrSub-' + idx);
         if (subVr) subVr.textContent = subtotal;
@@ -11735,7 +11737,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 <div style="font-size:13px;font-weight:700;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escaparHTML(item.nombre)}</div>
                 ${item.precioUni > 0
                     ? `<div style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:1px;">${fmt.format(item.precioUni)} c/u</div>`
-                    : `<input type="number" inputmode="decimal" placeholder="⚠️ Sin precio — tocá acá" oninput="vrSetPrecio(${idx}, this.value)" style="margin-top:3px;width:150px;max-width:100%;padding:4px 7px;border-radius:6px;border:1.5px solid #fca5a5;font-size:12px;font-weight:700;color:#fff;background:rgba(220,38,38,0.35);">`
+                    : `<input type="text" autocomplete="off" id="pvPrecio-${idx}" inputmode="decimal" placeholder="⚠️ Sin precio — tocá acá" oninput="formatInput(this); vrSetPrecio(${idx}, this.value)" style="margin-top:3px;width:150px;max-width:100%;padding:4px 7px;border-radius:6px;border:1.5px solid #fca5a5;font-size:12px;font-weight:700;color:#fff;background:rgba(220,38,38,0.35);">`
                 }
               </div>
               <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -11787,7 +11789,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function pvRecalcDesc() {
         const total = _vrCarrito.reduce((s, x) => s + x.precioUni * x.cantidad, 0);
         // Descuento
-        const descVal = parseFloat(document.getElementById('pvDescValor')?.value) || 0;
+        const descVal = parseMoney(document.getElementById('pvDescValor')?.value);
         const descTipo = document.getElementById('pvDescTipo')?.value || '%';
         const descWrap = document.getElementById('pvDescTotalWrap');
         if (descWrap) {
@@ -11802,7 +11804,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             }
         }
         // Recargo
-        const recargoVal = parseFloat(document.getElementById('pvRecargoValor')?.value) || 0;
+        const recargoVal = parseMoney(document.getElementById('pvRecargoValor')?.value);
         const recargoTipo = document.getElementById('pvRecargoTipo')?.value || '%';
         const recargoWrap = document.getElementById('pvRecargoTotalWrap');
         if (recargoWrap) {
@@ -11877,7 +11879,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function vrRecalcDesc() {
         const total = _vrCarrito.reduce((s, x) => s + x.precioUni * x.cantidad, 0);
         // Descuento
-        const descVal = parseFloat(document.getElementById('vrDescValor')?.value) || 0;
+        const descVal = parseMoney(document.getElementById('vrDescValor')?.value);
         const descTipo = document.getElementById('vrDescTipo')?.value || '%';
         const descWrap = document.getElementById('vrDescTotalWrap');
         if (descWrap) {
@@ -11892,7 +11894,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             }
         }
         // Recargo
-        const recargoVal = parseFloat(document.getElementById('vrRecargoValor')?.value) || 0;
+        const recargoVal = parseMoney(document.getElementById('vrRecargoValor')?.value);
         const recargoTipo = document.getElementById('vrRecargoTipo')?.value || '%';
         const recargoWrap = document.getElementById('vrRecargoTotalWrap');
         if (recargoWrap) {
@@ -11969,8 +11971,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const cantItems  = _vrCarrito.length;
         const subtotalVenta = _vrCarrito.reduce((s, x) => s + x.precioUni * x.cantidad, 0);
         // Leer descuento/recargo — tomar el que tenga valor (panel inline o modal VR)
-        const _pvDescVal  = (parseFloat(document.getElementById('pvDescValor')?.value) || 0)
-                         || (parseFloat(document.getElementById('vrDescValor')?.value) || 0);
+        const _pvDescVal  = (parseMoney(document.getElementById('pvDescValor')?.value))
+                         || (parseMoney(document.getElementById('vrDescValor')?.value));
         const _pvDescTipo = document.getElementById('pvDescValor')?.value
             ? (document.getElementById('pvDescTipo')?.value || '%')
             : (document.getElementById('vrDescTipo')?.value || '%');
@@ -11981,8 +11983,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             ? (_pvDescTipo === '%' ? subtotalVenta * _pvDescVal / 100 : _pvDescVal)
             : 0;
         // Recargo
-        const _pvRecargoVal  = (parseFloat(document.getElementById('pvRecargoValor')?.value) || 0)
-                            || (parseFloat(document.getElementById('vrRecargoValor')?.value) || 0);
+        const _pvRecargoVal  = (parseMoney(document.getElementById('pvRecargoValor')?.value))
+                            || (parseMoney(document.getElementById('vrRecargoValor')?.value));
         const _pvRecargoTipo = document.getElementById('pvRecargoValor')?.value
             ? (document.getElementById('pvRecargoTipo')?.value || '%')
             : (document.getElementById('vrRecargoTipo')?.value || '%');
@@ -12493,7 +12495,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
     // ── ENTREGAR SIN CARGO (CORTESÍA) ───────────────────────────────────────
     function recalcCortesia() {
-        const precio = parseFloat(document.getElementById('cortesiaPrecioInput').value) || 0;
+        const precio = parseMoney(document.getElementById('cortesiaPrecioInput').value);
         const tieneP = precio > 0;
 
         document.getElementById('cortesiaDescuentoContainer').style.display = 'block';
@@ -12505,7 +12507,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         if (tieneP) {
             // Calcular descuento
             const tipo = document.getElementById('cortesiaDescTipo').value;
-            const descVal = parseFloat(document.getElementById('cortesiaDescValor').value) || 0;
+            const descVal = parseMoney(document.getElementById('cortesiaDescValor').value);
             let descMonto = 0;
             if (descVal > 0) {
                 descMonto = tipo === '%' ? Math.round(precio * descVal / 100) : descVal;
@@ -12540,12 +12542,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const diasGarantia = getDiasGarantiaActiva();
 
         // Precio y descuento ingresados
-        const precioInput = parseFloat(document.getElementById('cortesiaPrecioInput')?.value) || 0;
+        const precioInput = parseMoney(document.getElementById('cortesiaPrecioInput')?.value);
         const metodoPago = document.getElementById('cortesiaMetodoPago')?.value || 'Efectivo';
 
         // Calcular descuento
         const descTipo = document.getElementById('cortesiaDescTipo')?.value || '%';
-        const descVal = parseFloat(document.getElementById('cortesiaDescValor')?.value) || 0;
+        const descVal = parseMoney(document.getElementById('cortesiaDescValor')?.value);
         let descMonto = 0;
         if (precioInput > 0 && descVal > 0) {
             descMonto = descTipo === '%' ? Math.round(precioInput * descVal / 100) : descVal;
@@ -12656,10 +12658,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         // deuda muestre el monto (en vez de "A COTIZAR"). El descuento queda registrado también.
         const cortContSC = document.getElementById('btnCortesiaContainer');
         if (cortContSC && cortContSC.style.display !== 'none') {
-            const precioSC = parseFloat(document.getElementById('cortesiaPrecioInput')?.value) || 0;
+            const precioSC = parseMoney(document.getElementById('cortesiaPrecioInput')?.value);
             if (precioSC > 0) {
                 const descTipoSC = document.getElementById('cortesiaDescTipo')?.value || '%';
-                const descValSC = parseFloat(document.getElementById('cortesiaDescValor')?.value) || 0;
+                const descValSC = parseMoney(document.getElementById('cortesiaDescValor')?.value);
                 let descMontoSC = 0;
                 if (descValSC > 0) {
                     descMontoSC = descTipoSC === '%' ? Math.round(precioSC * descValSC / 100) : descValSC;
@@ -13330,7 +13332,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const r = getRegistro(id);
         if(!r) return;
         idParaPrecio = id;
-        document.getElementById('newPriceInput').value = r.precio.toLocaleString(_localeActual);
+        document.getElementById('newPriceInput').value = mostrarMonto(r.precio || 0);
         document.getElementById('priceModal').style.display = 'flex';
         setTimeout(() => document.getElementById('newPriceInput').focus(), 100);
     }
@@ -13947,9 +13949,71 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         }
     });
 
-    function formatInput(i) { 
-        let v = i.value.replace(/\D/g, ""); 
-        i.value = v ? parseInt(v).toLocaleString(_localeActual) : ""; 
+    // ── Punto de mil mientras se escribe ─────────────────────────────────
+    // El campo muestra "110.000" (o "110,000" según el país) y las cuentas leen
+    // siempre con parseMoney(). Nunca leer estos campos con parseFloat: daría 110.
+    function _separadoresMonto() {
+        const mil = (1234567).toLocaleString(_localeActual).replace(/\d/g, '').charAt(0) === ',' ? ',' : '.';
+        return { mil: mil, dec: mil === '.' ? ',' : '.' };
+    }
+    function _agruparMiles(enteros) {
+        return enteros.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+$)/g, _separadoresMonto().mil);
+    }
+    // Número guardado -> texto para el campo. Vacío si no hay número.
+    function mostrarMonto(n) {
+        if (n === null || n === undefined || n === '') return '';
+        const num = Math.round((typeof n === 'number' ? n : parseMoney(n)) * 100) / 100;
+        if (!isFinite(num)) return '';
+        const partes = String(Math.abs(num)).split('.');
+        return (num < 0 ? '-' : '') + _agruparMiles(partes[0]) + (partes[1] ? _separadoresMonto().dec + partes[1] : '');
+    }
+    // Campos donde el decimal se escribió con la tecla del separador de miles:
+    // "10." se toma como "10," y, si siguen tres cifras, era un punto de mil (10.000).
+    const _decimalDudoso = {};
+
+    function formatInput(i) {
+        const { mil, dec } = _separadoresMonto();
+        const tipo = (window.event && window.event.target === i && window.event.inputType) || '';
+        const enFoco = document.activeElement === i;
+        let txt = i.value, cur = enFoco && i.selectionStart !== null ? i.selectionStart : txt.length;
+        if (tipo === 'insertFromPaste' || tipo === 'insertFromDrop') {
+            txt = mostrarMonto(parseMoney(txt.replace(/[^\d.,-]/g, '')) || '');
+            cur = txt.length;
+        }
+        const negativo = i.hasAttribute('data-negativo') && /^\s*-/.test(txt);
+        if (txt.indexOf(dec) === -1) delete _decimalDudoso[i.id];
+        // ¿Se acaba de escribir el separador de miles donde va el decimal?
+        if (tipo.indexOf('insert') === 0 && txt.charAt(cur - 1) === mil && /^\d{0,2}$/.test(txt.slice(cur))) {
+            // Con el decimal dudoso "10,00" no se llega acá: "10,000" ya pasó a ser 10.000
+            if (txt.indexOf(dec) === -1) {
+                txt = txt.slice(0, cur - 1) + dec + txt.slice(cur);
+                _decimalDudoso[i.id] = true;
+            }
+        }
+        const pos = txt.indexOf(dec);
+        let ent = (pos === -1 ? txt : txt.slice(0, pos)).replace(/\D/g, '');
+        let cent = pos === -1 ? null : txt.slice(pos + 1).replace(/\D/g, '');
+        const selTipo = i.dataset.tipo && document.getElementById(i.dataset.tipo);
+        const esPorcentaje = !!selTipo && selTipo.value === '%';
+        if (cent !== null && cent.length > 2) {
+            if (_decimalDudoso[i.id] && !esPorcentaje && cent.length === 3) { ent += cent; cent = null; delete _decimalDudoso[i.id]; }
+            else cent = cent.slice(0, 2);
+        }
+        if (cent !== null && !ent) ent = '0';
+        // El cursor queda después de las mismas cifras que tenía a la izquierda
+        const cuenta = t => t.replace(cent === null ? /\D/g : (dec === ',' ? /[^\d,]/g : /[^\d.]/g), '').replace(/^0+(?=\d)/, '').length;
+        let faltan = cuenta(txt.slice(0, cur));
+        const alFinal = cur >= txt.length;
+        i.value = (negativo ? '-' : '') + _agruparMiles(ent) + (cent !== null ? dec + cent : '');
+        if (enFoco) {
+            let c = i.value.length;
+            if (!alFinal) {
+                c = negativo && cur > 0 ? 1 : 0;
+                while (faltan > 0 && c < i.value.length) { if (/\d/.test(i.value[c]) || i.value[c] === dec) faltan--; c++; }
+                if (tipo === 'deleteContentForward' && i.value[c] === mil) c++;
+            }
+            try { i.setSelectionRange(c, c); } catch (e) {}
+        }
 
         // Si estamos editando el precio, sincronizar la seña si el check está activo
         if (i.id === 'precio') {
@@ -14953,9 +15017,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     document.getElementById('color').value = d.color || "";
                     document.getElementById('imei').value = d.imei || "";
                     // PIN no se restaura desde draft (no se guarda por seguridad)
-                    document.getElementById('precio').value = d.precio || "";
-                    document.getElementById('sena').value = d.sena || "";
-                    document.getElementById('costoRepuesto').value = d.costoRepuesto || "";
+                    document.getElementById('precio').value = mostrarMonto(d.precio);
+                    document.getElementById('sena').value = mostrarMonto(d.sena);
+                    document.getElementById('costoRepuesto').value = mostrarMonto(d.costoRepuesto);
                     document.getElementById('falla').value = d.falla || "";
                     document.getElementById('obs').value = d.obs || "";
                     document.getElementById('notaInterna').value = d.notaInterna || "";
@@ -15422,7 +15486,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         document.getElementById('imei').value = r.imei || "";
         document.getElementById('pin').value = await desencriptarPIN(r.pin || "", currentUser);
         
-        document.getElementById('precio').value = r.precio ? String(r.precio) : "";
+        document.getElementById('precio').value = r.precio ? mostrarMonto(r.precio) : "";
         
         // Restaurar descuento
 
@@ -15430,9 +15494,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         // Mostrar la seña actual del campo (lo que se ingresó al registrar)
         // senaOriginal se preserva automáticamente en el bloque de guardado
         let senaReal = r.sena !== undefined ? r.sena : 0;
-        document.getElementById('sena').value = senaReal ? String(senaReal) : "";
+        document.getElementById('sena').value = senaReal ? mostrarMonto(senaReal) : "";
         
-        document.getElementById('costoRepuesto').value = r.costoRepuesto ? String(r.costoRepuesto) : "";
+        document.getElementById('costoRepuesto').value = r.costoRepuesto ? mostrarMonto(r.costoRepuesto) : "";
         
         setSelectValueSafe('metodoPago', r.metodoPagoSena || "A Cotizar");
         
@@ -16194,8 +16258,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         document.getElementById('stockId').value = item.id;
         document.getElementById('stockNombre').value = item.nombre;
         document.getElementById('stockCantidad').value = item.cantidad;
-        document.getElementById('stockCosto').value = item.costo ? String(item.costo) : "";
-        document.getElementById('stockPrecio').value = item.precioVenta ? String(item.precioVenta) : "";
+        document.getElementById('stockCosto').value = item.costo ? mostrarMonto(item.costo) : "";
+        document.getElementById('stockPrecio').value = item.precioVenta ? mostrarMonto(item.precioVenta) : "";
         document.getElementById('stockMinimo').value = item.stockMinimo || "";
         document.getElementById('stockCodigo').value = item.codigo || "";
         
@@ -17278,11 +17342,11 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             +   '<input type="date" id="cajaBuscarDia" value="' + _cajaEsc(c.dia) + '" onchange="cajaBuscarDia(this.value)" style="padding:7px 10px; border:1.5px solid var(--gray-200); border-radius:8px; font-size:14px; font-weight:700; font-family:inherit; background:#fff;"></div>'
             + '<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px;">'
             +   '<div style="' + box + '"><label style="' + lbl + '" for="cajaApertura">💵 Efectivo al abrir el día</label>'
-            +     '<input type="text" inputmode="decimal" id="cajaApertura" placeholder="Ej: 20000" value="' + (dr && dr.aperturaTxt !== undefined ? _cajaEsc(dr.aperturaTxt) : (apertura != null ? _cajaEsc(apertura) : '')) + '" oninput="cajaRecalc()" style="' + inpS + '" ' + dis + '>'
-            +     (sugerida && apertura == null && !cerrada ? '<button type="button" onclick="document.getElementById(\'cajaApertura\').value=' + sugerida.monto + '" style="margin-top:6px; border:none; background:none; color:#0f766e; font-weight:800; font-size:12px; cursor:pointer; padding:0;">↩ Usar cierre del ' + _cajaFechaAR(sugerida.dia) + ' (' + fmt.format(sugerida.monto) + ')</button>' : '')
+            +     '<input type="text" inputmode="decimal" id="cajaApertura" placeholder="Ej: 20000" value="' + (dr && dr.aperturaTxt !== undefined ? _cajaEsc(dr.aperturaTxt) : (apertura != null ? mostrarMonto(apertura) : '')) + '" oninput="formatInput(this); cajaRecalc()" style="' + inpS + '" ' + dis + '>'
+            +     (sugerida && apertura == null && !cerrada ? '<button type="button" onclick="document.getElementById(\'cajaApertura\').value=mostrarMonto(' + sugerida.monto + ')" style="margin-top:6px; border:none; background:none; color:#0f766e; font-weight:800; font-size:12px; cursor:pointer; padding:0;">↩ Usar cierre del ' + _cajaFechaAR(sugerida.dia) + ' (' + fmt.format(sugerida.monto) + ')</button>' : '')
             +   '</div>'
             +   '<div style="' + box + '"><label style="' + lbl + '" for="cajaContado">🧮 Efectivo contado al cerrar</label>'
-            +     '<input type="text" inputmode="decimal" id="cajaContado" placeholder="Lo que hay en la caja" value="' + (dr && dr.contadoTxt !== undefined ? _cajaEsc(dr.contadoTxt) : (contado != null ? _cajaEsc(contado) : '')) + '" oninput="cajaRecalc()" style="' + inpS + '" ' + dis + '>'
+            +     '<input type="text" inputmode="decimal" id="cajaContado" placeholder="Lo que hay en la caja" value="' + (dr && dr.contadoTxt !== undefined ? _cajaEsc(dr.contadoTxt) : (contado != null ? mostrarMonto(contado) : '')) + '" oninput="formatInput(this); cajaRecalc()" style="' + inpS + '" ' + dis + '>'
             +   '</div>'
             + '</div>'
             + '<div style="' + box + ' margin-top:12px;">'
@@ -17346,8 +17410,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             apertura: a.value.trim() === '' ? null : parseMoney(a.value), contado: k.value.trim() === '' ? null : parseMoney(k.value),
             descRep: !!(document.getElementById('cajaDescRep') && document.getElementById('cajaDescRep').checked) };
         const foco = document.activeElement && document.activeElement.id;
+        const cursor = foco === a.id || foco === k.id ? document.activeElement.selectionStart : null;
         renderCajaDia();
-        if (foco) { const el = document.getElementById(foco); if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} } }
+        if (foco) { const el = document.getElementById(foco); if (el) { el.focus(); try { const c = cursor === null ? el.value.length : cursor; el.setSelectionRange(c, c); } catch (e) {} } }
     }
 
     function guardarCajaDia(cerrar, forzado) {
@@ -17667,7 +17732,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
     function guardarGastoExtra() {
         const concepto = (document.getElementById('gastoExtraConcepto').value || '').trim();
-        const monto = parseFloat(document.getElementById('gastoExtraMonto').value) || 0;
+        const monto = parseMoney(document.getElementById('gastoExtraMonto').value);
         const fechaInput = document.getElementById('gastoExtraFecha').value;
         const metodo = document.getElementById('gastoExtraMetodo').value;
 
@@ -21033,7 +21098,7 @@ function agregarItemPresupuesto(desc = '', precio = '', cant = 1) {
     div.style.cssText = 'display:grid; grid-template-columns:1fr 90px 60px 36px; gap:6px; margin-bottom:6px; align-items:center;';
     div.innerHTML = `
         <input type="text" placeholder="Descripción del trabajo/repuesto" value="${escaparHTML(desc)}" id="pres-item-desc-${idx}" style="padding:9px 10px; border:1.5px solid var(--slate-200); border-radius:8px; font-size:13px; font-family:inherit;">
-        <input type="text" placeholder="Precio" value="${precio}" id="pres-item-precio-${idx}" inputmode="decimal" style="padding:9px 10px; border:1.5px solid var(--slate-200); border-radius:8px; font-size:13px; text-align:right; font-family:inherit;">
+        <input type="text" placeholder="Precio" value="${mostrarMonto(precio)}" id="pres-item-precio-${idx}" inputmode="decimal" data-negativo oninput="formatInput(this)" style="padding:9px 10px; border:1.5px solid var(--slate-200); border-radius:8px; font-size:13px; text-align:right; font-family:inherit;">
         <input type="number" min="1" value="${cant}" id="pres-item-cant-${idx}" inputmode="numeric" style="padding:9px 8px; border:1.5px solid var(--slate-200); border-radius:8px; font-size:13px; text-align:center; font-family:inherit;">
         <button type="button" data-pres-action="quitar-item" data-pres-id="${idx}" style="background:var(--red-100); color:var(--danger); border:none; border-radius:8px; padding:8px; font-size:14px; cursor:pointer; line-height:1;">✕</button>`;
     document.getElementById('pres-items-container').appendChild(div);
@@ -21178,7 +21243,7 @@ function editarPresupuesto(id) {
         const dTipo = p.descuentoTipo || '$';
         const dValor = p.descuentoValor || 0;
         document.getElementById('pres-descuento-tipo').value = dTipo;
-        document.getElementById('pres-descuento').value = dValor > 0 ? (dTipo === '%' ? dValor : fmt.format(dValor).replace('$ ', '')) : '';
+        document.getElementById('pres-descuento').value = dValor > 0 ? mostrarMonto(dValor) : '';
         if (document.getElementById('pres-descuento-efectivo')) {
             document.getElementById('pres-descuento-efectivo').checked = p.descuentoEfectivo ? true : false;
         }
@@ -21268,8 +21333,7 @@ function crearOrdenDesdePresupuesto(id) {
         if (precioBase > 0) {
             const precioEl = document.getElementById('precio');
             if (precioEl) {
-                precioEl.value = String(precioBase);
-                if (typeof formatInput === 'function') formatInput(precioEl);
+                precioEl.value = mostrarMonto(precioBase);
             }
         }
         // Disparar autoOrden para asignar número
