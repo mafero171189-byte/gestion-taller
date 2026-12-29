@@ -13,6 +13,9 @@
 /stock.js
   Cache-Control: no-cache, must-revalidate
 
+/presupuestos.js
+  Cache-Control: no-cache, must-revalidate
+
 /ayuda.js
   Cache-Control: no-cache, must-revalidate
 
