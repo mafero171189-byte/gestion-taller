@@ -475,13 +475,17 @@
 
         .thumb-container { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
         /* Estado al ingresar y firma del cliente */
-        .ing-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-        .ing-chips button { width: auto; margin: 0; padding: 10px 14px; border-radius: 20px; border: 1.5px solid var(--gray-300); background: white; color: var(--gray-600); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .ing-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .ing-chips button { width: auto; margin: 0; padding: 7px 9px; border-radius: 16px; border: 1px solid var(--gray-300); background: white; color: var(--gray-600); font-family: inherit; font-size: 12px; line-height: 1.2; font-weight: 700; cursor: pointer; }
         .ing-chips button[aria-pressed="true"] { background: var(--secondary); border-color: var(--secondary); color: white; }
         .ing-chips button:disabled { cursor: default; }
         .ing-chips button:disabled[aria-pressed="false"] { opacity: 0.45; }
-        #firmaPuesta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-        #firmaPuesta button { width: auto; margin: 0; padding: 10px 14px; border-radius: 8px; border: 1.5px solid var(--gray-300); background: none; color: var(--danger); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .ing-fila { display: flex; gap: 8px; margin-top: 8px; }
+        .ing-fila input { flex: 1; min-width: 0; margin: 0; }
+        #btnFirmar { flex: 0 0 auto; width: auto; margin: 0; padding: 0 12px; border: none; border-radius: 8px; background: var(--green-750); color: white; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+        #firmaPuesta { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+        #firmaPuesta .firma-img { width: 84px; flex: none; }
+        #firmaPuesta button { width: auto; margin: 0; padding: 7px 10px; border-radius: 8px; border: 1.5px solid var(--gray-300); background: none; color: var(--danger); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
         #firmaPuesta[hidden] { display: none; }
         .firma-img { display: block; width: 160px; max-width: 100%; background: #fff; border: 1px solid var(--gray-300); border-radius: 8px; }
         .ing-nota { margin: 6px 0 0; font-size: 12px; color: var(--gray-600); }
@@ -1071,6 +1075,7 @@
                 display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
             }
             .mobile-section-body .full { grid-column: 1 / -1; }
+            #ingresoLabel { display: none; } /* ya lo dice el título de la sección */
 
             /* Inputs más grandes y táctiles */
             .mobile-section-body input,
@@ -1538,12 +1543,9 @@
 
             /* Nota Interna → ancho completo */
             .mobile-section-body > div:has(#notaInterna),
-            .mobile-section-body > div:has(#ingresoChips),
-            .mobile-section-body > div:has(#ingresoDetalle),
-            .mobile-section-body > div:has(#btnFirmar) {
+            .mobile-section-body > div:has(#ingresoChips) {
                 grid-column: 1 / -1 !important;
             }
-            #btnFirmar { width: auto !important; }
 
             /* Toggle Pago Total: checkbox normal (sin pill) */
             .pago-total-toggle-wrap {
@@ -4156,19 +4158,15 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
        <!-- SECCIÓN ESTADO AL INGRESAR Y FIRMA -->
        <div class="mobile-section full">
-        <div class="mobile-section-header">📋 Estado al ingresar</div>
+        <div class="mobile-section-header">📋 Estado al ingresar (opcional)</div>
         <div class="mobile-section-body">
          <div class="full">
-          <label>¿Cómo llega el equipo? <span style="font-weight:normal; text-transform:none;">(opcional)</span></label>
+          <label id="ingresoLabel">Estado al ingresar <span style="font-weight:normal; text-transform:none;">(opcional)</span></label>
           <div id="ingresoChips" class="ing-chips"></div>
-         </div>
-         <div class="full">
-          <label>Otros detalles del estado</label>
-          <input type="text" id="ingresoDetalle" maxlength="200" oninput="saveDraft()" autocomplete="off" placeholder="Ej: raya en la tapa, sin bandeja SIM, viene con funda">
-         </div>
-         <div class="full">
-          <label>Firma del cliente <span style="font-weight:normal; text-transform:none;">(opcional)</span></label>
-          <button type="button" id="btnFirmar" class="btn" style="background:var(--green-750); color:white; width:100%;" onclick="abrirFirma()">✍️ QUE FIRME EL CLIENTE</button>
+          <div class="ing-fila">
+           <input type="text" id="ingresoDetalle" maxlength="200" oninput="saveDraft()" autocomplete="off" aria-label="Otros detalles del estado" placeholder="Otro detalle">
+           <button type="button" id="btnFirmar" onclick="abrirFirma()">✍️ Firma cliente</button>
+          </div>
           <div id="firmaPuesta" hidden></div>
          </div>
         </div>
@@ -5056,7 +5054,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <ul>
         <li><b>Para qué sirve:</b> evita el clásico "eso no estaba roto cuando lo dejé". Las dos cosas son opcionales: podés registrar la orden sin completarlas.</li>
         <li><b>Estado:</b> tocá lo que corresponda (Rayado, Mojado, No enciende…) y escribí otros detalles si hace falta.</li>
-        <li><b>Firma:</b> tocá <b>✍️ QUE FIRME EL CLIENTE</b> y pasale el celular. Ve los datos del equipo y firma con el dedo. En la computadora se firma con el mouse.</li>
+        <li><b>Firma:</b> tocá <b>✍️ Firma cliente</b> y pasale el celular. Ve los datos del equipo y firma con el dedo. En la computadora se firma con el mouse.</li>
         <li><b>Después de firmar</b> no se puede cambiar el estado anotado. Si te equivocaste, quitá la firma, corregí y pedile que firme de nuevo.</li>
         <li><b>Si no firmó en el momento,</b> abrí la orden con ✏️ y hacelo firmar después.</li>
         <li><b>Dónde se ve:</b> en 🕒 y en el ticket. En el link de seguimiento, el cliente ve el estado anotado al abrir su ticket, pero no la firma.</li>
@@ -6690,7 +6688,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     // Se guarda en la orden: ingreso = { estado: [..], detalle, firma, firmaFecha }.
     // La firma son trazos ("M10 20L11 22…" sobre un lienzo de 600x300), no una foto: pesa
     // muy poco, se guarda sin internet junto con la orden y se imprime nítida.
-    const ESTADOS_INGRESO = ['Rayado', 'Golpeado', 'Pantalla rota', 'Mojado', 'No enciende', 'Faltan piezas', 'No se pudo probar'];
+    const ESTADOS_INGRESO = ['Rayado', 'Golpeado', 'Mojado', 'Sin probar', 'Pantalla rota', 'No enciende', 'Faltan piezas']; // en este orden entran en dos renglones en el celular
     const FIRMA_ANCHO = 600, FIRMA_ALTO = 300, FIRMA_MAX_PUNTOS = 2500;
     let ingresoForm = { estado: [], firma: '', firmaFecha: '' };
     let firmaTrazos = [], firmaDedo = null;
@@ -6718,7 +6716,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const puesta = document.getElementById('firmaPuesta');
         puesta.hidden = !firmado;
         puesta.innerHTML = firmado ? firmaSVG(ingresoForm.firma) +
-            `<div><button type="button" onclick="quitarFirma(this)">Quitar firma</button><p class="ing-nota">Firmado el ${escaparHTML(ingresoForm.firmaFecha)}.<br>Para cambiar el estado, quitá la firma.</p></div>` : '';
+            `<div><button type="button" onclick="quitarFirma(this)">Quitar firma</button><p class="ing-nota">Para cambiar el estado, quitá la firma.</p></div>` : '';
     }
     function cargarIngreso(ing) {
         ing = ing || {};
