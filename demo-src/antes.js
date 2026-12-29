@@ -248,6 +248,7 @@
     };
     function avisar() {
         guardar(CLAVE_DB, JSON.stringify(raiz));
+        if (canal && taller) canal.postMessage({ taller: taller, db: raiz, de: yo });
         revisarOyentes();
     }
     function revisarOyentes() {
@@ -276,6 +277,31 @@
         if (e.key !== CLAVE_DB || !e.newValue) return;
         try { raiz = JSON.parse(e.newValue); revisarOyentes(); } catch (err) {}
     });
+
+    // Si el link del cliente se abre en otra pestaña, le pide los datos a la pestaña del taller
+    // y sigue sus cambios. Si el taller ya se cerró, muestra los datos inventados de siempre.
+    var pestanaCliente = esVistaCliente && window.top === window.self;
+    var yo = Math.random().toString(36).slice(2), taller = esVistaCliente ? null : yo, canal = null, listo = null;
+    try { if (!esVistaCliente || pestanaCliente) canal = new BroadcastChannel('mtw_demo'); } catch (e) {}
+    if (canal) {
+        var alEstarListo = function () {};
+        canal.onmessage = function (e) {
+            var m = e.data || {};
+            if (m.hola) { if (!esVistaCliente) canal.postMessage({ taller: yo, db: raiz, de: yo }); return; }
+            if (!m.db || m.de === yo) return;
+            if (pestanaCliente && !taller) taller = m.taller; // sigue siempre al mismo taller
+            if (m.taller !== taller) return;
+            raiz = m.db;
+            guardar(CLAVE_DB, JSON.stringify(raiz));
+            alEstarListo();
+            revisarOyentes();
+        };
+        if (pestanaCliente) {
+            listo = new Promise(function (ok) { alEstarListo = ok; setTimeout(ok, 500); });
+            canal.postMessage({ hola: true });
+        }
+    }
+    function cuandoEsteListo(fn) { if (listo) listo.then(fn); else fn(); }
 
     var contador = 0;
     function claveNueva() {
@@ -318,15 +344,19 @@
         once: function (ev, fn) {
             var self = this;
             return new Promise(function (ok) {
-                setTimeout(function () { var f = self._foto(); f = new Foto(f.key, copia(f._v), f._r, f._o && copia(f._o)); ok(f); if (typeof fn === 'function') fn(f); }, 0);
+                cuandoEsteListo(function () {
+                    setTimeout(function () { var f = self._foto(); f = new Foto(f.key, copia(f._v), f._r, f._o && copia(f._o)); ok(f); if (typeof fn === 'function') fn(f); }, 0);
+                });
             });
         },
         get: function () { return this.once('value'); },
         on: function (ev, fn) {
             var o = { ref: this, evento: ev, fn: fn, previo: undefined };
-            oyentes.push(o);
-            if (ev === 'value' || ev === 'child_added') revisarOyentes();
-            else o.previo = JSON.stringify(this._foto()._v);
+            cuandoEsteListo(function () {
+                if (ev !== 'value' && ev !== 'child_added') o.previo = JSON.stringify(o.ref._foto()._v);
+                oyentes.push(o);
+                if (ev === 'value' || ev === 'child_added') revisarOyentes();
+            });
             return fn;
         },
         off: function (ev, fn) {

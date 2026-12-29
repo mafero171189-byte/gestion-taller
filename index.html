@@ -7349,15 +7349,14 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
             const pathSeguimiento = tecnicoUser === 'Admin' ? 'seguimiento_publico/admin' : 'seguimiento_publico/' + tecnicoUser;
 
-            db.ref(pathSeguimiento).child(clienteId).once('value')
-            .then(snapPub => {
+            // Escucha en vivo: si el taller cambia el estado con el link abierto, el cliente lo ve sin recargar.
+            db.ref(pathSeguimiento).child(clienteId).on('value', snapPub => {
                 if (snapPub.exists()) { 
                     renderVistaCliente({id: clienteId, ...snapPub.val()}, container); 
                 } else {
                     container.innerHTML = `<div style="font-family:'Outfit',sans-serif;max-width:440px;margin:0 auto;background:white;border-radius:20px;overflow:hidden;box-shadow:0 25px 60px rgba(0,0,0,0.55);padding:48px 32px;text-align:center;"><div style="font-size:48px;margin-bottom:16px;">🔍</div><h2 style="color:var(--danger);font-size:20px;font-weight:900;margin:0 0 12px;font-family:'Outfit',sans-serif;">Orden no encontrada</h2><p style="color:var(--gray-600);font-size:14px;line-height:1.6;margin:0;">El enlace no corresponde a ninguna orden activa. Comunicate con el taller para más información.</p></div>`;
                 }
-            })
-            .catch(error => {
+            }, error => {
                 container.innerHTML = `<div style="font-family:'Outfit',sans-serif;max-width:440px;margin:0 auto;background:white;border-radius:20px;overflow:hidden;box-shadow:0 25px 60px rgba(0,0,0,0.55);padding:48px 32px;text-align:center;"><div style="font-size:48px;margin-bottom:16px;">⚠️</div><h2 style="color:var(--warning);font-size:20px;font-weight:900;margin:0 0 12px;font-family:'Outfit',sans-serif;">No se pudo cargar la orden</h2><p style="color:var(--gray-600);font-size:14px;line-height:1.6;margin:0;">Hubo un problema al conectarse. Por favor, intentá de nuevo o comunicate con el taller.</p></div>`;
             });
             return; 
@@ -7409,7 +7408,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         // usuarios_registrados/{wa} entero (ahí vive si pagó, su WhatsApp de
         // login, etc) — usa el espejo público con solo nombre/logo/subtítulo.
         const pathPerfil = 'perfil_publico/' + tecnicoUser;
-        
+
+        // Actualización en vivo: el perfil ya se leyó la primera vez
+        if (_confClientePublicoCache) { generarHTMLCliente(regEncontrado, container, _confClientePublicoCache); return; }
+
         db.ref(pathPerfil).once('value')
         .then(snap => {
             _confClientePublicoCache = snap.val() || {};
