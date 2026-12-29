@@ -273,11 +273,10 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
       <button id="btnBackupLigero" onclick="ejecutarBackup(false)" class="btn" style="font-size:13px; padding:15px; border-radius:8px; cursor:pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); color: var(--amber-900); background: var(--gold); border: none; font-weight: bold; width: 100%;">📱 BACKUP LIGERO (Sin fotos - Ideal Celular)</button>
       <button onclick="limpiarFotosAntiguas(true)" class="btn" style="background:var(--gray-600); color:white; font-size:13px; padding:15px; border:none; border-radius:8px; cursor:pointer; font-weight:bold; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%;">🧹 LIMPIEZA GLOBAL DE FOTOS Viejas (+45 días)</button>
       
-      <details class="lic-plegable" style="border-top:1px dashed var(--gray-200); padding-top:15px; margin-top:5px;">
-       <summary style="display:flex; align-items:center; font-size:14px; font-weight:800; color:var(--red-700);">📂 Restaurar una copia</summary>
+      <div style="border-top:1px dashed var(--gray-200); padding-top:15px; margin-top:5px;">
        <p style="font-size:12px; color:var(--gray-600); margin:0 0 10px 0; text-align:center;">⚠️ <b>Restaurar Backup</b> — sobrescribe TODOS los datos actuales</p>
        <label for="inputRestoreBackup" style="display:block; width:100%; padding:15px; background:var(--danger); color:white; border-radius:8px; text-align:center; font-weight:bold; font-size:13px; cursor:pointer; box-sizing:border-box; box-shadow: 0 4px 10px rgba(229,62,62,0.3);"> 📂 RESTAURAR DESDE BACKUP (.json) </label> <input type="file" id="inputRestoreBackup" accept=".json" style="display:none;" onchange="restaurarBackup(this)">
-      </details>
+      </div>
      </div>
      </div>
 
