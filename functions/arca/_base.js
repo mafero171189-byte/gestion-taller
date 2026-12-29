@@ -1,0 +1,79 @@
+// Datos de la facturación en D1 (tablas arca_*) y control de quién pide.
+import { aB64, deB64 } from "./_firma.js";
+
+export class Aviso extends Error {
+  constructor(mensaje, status) { super(mensaje); this.status = status || 400; }
+}
+
+// Las facturas reales solo salen si en Cloudflare está la variable ARCA_REAL = si.
+export const ambienteDe = (env) => (env.ARCA_REAL === "si" ? "real" : "prueba");
+
+const TABLAS = [
+  `CREATE TABLE IF NOT EXISTS arca_certificados (ambiente TEXT PRIMARY KEY, cuit TEXT, llave TEXT, cert TEXT, vence INTEGER,
+    cuit_nuevo TEXT, llave_nueva TEXT, publica_nueva TEXT, csr_nuevo TEXT, acceso TEXT, acceso_vence INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS arca_talleres (ambiente TEXT NOT NULL, usuario TEXT NOT NULL, cuit TEXT NOT NULL, pto INTEGER NOT NULL,
+    condicion TEXT NOT NULL, razon TEXT NOT NULL, domicilio TEXT NOT NULL, iibb TEXT NOT NULL, inicio TEXT NOT NULL,
+    activo INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ambiente, usuario))`,
+  `CREATE TABLE IF NOT EXISTS arca_comprobantes (id INTEGER PRIMARY KEY AUTOINCREMENT, ambiente TEXT NOT NULL, usuario TEXT NOT NULL,
+    orden TEXT NOT NULL, asociada INTEGER, cuit TEXT NOT NULL, pto INTEGER NOT NULL, tipo INTEGER NOT NULL, numero INTEGER NOT NULL,
+    estado TEXT NOT NULL, creada INTEGER NOT NULL, fecha TEXT NOT NULL, concepto INTEGER NOT NULL, importe INTEGER NOT NULL,
+    neto INTEGER NOT NULL, iva INTEGER NOT NULL, doc_tipo INTEGER NOT NULL, doc_nro TEXT NOT NULL, cond_iva INTEGER NOT NULL,
+    cliente TEXT NOT NULL, detalle TEXT NOT NULL, emisor TEXT NOT NULL, cae TEXT, cae_vto TEXT, avisos TEXT, anulada INTEGER NOT NULL DEFAULT 0)`,
+  // Un número se reserva una sola vez, y cada orden tiene una sola factura vigente.
+  `CREATE UNIQUE INDEX IF NOT EXISTS arca_numero ON arca_comprobantes (ambiente, cuit, pto, tipo, numero)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS arca_orden ON arca_comprobantes (ambiente, usuario, orden) WHERE asociada IS NULL AND anulada = 0`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS arca_asociada ON arca_comprobantes (asociada) WHERE asociada IS NOT NULL`,
+];
+let listas = null;
+export function prepararTablas(env) {
+  if (!env.DB) throw new Aviso("Falta conectar la base de datos en Cloudflare.", 503);
+  listas = listas || env.DB.batch(TABLAS.map((t) => env.DB.prepare(t))).catch((e) => { listas = null; throw e; });
+  return listas;
+}
+
+// ── Cifrado de la llave privada y del permiso de acceso ──
+// Lo que queda en la base no sirve sin el secreto que está en Cloudflare.
+async function claveCifrado(env) {
+  const secreto = env.ARCA_CLAVE || env.PRIVATE_KEY;
+  if (!secreto) throw new Aviso("Falta el secreto ARCA_CLAVE en Cloudflare.", 503);
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(secreto), "HKDF", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: new TextEncoder().encode("arca-v1") },
+    base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+export async function cifrar(env, texto) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await claveCifrado(env), new TextEncoder().encode(texto));
+  return aB64(iv) + "." + aB64(new Uint8Array(c));
+}
+export async function descifrar(env, guardado) {
+  const [iv, c] = String(guardado).split(".");
+  const clave = await claveCifrado(env);
+  try {
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64(iv) }, clave, deB64(c)));
+  } catch { throw new Aviso("No se puede leer el certificado guardado: cambió el secreto de Cloudflare. Hay que sacar uno nuevo.", 503); }
+}
+
+// ── Quién pide ──
+// Se le pregunta a Firebase con la sesión de quien llama: solo contesta si esa cuenta es la del taller.
+const FIREBASE = "https://github-c3e96-default-rtdb.firebaseio.com";
+export async function controlarSesion(request, env, usuario, soloAdmin) {
+  const m = /^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/.exec(request.headers.get("Authorization") || "");
+  if (!m) throw new Aviso("Iniciá sesión de nuevo.", 401);
+  const admin = soloAdmin || usuario === "Admin";
+  if (!admin && !/^\d{6,20}$/.test(usuario)) throw new Aviso("Taller inválido.", 400);
+  const ruta = admin ? "configuracion/admin/pais" : `usuarios_registrados/${usuario}/estado`;
+  let r;
+  try { r = await fetch(`${env.ARCA_FIREBASE || FIREBASE}/${ruta}.json?auth=${m[1]}`, { signal: AbortSignal.timeout(10000) }); }
+  catch { throw new Aviso("No se pudo comprobar la sesión. Probá de nuevo.", 503); }
+  if (r.status === 401 || r.status === 403) throw new Aviso("No tenés permiso para esto.", 403);
+  if (!r.ok) throw new Aviso("No se pudo comprobar la sesión. Probá de nuevo.", 503);
+  const v = await r.json();
+  if (!admin && v === "suspendido") throw new Aviso("La licencia del taller está suspendida.", 403);
+}
+
+export function cuitValido(c) {
+  if (!/^\d{11}$/.test(c)) return false;
+  const s = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2].reduce((n, p, i) => n + p * c[i], 0);
+  const d = (11 - (s % 11)) % 11;
+  return d !== 10 && d === +c[10];
+}
