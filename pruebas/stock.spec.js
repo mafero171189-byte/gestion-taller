@@ -213,6 +213,30 @@ test.describe('límite de fotos', () => {
   });
 });
 
+test('Stock y Presupuesto: en pantallas anchas se elige fichas o lista y queda guardado', async ({ page, taller }) => {
+  await conArticulo(taller);
+  await page.evaluate(() => showPage('stock'));
+  await expect(filaStock(page, 'Batería A54')).toBeVisible();
+  const lista = page.locator('#page-stock').getByRole('button', { name: 'Lista' });
+  if (page.viewportSize().width < 800) return expect(lista).toBeHidden();
+  await lista.click();
+  await expect(lista).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await taller.adentro();
+  await page.evaluate(() => showPage('stock'));
+  await expect(lista).toHaveAttribute('aria-pressed', 'true');
+  await filaStock(page, 'Batería A54').locator('.stock-nombre').click();
+  await expect(page.locator('#fichaStockModal')).toBeVisible();
+  await page.keyboard.press('Escape');
+  // Cada pantalla tiene su propia vista.
+  await page.evaluate(() => showPage('presupuesto'));
+  const fichas = page.locator('#page-presupuesto').getByRole('button', { name: 'Fichas' });
+  await fichas.click();
+  await expect(fichas).toHaveAttribute('aria-pressed', 'true');
+  await page.evaluate(() => showPage('stock'));
+  await expect(lista).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('Stock: el mínimo de alerta se guarda y se respeta al volver', async ({ page, taller }) => {
   await conArticulo(taller);
   await page.evaluate(() => showPage('stock'));

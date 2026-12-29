@@ -448,6 +448,16 @@
         /* Ventas hechas: una burbuja chica por venta */
         .ventas-total { display: flex; justify-content: space-between; margin: 0 4px 10px; font-size: 14px; color: var(--gray-600); }
         .ventas-total b { color: var(--gray-900); }
+        /* Fichas o Lista (Stock y Presupuesto): solo en pantallas anchas */
+        .vista-btns { display: none; }
+        @media (min-width: 800px) {
+            .vista-btns { display: inline-flex; gap: 4px; padding: 3px; border-radius: 20px; background: var(--gray-100); }
+            .vista-btns button { min-height: 32px; margin: 0; padding: 0 12px; border: none; border-radius: 16px; background: none; font: 700 13px 'Outfit', sans-serif; color: var(--gray-600); cursor: pointer; }
+            .vista-btns button[aria-pressed="true"] { background: white; color: var(--gray-900); box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+            body.dark-mode .vista-btns { background: var(--navy-900); }
+            body.dark-mode .vista-btns button { color: var(--slate-200); }
+            body.dark-mode .vista-btns button[aria-pressed="true"] { background: var(--navy-850); color: var(--slate-50); }
+        }
         .ventas-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
         .venta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 10px 8px 10px 14px; background: white; border: 1px solid var(--gray-200); border-radius: 14px; font-family: 'Outfit', sans-serif; }
         .venta-que { font-size: 14px; font-weight: 700; color: var(--gray-900); overflow-wrap: anywhere; }
@@ -5908,6 +5918,22 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         if (ents.length > 0) return ents[ents.length - 1].fecha;
         return r.fechaEntrega || null;
     }
+
+    // Fichas o Lista en Stock y Presupuesto. Cada dispositivo recuerda la suya.
+    const _vistaInicial = { stock: 'fichas', presupuesto: 'lista' };
+    function elegirVista(pantalla, vista) {
+        const clave = 'mtw_vista_' + pantalla;
+        if (vista) { try { localStorage.setItem(clave, vista); } catch (e) {} }
+        else { try { vista = localStorage.getItem(clave); } catch (e) {} }
+        if (vista !== 'fichas' && vista !== 'lista') vista = _vistaInicial[pantalla];
+        const pagina = document.getElementById('page-' + pantalla);
+        pagina.dataset.vista = vista;
+        pagina.querySelectorAll('.vista-btns button').forEach(b => b.setAttribute('aria-pressed', b.value === vista));
+    }
+    const botonesVista = (pantalla) => `<div class="vista-btns" role="group" aria-label="Cómo ver la lista">
+       <button type="button" value="fichas" onclick="elegirVista('${pantalla}', this.value)">▦ Fichas</button>
+       <button type="button" value="lista" onclick="elegirVista('${pantalla}', this.value)">☰ Lista</button>
+      </div>`;
 
     function normalizarBusqueda(s) {
         return (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');

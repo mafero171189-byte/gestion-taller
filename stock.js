@@ -19,11 +19,11 @@
         #stock-form-grid[hidden] { display: none !important; }
         /* Lista: una ficha por artículo, con la cantidad a la izquierda */
         .stock-filtros { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-family: 'Outfit', sans-serif; }
-        .stock-filtros label, .stock-filtros button { display: flex; align-items: center; min-height: 38px; margin: 0; padding: 0 12px; border: 1px solid transparent; border-radius: 20px; box-sizing: border-box; font: 700 13px 'Outfit', sans-serif; letter-spacing: 0; text-transform: none; background: var(--gray-100); color: var(--gray-600); }
+        .stock-filtros > label, .stock-filtros > button { display: flex; align-items: center; min-height: 38px; margin: 0; padding: 0 12px; border: 1px solid transparent; border-radius: 20px; box-sizing: border-box; font: 700 13px 'Outfit', sans-serif; letter-spacing: 0; text-transform: none; background: var(--gray-100); color: var(--gray-600); }
         .stock-filtros select { width: auto; margin: 0; padding: 8px 2px 8px 5px; border: none; background: none; font: inherit; color: inherit; cursor: pointer; }
         .stock-filtros option { background: white; color: var(--gray-900); }
-        .stock-filtros button { background: var(--red-50); color: #b91c1c; cursor: pointer; }
-        .stock-filtros button[aria-pressed="true"] { background: #b91c1c; color: white; }
+        .stock-filtros > button { margin-left: auto; background: var(--red-50); color: #b91c1c; cursor: pointer; }
+        .stock-filtros > button[aria-pressed="true"] { background: #b91c1c; color: white; }
         .stock-filtros [hidden] { display: none; }
         .stock-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; font-family: 'Outfit', sans-serif; }
         .stock-item { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) 40px; gap: 2px 12px; align-items: center; padding: 10px 4px 10px 10px; cursor: pointer; background: white; border: 1px solid var(--gray-200); border-radius: 14px; }
@@ -35,6 +35,7 @@
         .stock-datos { align-self: start; font-size: 13px; color: var(--gray-600); overflow-wrap: anywhere; }
         .stock-datos b { color: var(--gray-900); }
         .stock-datos span { display: inline-block; }
+        .stock-datos span + span::before { content: '· '; }
         .stock-codigo { margin-top: 1px; font-size: 11px; }
         .stock-item.con-foto { column-gap: 8px; grid-template-columns: auto 50px minmax(0, 1fr) 40px; }
         .stock-foto { grid-row: 1 / 3; width: 50px; height: 50px; padding: 0; border: none; border-radius: 12px; overflow: hidden; background: var(--gray-100); }
@@ -81,6 +82,23 @@
         body.dark-mode .stock-cant { background: rgba(16,185,129,0.15); color: #6ee7b7; }
         body.dark-mode .stock-cant.bajo { background: rgba(239,68,68,0.18); color: #fca5a5; }
         body.dark-mode .stock-menu button.borrar { color: #fca5a5; }
+        @media (min-width: 800px) {
+            /* Vista Lista: un artículo por renglón, con los datos en columnas */
+            #page-stock[data-vista="lista"] .stock-lista { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--gray-200); border-radius: 14px; }
+            #page-stock[data-vista="lista"] .stock-item { grid-template-columns: 74px 38px minmax(0, 1fr) auto 40px; column-gap: 12px; padding: 5px 6px 5px 10px; border: none; border-bottom: 1px solid var(--gray-200); border-radius: 0; background: none; }
+            #page-stock[data-vista="lista"] .stock-item:last-child { border-bottom: none; }
+            #page-stock[data-vista="lista"] .stock-item:hover { background: var(--gray-50); }
+            #page-stock[data-vista="lista"] .stock-item > * { grid-row: 1; align-self: center; }
+            #page-stock[data-vista="lista"] .stock-cant { flex-direction: row; gap: 4px; height: 32px; border-radius: 8px; font-size: 15px; }
+            #page-stock[data-vista="lista"] .stock-cant small { margin: 0; }
+            #page-stock[data-vista="lista"] .stock-foto { grid-column: 2; width: 38px; height: 38px; border-radius: 8px; }
+            #page-stock[data-vista="lista"] .stock-nombre { grid-column: 3; }
+            #page-stock[data-vista="lista"] .stock-datos { grid-column: 4; display: grid; grid-template-columns: 105px 135px 215px; gap: 12px; align-items: center; }
+            #page-stock[data-vista="lista"] .stock-datos > span::before { content: none; }
+            #page-stock[data-vista="lista"] .stock-codigo { margin: 0; }
+            body.dark-mode #page-stock[data-vista="lista"] .stock-lista, body.dark-mode #page-stock[data-vista="lista"] .stock-item { border-color: var(--navy-850); }
+            body.dark-mode #page-stock[data-vista="lista"] .stock-item:hover { background: var(--navy-900); }
+        }
         @media (max-width: 599px) {
             /* Stock: mantener padding y gap propios */
             #stock-form-grid {
@@ -166,6 +184,7 @@
        <option value="-costo">Mayor costo</option>
        <option value="costo">Menor costo</option>
       </select></label>
+      ${botonesVista('stock')}
       <button type="button" id="btnPocoStock" onclick="verPocoStock()" aria-pressed="false" hidden></button>
      </div>
      <div class="stock-lista" id="bodyStock"></div>
@@ -537,7 +556,7 @@
             const chico = [];
             if (i.stockMinimo > 0) chico.push('Mín. ' + i.stockMinimo);
             if (i.codigo) chico.push('Cód. ' + escaparHTML(i.codigo));
-            const partes = (lista) => lista.map(t => `<span>${t}</span>`).join(' · ');
+            const partes = (lista) => lista.map(t => `<span>${t}</span>`).join(' ');
             const conFoto = esFotoValida(i.foto);
             return `
                 <div class="stock-item${conFoto ? ' con-foto' : ''}" onclick="if (!event.target.closest('.stock-mas, .stock-menu')) abrirFichaStock('${i.id}')">
@@ -720,6 +739,7 @@
     estilos.textContent = ESTILOS;
     document.head.appendChild(estilos);
     document.getElementById('page-stock').innerHTML = CONTENIDO;
+    elegirVista('stock');
     document.body.insertAdjacentHTML('beforeend', MODAL_FICHA + MODAL_BORRAR);
     cargarStockMinimoGlobal();
     if (document.getElementById('page-stock').dataset.fallo) window.cargarStockData();

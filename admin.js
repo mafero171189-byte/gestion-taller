@@ -25,7 +25,19 @@
         body.dark-mode #page-extras .pex-tag.lic { background: #44321a; color: #fbbf24; }
         body.dark-mode #page-extras .pex-tag.off { background: var(--navy-850); color: var(--slate-200); }
         body.dark-mode #page-extras .card-form [style*="color:var(--blue-700)"] { color: var(--blue-300) !important; }
-#page-usuarios, #page-mantenimiento { max-width: 900px; }
+@media (min-width: 800px) {
+  /* En la computadora las tarjetas van al lado, para usar todo el ancho */
+  #licSec-talleres:not([hidden]), #licSec-planes:not([hidden]), #licSec-precios:not([hidden]), #mantSec-general:not([hidden]), #copiasCard { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  #licSec-talleres > :not(details), #licSec-precios > :first-child, #licSec-precios > :not(.pf-card), #copiasCard > :not(button) { grid-column: 1 / -1; }
+  #licSec-talleres { align-items: start; }
+  #licSec-planes { grid-template-rows: auto 1fr; }
+  #licSec-planes > :first-child { grid-row: 1 / 3; }
+  #licSec-precios:not([hidden]), #copiasCard { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #mantSec-general > .card-form { display: flex; flex-direction: column; margin-bottom: 16px !important; }
+  #mantSec-general > .card-form > :last-child { margin-top: auto; }
+  #segAcciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  #segAcciones select { width: auto; }
+}
 .lic-tabs { display: flex; gap: 6px; padding: 5px; margin-bottom: 16px; background: var(--gray-100); border-radius: 14px; }
 .lic-tabs button { flex: 1; width: auto; margin: 0; padding: 11px 4px; border: none; border-radius: 10px; background: none; color: var(--gray-600); font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 14px; white-space: nowrap; cursor: pointer; }
 .lic-tabs button[aria-selected="true"], .lic-tabs button[aria-pressed="true"] { background: var(--secondary); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
@@ -271,7 +283,7 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
      </div>
 
      <div id="mantSec-copias" role="tabpanel" aria-labelledby="mantTab-copias" hidden>
-     <div style="width: 100%; display: flex; flex-direction: column; gap: 15px; margin-bottom: 25px; background: var(--gray-50); padding: 20px; border-radius: 12px; border: 1px solid var(--gray-200); box-sizing: border-box;">
+     <div id="copiasCard" style="width: 100%; display: flex; flex-direction: column; gap: 15px; margin-bottom: 25px; background: var(--gray-50); padding: 20px; border-radius: 12px; border: 1px solid var(--gray-200); box-sizing: border-box;">
       <h3 style="margin:0 0 10px 0; font-size:16px; color:var(--gray-900);">💾 Copias de Seguridad</h3>
       <button id="btnBackupGlobal" onclick="ejecutarBackup(true)" class="btn" style="background:#27ae60; color:white; font-size:13px; padding:15px; border:none; border-radius:8px; cursor:pointer; font-weight:bold; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%;">💾 BACKUP TOTAL (Recomendado para PC)</button>
       <button id="btnBackupLigero" onclick="ejecutarBackup(false)" class="btn" style="font-size:13px; padding:15px; border-radius:8px; cursor:pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); color: var(--amber-900); background: var(--gold); border: none; font-weight: bold; width: 100%;">📱 BACKUP LIGERO (Sin fotos - Ideal Celular)</button>
@@ -291,6 +303,7 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
       <button onclick="cargarSeguridad()" class="btn" style="width:100%; background:var(--blue-700); color:white; padding:12px; font-weight:bold; border:none; border-radius:8px; cursor:pointer;">🔄 Ver / Actualizar</button>
       <div id="segContenido" style="margin-top:15px;"></div>
 
+      <div id="segAcciones">
       <div style="border-top:1px dashed var(--gray-200); margin-top:18px; padding-top:15px;">
        <div style="font-weight:800; font-size:13px; color:var(--gray-900); margin-bottom:4px;">🚫 Bloquear una IP</div>
        <p style="font-size:12px; color:var(--gray-600); margin:0 0 10px 0;">Copiá la IP de la lista de arriba (o tocá "Bloquear…" en una fila). No podrá iniciar sesión desde la app mientras dure el bloqueo. No te deja bloquear tu propia IP.</p>
@@ -312,6 +325,7 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
         <input type="text" id="segUsuarioCerrar" inputmode="numeric" placeholder="WhatsApp del usuario (solo números)" style="flex:1; min-width:0; padding:10px 12px; border:1.5px solid var(--gray-200); border-radius:8px; font-size:14px; font-family:'Outfit',sans-serif;">
         <button onclick="cerrarSesionesUsuarioSeg()" class="btn" style="background:var(--gray-600); color:white; padding:10px 16px; font-weight:bold; border:none; border-radius:8px; cursor:pointer;">CERRAR</button>
        </div>
+      </div>
       </div>
      </div>
 
