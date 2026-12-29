@@ -15,6 +15,9 @@ test('Stock: cargar, editar, buscar y borrar un artículo', async ({ page, talle
   await page.evaluate(() => showPage('stock'));
   await expect(filaStock(page, 'Batería A54')).toContainText('20.000');
 
+  // El formulario está cerrado hasta tocar Agregar.
+  await expect(page.locator('#stockNombre')).toBeHidden();
+  await page.click('#btnNuevoStock');
   await page.fill('#stockNombre', 'Funda silicona');
   await page.fill('#stockCantidad', '3');
   await page.fill('#stockCosto', '1500');
@@ -29,6 +32,7 @@ test('Stock: cargar, editar, buscar y borrar un artículo', async ({ page, talle
   await expect(page.locator('#stockPrecio')).toHaveValue('4.500');
   await page.fill('#stockCantidad', '1');
   await page.click('#btnGuardarStock');
+  await expect(page.locator('#stockNombre')).toBeHidden();
   // Con el mínimo de fábrica (2), una unidad enciende la alerta.
   await expect(page.locator('#campana-stock sup')).toHaveText('1');
 
@@ -91,6 +95,24 @@ test('si falla el archivo de Stock, órdenes y ventas siguen descontando', async
   const o = await taller.cargarOrden({ cliente: 'Zoe Prueba', tel: '1155551234', modelo: 'A54', falla: 'Batería' });
   await usarBateria(page, taller, o);
   await expect.poll(() => cantidad(taller)).toBe(3);
+});
+
+test('Ventas: vender, verla en Ventas y pasar a Reparaciones', async ({ page, taller }) => {
+  await conArticulo(taller);
+  await page.evaluate(() => showPage('ventas'));
+  await page.fill('#pvBusqueda', 'bater');
+  await page.locator('#pvAutocomplete div', { hasText: 'Batería A54' }).first().click();
+  await page.click('#pvBtnRegistrar');
+  await expect.poll(() => cantidad(taller)).toBe(4);
+  await page.reload();
+  await taller.adentro();
+  await page.evaluate(() => showPage('ventas'));
+  await page.click('#ventasSubTab-hechas');
+  await expect(page.locator('#ventas-tabla-wrap')).toContainText('Batería A54');
+  await expect(page.locator('#pvBusqueda')).toBeHidden();
+  await page.click('#ventasSubTab-historial');
+  await expect(page.locator('#historial-reparaciones-search')).toBeVisible();
+  await expect(page.locator('#ventas-tabla-wrap')).toBeHidden();
 });
 
 async function cambiarEstado(page, taller, o, nombre) {

@@ -66,7 +66,7 @@
         <ol>
         <li><b>Completá los datos de tu taller</b> en <b>👤 Mi Perfil</b>: nombre, logo, WhatsApp y país. Salen en los tickets y en los mensajes.</li>
         <li><b>Cargá un email de recuperación</b> en <b>⚙️ Configuración</b>. Es lo que te permite entrar si te olvidás la clave.</li>
-        <li><b>Cargá tu stock.</b> Si lo tenés en una planilla, usá <b>📥 Importar stock desde Excel</b>. Para traer también tus clientes: <button type="button" class="btn-importar" onclick="abrirImportador('clientes')" style="margin-top:6px;">📥 Importar clientes desde Excel</button></li>
+        <li><b>Cargá tu stock.</b> Si lo tenés en una planilla, usá <b>📥 Importar Excel</b>, en Stock. Para traer también tus clientes: <button type="button" class="btn-importar" onclick="abrirImportador('clientes')" style="margin-top:6px;">📥 Importar clientes desde Excel</button></li>
         <li><b>Registrá tu primera orden</b> en <b>Gestión</b> y tocá 📄 para ver el ticket.</li>
         </ol>
         <h4>Dónde está cada cosa</h4>
@@ -171,7 +171,7 @@
         <ul>
         <li><b>Buscar:</b> tocá la lupa 🔍 en Gestión. Busca en las órdenes activas y en el historial. Con ✕ se cierra.</li>
         <li><b>Filtrar:</b> con el botón <b>👀 VER TODO</b> elegís entre todas, <b>⏳ Pendientes</b> y <b>💰 Pendiente de Cobro</b>.</li>
-        <li><b>Órdenes entregadas:</b> están en <b>🛒 Ventas y Reparaciones → 📁 Historial de Reparaciones</b>. Cambiás de mes con las flechas o tocando 📅.</li>
+        <li><b>Órdenes entregadas:</b> están en <b>🛒 Ventas y Reparaciones → 📁 Reparaciones</b>. Cambiás de mes con las flechas o tocando 📅.</li>
         <li><b>Todo lo de un cliente:</b> tocá su nombre en cualquier orden y ves sus trabajos anteriores. Con <b>+</b> le cargás una orden nueva.</li>
         </ul>
         <h4>Botones de cada orden</h4>
@@ -264,13 +264,13 @@
        <details>
         <summary class="faq-summary" data-claves="vender carrito venta rapida accesorios">🛒 Ventas de mostrador <span>+</span></summary>
         <div class="faq-content">
-        <p>Podés vender desde <b>🛒 VENTA RÁPIDA</b>, en Gestión, o desde <b>Ventas y Reparaciones → Nueva Venta</b>. Las dos hacen lo mismo.</p>
+        <p>Podés vender desde <b>🛒 VENTA RÁPIDA</b>, en Gestión, o desde <b>Ventas y Reparaciones → 🛒 Vender</b>. Las dos hacen lo mismo.</p>
         <ul>
         <li>Buscá el artículo por nombre o escaneá su código con 📷. Podés agregar varios y cambiar las cantidades.</li>
         <li><b>🏷️ Desc.</b> aplica un descuento y <b>💳 Rec.</b> un recargo, por ejemplo por pago con tarjeta. Se usa uno o el otro.</li>
         <li>Elegí cómo paga y registrá la venta. El stock se descuenta y la venta aparece en Contabilidad.</li>
-        <li><b>Recibo:</b> tocá 📄 en el historial de ventas.</li>
-        <li><b>Anular una venta:</b> hacelo desde ese mismo historial. Los artículos vuelven al stock.</li>
+        <li><b>Recibo:</b> tocá 📄 en <b>Ventas y Reparaciones → 🧾 Ventas</b>.</li>
+        <li><b>Anular una venta:</b> tocá 🗑️ en esa misma lista. Los artículos vuelven al stock.</li>
         </ul>
         </div>
        </details>
@@ -280,15 +280,15 @@
         <summary class="faq-summary" data-claves="inventario repuestos articulos productos minimo escaner scanner">📦 Stock <span>+</span></summary>
         <div class="faq-content">
         <ul>
-        <li><b>Agregar un artículo:</b> cargá nombre, cantidad, costo y precio de venta. El código de barras es opcional.</li>
-        <li><b>Importar desde Excel:</b> tocá <b>📥 Importar stock desde Excel</b>. Antes de guardar ves qué se va a sumar, y lo que ya tenías no se toca.</li>
+        <li><b>Agregar un artículo:</b> tocá <b>➕ AGREGAR ARTÍCULO</b> y cargá nombre, cantidad, costo y precio de venta. El código de barras es opcional.</li>
+        <li><b>Importar desde Excel:</b> tocá <b>📥 Importar Excel</b>. Antes de guardar ves qué se va a sumar, y lo que ya tenías no se toca.</li>
         <li><b>Cambiar cantidad o precio:</b> tocá ✏️ en el artículo. Es mejor corregirlo que cargarlo otra vez.</li>
         <li><b>Aviso de poco stock:</b> tocá 🔔 y elegí la cantidad mínima. Cuando queda poco, el sistema te lo marca.</li>
         <li><b>Si quedó en negativo:</b> corregí la cantidad con ✏️.</li>
         </ul>
         <h4>Escanear códigos de barras</h4>
         <ul>
-        <li>Tocá 📷 en Stock, Venta Rápida o Nueva Venta.</li>
+        <li>Tocá 📷 en Stock, Venta Rápida o Vender.</li>
         <li><b>Cámara</b> usa la del celular. <b>USB / BT</b> es para un lector conectado por cable o Bluetooth.</li>
         </ul>
         </div>

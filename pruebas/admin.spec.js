@@ -76,8 +76,15 @@ test('Mantenimiento: aviso, soporte, errores y bloqueo total', async ({ page, ta
   await taller.ingresarAdmin();
   await ir(page, 'mantenimiento');
   await expect(page.locator('#inputWhatsappSoporte')).toHaveValue('5491100000000');
+  await page.click('#mantTab-seguridad');
   await page.locator('button[onclick="cargarErrorLogs()"]').click();
   await expect(page.locator('#errorLogsContenido')).toContainText('error inventado');
+  await page.click('#mantTab-copias');
+  await expect(page.locator('#btnBackupLigero')).toBeVisible();
+  await expect(page.locator('label[for="inputRestoreBackup"]')).toBeHidden();
+  await page.getByText('Restaurar una copia').click();
+  await expect(page.locator('label[for="inputRestoreBackup"]')).toBeVisible();
+  await page.click('#mantTab-general');
   await page.fill('#inputWhatsappSoporte', '5491122222222');
   await page.click('#btnGuardarWhatsappSoporte');
   await expect.poll(() => taller.datos('configuracion/sistema/soporteWhatsapp')).toBe('5491122222222');
