@@ -8,7 +8,11 @@ async function conArticulo(taller, datos = BATERIA) {
   await taller.ingresar();
 }
 const cantidad = (taller) => taller.datos(`stock_usuarios/${taller.wa}/art1/cantidad`);
-const filaStock = (page, nombre) => page.locator('#bodyStock tr', { hasText: nombre });
+const opcionStock = async (page, nombre, opcion) => {
+  await filaStock(page, nombre).getByRole('button', { name: 'Opciones de' }).click();
+  await page.locator('.stock-menu').getByRole('button', { name: opcion }).click();
+};
+const filaStock = (page, nombre) => page.locator('#bodyStock .stock-item', { hasText: nombre });
 
 test('Stock: cargar, editar, buscar y borrar un artículo', async ({ page, taller }) => {
   await conArticulo(taller);
@@ -28,7 +32,7 @@ test('Stock: cargar, editar, buscar y borrar un artículo', async ({ page, talle
   expect(guardado).toMatchObject({ cantidad: 3, costo: 1500, precioVenta: 4500 });
   await expect(page.locator('#stockNombre')).toHaveValue('');
 
-  await filaStock(page, 'Funda silicona').getByRole('button', { name: '✏️' }).click();
+  await opcionStock(page, 'Funda silicona', 'Editar');
   await expect(page.locator('#stockPrecio')).toHaveValue('4.500');
   await page.fill('#stockCantidad', '1');
   await page.click('#btnGuardarStock');
@@ -36,16 +40,82 @@ test('Stock: cargar, editar, buscar y borrar un artículo', async ({ page, talle
   // Con el mínimo de fábrica (2), una unidad enciende la alerta.
   await expect(page.locator('#campana-stock sup')).toHaveText('1');
 
+  // "Poco stock" deja solo lo que falta; ordenar cambia cuál va primero.
+  await page.click('#btnPocoStock');
+  await expect(page.locator('#bodyStock .stock-item')).toHaveCount(1);
+  await expect(filaStock(page, 'Funda silicona')).toBeVisible();
+  await page.click('#btnPocoStock');
+  await expect(page.locator('#bodyStock .stock-item').first()).toContainText('Batería A54');
+  await page.selectOption('#stockOrden', 'cantidad');
+  await expect(page.locator('#bodyStock .stock-item').first()).toContainText('Funda silicona');
+
   await page.locator('#search-stock').pressSequentially('bater');
-  await expect(page.locator('#bodyStock tr')).toHaveCount(1);
+  await expect(page.locator('#bodyStock .stock-item')).toHaveCount(1);
   await page.locator('#search-stock').fill('');
   await page.locator('#search-stock').press('End');
-  await expect(page.locator('#bodyStock tr')).toHaveCount(2);
+  await expect(page.locator('#bodyStock .stock-item')).toHaveCount(2);
 
-  await filaStock(page, 'Funda silicona').getByRole('button', { name: '❌' }).click();
+  await opcionStock(page, 'Funda silicona', 'Borrar');
   await page.getByRole('button', { name: 'SÍ, BORRAR' }).filter({ visible: true }).click();
   await expect(filaStock(page, 'Funda silicona')).toHaveCount(0);
   expect(Object.keys(await taller.datos('stock_usuarios/' + taller.wa))).toEqual(['art1']);
+});
+
+test('Stock: foto opcional, se conserva al editar y se puede quitar', async ({ page, taller }) => {
+  const LINK = 'https://res.cloudinary.com/prueba/image/upload/v1/foto.jpg';
+  const PUNTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  let subidas = 0, falla = false;
+  await page.route('https://api.cloudinary.com/**', (r) => { subidas++; return falla ? r.abort() : r.fulfill({ json: { secure_url: LINK } }); });
+  await page.route(LINK, (r) => r.fulfill({ contentType: 'image/png', body: PUNTO }));
+  const guardada = () => taller.datos(`stock_usuarios/${taller.wa}/art1/foto`);
+  const elegir = async () => {
+    await page.setInputFiles('#stockFotoGal', { name: 'foto.png', mimeType: 'image/png', buffer: PUNTO });
+    await expect(page.locator('#stockFotoVista')).toBeVisible();
+  };
+  await conArticulo(taller, { ...BATERIA, codigo: '2000000000015' });
+  await page.evaluate(() => showPage('stock'));
+  await expect(filaStock(page, 'Batería A54').locator('.stock-codigo')).toHaveText('Cód. 2000000000015');
+
+  // El menú abierto aguanta que la lista se redibuje.
+  await filaStock(page, 'Batería A54').getByRole('button', { name: 'Opciones de' }).click();
+  await page.evaluate(() => renderStock());
+  await expect(page.locator('.stock-menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.stock-menu')).toHaveCount(0);
+
+  // Si no se puede subir, el resto del artículo se guarda igual.
+  falla = true;
+  await opcionStock(page, 'Batería A54', 'Editar');
+  await elegir();
+  await page.fill('#stockCantidad', '7');
+  await page.click('#btnGuardarStock');
+  await expect.poll(() => cantidad(taller), { timeout: 15000 }).toBe(7);
+  expect(await guardada()).toBeNull();
+
+  falla = false;
+  await expect(page.locator('#stockNombre')).toBeHidden();
+  await opcionStock(page, 'Batería A54', 'Editar');
+  await elegir();
+  await page.click('#btnGuardarStock');
+  await expect.poll(guardada).toBe(LINK);
+  await expect(filaStock(page, 'Batería A54').locator('.stock-foto img')).toHaveAttribute('src', LINK);
+  const antes = subidas;
+
+  // Cambiar otra cosa no toca la foto ni la vuelve a subir.
+  await expect(page.locator('#stockNombre')).toBeHidden();
+  await opcionStock(page, 'Batería A54', 'Editar');
+  await page.fill('#stockCantidad', '6');
+  await page.click('#btnGuardarStock');
+  await expect.poll(() => cantidad(taller)).toBe(6);
+  expect(await guardada()).toBe(LINK);
+  expect(subidas).toBe(antes);
+
+  await expect(page.locator('#stockNombre')).toBeHidden();
+  await opcionStock(page, 'Batería A54', 'Editar');
+  await page.click('#btnQuitarFotoStock');
+  await page.click('#btnGuardarStock');
+  await expect.poll(guardada).toBeNull();
+  await expect(page.locator('.stock-foto')).toHaveCount(0);
 });
 
 test('Stock: el mínimo de alerta se guarda y se respeta al volver', async ({ page, taller }) => {
