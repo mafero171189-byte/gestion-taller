@@ -3652,6 +3652,14 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <button type="button" class="cf-btn-save" onclick="guardarCuentaSeguridad()">💾 GUARDAR CAMBIOS</button>
       </div>
 
+      <!-- FACTURACIÓN ARCA (talleres de Argentina) -->
+      <div class="pf-card" id="cfArcaCard" style="display:none;">
+       <div class="pf-card-title">🧾 Facturación ARCA (Argentina)</div>
+       <p class="pf-note" style="margin-top:0;">Hacé facturas oficiales desde tus órdenes, con tu CUIT. Por ahora, solo para <b>monotributistas</b> (factura C).</p>
+       <p style="margin:0 0 10px;"><a href="guia-arca.html" target="_blank" rel="noopener" style="color:#1d4ed8; font-weight:800; font-size:13.5px;">📖 Ver la guía paso a paso</a></p>
+       <button type="button" class="cf-btn-save" onclick="abrirPanelArca()">ABRIR</button>
+      </div>
+
       <!-- ACCESO VIRUS KILLER (solo admin) -->
       <div class="pf-card" id="cfVkCard" style="display:none;">
        <div class="pf-card-title cf-collapse-head" id="cfVkHead" role="button" tabindex="0" aria-expanded="false" aria-controls="cfVkBody" onclick="toggleVkCard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleVkCard();}">🛡️ Acceso Virus Killer <small>solo admin</small><span class="cf-chev" aria-hidden="true">▾</span></div>
@@ -3754,6 +3762,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
      <div style="display:flex; flex-direction:column; gap:10px;">
       <button id="btnPDFVer" style="padding:12px 13px; border:none; border-radius:10px; background:var(--secondary); color:white; font-weight:bold; font-size:14px; cursor:pointer; text-align:left; line-height:1.3;">👁️ Ver/Imprimir PDF<div style="font-weight:500; font-size:11px; opacity:0.85; margin-top:2px;">Orden completa: copia taller + copia cliente</div></button>
       <button id="btnPDFEtiqueta" style="padding:12px 13px; border:none; border-radius:10px; background:#0f766e; color:white; font-weight:bold; font-size:14px; cursor:pointer; display:none; text-align:left; line-height:1.3;">🏷️ Etiqueta para el equipo<div style="font-weight:500; font-size:11px; opacity:0.85; margin-top:2px;">Chica, con QR, para impresora térmica</div></button>
+      <button id="btnPDFFactura" style="padding:12px 13px; border:none; border-radius:10px; background:#1d4ed8; color:white; font-weight:bold; font-size:14px; cursor:pointer; display:none; text-align:left; line-height:1.3;">🧾 Factura ARCA<div style="font-weight:normal; font-size:12px; opacity:.9; margin-top:2px;">Hacer o ver la factura oficial</div></button>
       <button id="btnPDFDescargar" style="display:none;"></button>
       <button id="btnPDFCompartir" style="padding:12px 13px; border:none; border-radius:10px; background:var(--wapp); color:white; font-weight:bold; font-size:14px; cursor:pointer; display:none; text-align:left; line-height:1.3;">📲 Compartir<div style="font-weight:500; font-size:11px; opacity:0.85; margin-top:2px;">Solo la copia del cliente, para mandarle por WhatsApp</div></button>
       <button id="btnPDFRecibo" onclick="abrirReciboDesdePDFModal()" style="padding:12px 13px; border:none; border-radius:10px; background:linear-gradient(135deg,var(--purple-600),var(--purple-800)); color:white; font-weight:bold; font-size:14px; cursor:pointer; display:none; text-align:left; line-height:1.3;">🧾 Generar Recibo<div style="font-weight:500; font-size:11px; opacity:0.85; margin-top:2px;">Cuando el cliente retira/paga el equipo</div></button>
@@ -5278,6 +5287,26 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
       </div>
       <div class="faq-accordion">
        <details>
+        <summary class="faq-summary" data-claves="arca afip factura facturar electronica cae cuit certificado monotributo punto de venta nota de credito anular">🧾 Factura ARCA (solo Argentina) <span>+</span></summary>
+        <div class="faq-content">
+        <p>Hacé la factura oficial desde la orden, con tu CUIT. Por ahora es solo para <b>monotributistas</b> (factura C).</p>
+        <h4>Prepararla, una sola vez</h4>
+        <ul>
+        <li>Entrá a <b>⚙️ Configuración</b> &gt; <b>🧾 Facturación ARCA</b>, cargá tu certificado y completá tus datos.</li>
+        <li><a href="guia-arca.html" target="_blank" rel="noopener"><b>📖 Abrí la guía paso a paso</b></a>. También se la podés pasar a tu contador.</li>
+        </ul>
+        <h4>Hacer una factura</h4>
+        <ul>
+        <li>En la orden, tocá el botón del ticket PDF y después <b>🧾 Factura ARCA</b>.</li>
+        <li>Revisá el importe. El DNI del cliente es opcional si es consumidor final y la factura es de menos de $10.000.000.</li>
+        <li><b>Si te equivocaste:</b> una factura no se borra. Tocá <b>Anular esta factura</b> y se hace la nota de crédito.</li>
+        <li><b>Si se cortó internet:</b> esperá dos minutos y tocá de nuevo. No se duplica.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+      <div class="faq-accordion">
+       <details>
         <summary class="faq-summary" data-claves="licencia plan precio vencida pago mercadopago">💳 Suscripción: pagar y renovar <span>+</span></summary>
         <div class="faq-content">
         <ul>
@@ -6324,6 +6353,24 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function abrirEtiqueta(r, conf, link) {
         _cargarScriptExterno('etiquetas.js').then(() => window._abrirEtiqueta(r, conf, link))
             .catch(() => showToast('No se pudo abrir la etiqueta. Revisá tu internet.', '#dc2626', 3000));
+    }
+
+    // Factura electrónica de ARCA: el código está en facturar.js. Cada taller de
+    // Argentina la activa solo, con su propio certificado, en Configuración > Facturación ARCA
+    // (ahí se marca el campo "arca" del perfil, que hace aparecer el botón).
+    // Con false está en prueba y la ve solo el administrador. Va junto con ABIERTA de
+    // functions/arca/_base.js: si no, el servidor rechaza a los talleres.
+    const ARCA_PARA_TODOS = false;
+    function _arcaDisponible(pais) {
+        return (isUserAdmin || ARCA_PARA_TODOS) && currentUser !== 'demo' && !/github\.io$/.test(location.hostname) && (pais || _paisDeCuenta(currentUser)) === 'AR';
+    }
+    function abrirFacturar(r, conf) {
+        _cargarScriptExterno('facturar.js').then(() => window._abrirFacturar(r, conf))
+            .catch(() => showToast('No se pudo abrir la factura. Revisá tu internet.', '#dc2626', 3000));
+    }
+    function abrirPanelArca() {
+        _cargarScriptExterno('facturar.js').then(() => window._abrirPanelArca())
+            .catch(() => showToast('No se pudo abrir. Revisá tu internet.', '#dc2626', 3000));
     }
 
     // Mi Perfil: muestra solo los campos de impresión que hacen falta.
@@ -7968,6 +8015,13 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                         abrirEtiqueta(r, conf, linkAbrir);
                     };
 
+                    const btnFactura = document.getElementById('btnPDFFactura');
+                    btnFactura.style.display = conf.arca === true && _arcaDisponible(conf.pais) ? 'block' : 'none';
+                    btnFactura.onclick = () => {
+                        modal.style.display = 'none';
+                        abrirFacturar(r, conf);
+                    };
+
                     btnVer.onclick = () => {
                         modal.style.display = 'none';
                         // Rasterizamos el PDF real y lo mostramos con Imprimir / Cerrar y zoom (app y navegador).
@@ -8257,6 +8311,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         if (btnRec) btnRec.style.display = 'none';
         btnVer.style.display = 'block';
         document.getElementById('btnPDFEtiqueta').style.display = 'none';
+        document.getElementById('btnPDFFactura').style.display = 'none';
 
         modal._vtaRapidaActive = true;
         modal.style.display = 'flex';
@@ -11103,6 +11158,11 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function abrirConfiguracion() {
         const cardVk = document.getElementById('cfVkCard');
         if (cardVk) cardVk.style.display = (typeof isUserAdmin !== 'undefined' && isUserAdmin) ? 'block' : 'none';
+        const cardArca = document.getElementById('cfArcaCard');
+        cardArca.style.display = 'none';
+        if (isUserAdmin || ARCA_PARA_TODOS) db.ref(fbPathPerfil() + '/pais').once('value', snap => {
+            cardArca.style.display = _arcaDisponible(snap.val()) ? 'block' : 'none';
+        });
         toggleVkCard(false);
         const inputEmail = document.getElementById('confEmailRecuperacion');
         const notaEmail = document.getElementById('notaEmailRecuperacion');
