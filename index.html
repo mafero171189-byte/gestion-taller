@@ -5037,7 +5037,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <li><b>Firma:</b> tocá <b>✍️ Firma cliente</b> y pasale el celular. Ve los datos del equipo y firma con el dedo. En la computadora se firma con el mouse.</li>
         <li><b>Después de firmar,</b> lo firmado no cambia, aunque edites las observaciones. Si te equivocaste, quitá la firma, corregí y pedile que firme de nuevo.</li>
         <li><b>Si no firmó en el momento,</b> abrí la orden con ✏️ y hacelo firmar después.</li>
-        <li><b>Dónde se ve:</b> en 🕒 y en el ticket que imprimís. En el link de seguimiento, el cliente ve el estado y las observaciones, pero no la firma.</li>
+        <li><b>Dónde se ve:</b> en 🕒 y en el ticket que imprimís. En el link de seguimiento, el cliente ve el estado y las observaciones. La firma aparece solo si descarga el ticket.</li>
         <li><b>Sin internet</b> también funciona: la firma se guarda junto con la orden.</li>
         </ul>
         <h4>Fotos del equipo</h4>
@@ -7646,7 +7646,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     }
 
     function verPDFCliente() {
-        const r = registros[0]; if(!r) return;
+        if(!registros[0]) return;
+        // Al mirarlo no se muestra la firma; sí en el que se descarga.
+        const r = Object.assign({}, registros[0]);
+        if (r.ingreso) r.ingreso = { estado: r.ingreso.estado };
         // Usamos el perfil ya cacheado por renderVistaCliente (ver comentario
         // arriba de _confClientePublicoCache) para que el PDF abra al toque,
         // en vez de perder el gesto del usuario esperando otra lectura.
@@ -15285,8 +15288,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             _CAMPOS_PUBLICOS.forEach(function(k) {
                 if (data[k] !== undefined && data[k] !== null) pub[k] = data[k];
             });
-            // Del ingreso se publica solo el estado anotado. La firma nunca sale del taller.
-            if (data.ingreso && data.ingreso.estado) pub.ingreso = { estado: data.ingreso.estado };
+            // Incluye la firma: sale solo en el ticket que el cliente descarga desde el link.
+            if (data.ingreso) pub.ingreso = data.ingreso;
             // Fecha de entrega (para calcular días de garantía en el link público,
             // que no incluye el historial completo por privacidad).
             // Se proyecta la ÚLTIMA entrega, que es contra la que se calculó el
@@ -15309,6 +15312,14 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function _backfillPublico() {
         try {
             if (isClientMode || !currentUser) return;
+            // Órdenes firmadas antes de que el ticket del link llevara la firma.
+            var flagFirma = 'st_backfill_firma_' + currentUser;
+            if (!localStorage.getItem(flagFirma)) {
+                (registros || []).forEach(function(r) {
+                    if (r && r.id && !r.archivado && r.ingreso && r.ingreso.firma) _proyectarPublico(r.id, r);
+                });
+                localStorage.setItem(flagFirma, '1');
+            }
             var flag = 'st_backfill_pub_' + currentUser;
             if (localStorage.getItem(flag)) return;
             (registros || []).forEach(function(r) {
