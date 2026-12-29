@@ -72,7 +72,7 @@ const leer = async (ruta, sesion) => {
 // Facturas por mes de cada plan. El administrador las cambia en Licencias
 // (configuracion/limites/facturas); -1 es sin límite. Si no cargó nada valen estas, que tienen
 // que ser las mismas que LIMITES.facturas de index.html.
-const FACTURAS_POR_PLAN = { prueba: 10, mensual: 100, anual: -1 };
+const FACTURAS_POR_PLAN = { prueba: 3, mensual: 30, anual: -1 };
 export async function topeDelPlan(request, usuario) {
   if (usuario === "Admin") return { plan: "admin", tope: -1 };
   const sesion = request.headers.get("Authorization").slice(7);
