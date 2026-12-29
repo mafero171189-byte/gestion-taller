@@ -112,8 +112,10 @@ const facturaVigente = (env, amb, usuario, orden) =>
 
 // Facturas del mes contra el tope del plan. No cuentan las anuladas ni las notas de crédito.
 // Se suman las de la cuenta y las del CUIT.
-const DEL_MES = "SELECT count(*) FROM arca_comprobantes WHERE ambiente = ? AND (usuario = ? OR cuit = ?) AND asociada IS NULL AND anulada = 0 AND fecha LIKE ?";
-const delMes = (amb, usuario, cuit) => [amb, usuario, cuit || "", hoy().slice(0, 6) + "%"];
+// Con UNION cada parte usa su índice; con OR se recorrían las facturas de todos los talleres.
+const DEL_MES = "SELECT count(*) FROM arca_comprobantes WHERE id IN (SELECT id FROM arca_comprobantes WHERE ambiente = ? AND usuario = ? " +
+  "UNION SELECT id FROM arca_comprobantes WHERE ambiente = ? AND cuit = ?) AND asociada IS NULL AND anulada = 0 AND fecha LIKE ?";
+const delMes = (amb, usuario, cuit) => [amb, usuario, amb, cuit || "", hoy().slice(0, 6) + "%"];
 const avisoLleno = (tope) => new Aviso(tope ? `Llegaste a las ${tope} facturas de este mes de tu plan. El 1 del mes que viene vas a poder hacer más.` : "Tu plan no incluye facturas.", 403);
 async function cupoDe(env, amb, usuario, request) {
   const [p, c] = await Promise.all([topeDelPlan(request, usuario), certDe(env, amb, usuario)]);

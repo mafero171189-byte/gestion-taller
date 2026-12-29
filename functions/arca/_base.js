@@ -27,6 +27,8 @@ const TABLAS = [
   // Un número se reserva una sola vez, y cada orden tiene una sola factura vigente.
   `CREATE UNIQUE INDEX IF NOT EXISTS arca_numero ON arca_comprobantes (ambiente, cuit, pto, tipo, numero)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS arca_orden ON arca_comprobantes (ambiente, usuario, orden) WHERE asociada IS NULL AND anulada = 0`,
+  // Para buscar lo de una orden o un taller sin recorrer las facturas de todos.
+  `CREATE INDEX IF NOT EXISTS arca_taller ON arca_comprobantes (ambiente, usuario, orden)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS arca_asociada ON arca_comprobantes (asociada) WHERE asociada IS NOT NULL`,
 ];
 let listas = null;

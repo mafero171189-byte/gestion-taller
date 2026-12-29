@@ -6790,7 +6790,11 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     // detalle = copia de las observaciones tal como estaban al firmar. Después se pueden
     // seguir editando las observaciones sin que cambie lo que el cliente firmó.
     // La firma son trazos ("M10 20L11 22…" sobre un lienzo de 600x300), no una foto: pesa
-    // muy poco, se guarda sin internet junto con la orden y se imprime nítida.
+    // poco, se guarda sin internet y se imprime nítida.
+    // Los trazos van aparte, en seguimiento_publico/{taller}/{orden}_firma/{número}, para no
+    // bajarlos con cada orden al abrir la app. En la orden queda una marca con ese número, que
+    // también es un trazo válido (fuera del lienzo): así una pestaña con la versión anterior
+    // conserva la marca al editar. Las órdenes que ya tenían los trazos adentro siguen igual.
     const ESTADOS_INGRESO = ['Rayado', 'Golpeado', 'Mojado', 'Sin probar', 'Pantalla rota', 'No enciende', 'Faltan piezas']; // en este orden entran en dos renglones en el celular
     const FIRMA_ANCHO = 600, FIRMA_ALTO = 300, FIRMA_MAX_PUNTOS = 2500;
     let ingresoForm = { estado: [], detalle: '', firma: '', firmaFecha: '' };
@@ -6798,8 +6802,77 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
     // Lo que llega de la base se dibuja solo si son trazos.
     function firmaValida(f) { return typeof f === 'string' && /^(M\d+ \d+(L\d+ \d+)+)+$/.test(f) ? f : ''; }
+    const _firmas = new Map(); // número de firma -> trazos ya traídos
+    function numeroFirma(f) { const m = /^M0 9999L(\d+) 9999$/.exec(f || ''); return m ? m[1] : ''; }
+    function trazosFirma(f) { const n = numeroFirma(f); return n ? (_firmas.get(n) || '') : firmaValida(f); }
+    function _rutaFirma(id) {
+        const u = isClientMode ? new URLSearchParams(window.location.search).get('u') : null;
+        return (u ? 'seguimiento_publico/' + (u === 'Admin' ? 'admin' : u) : fbPathSeguimiento()) + '/' + id + '_firma';
+    }
+    // Copia en el equipo: cada firma se baja una sola vez y sale en el ticket también sin internet.
+    let _baseFirmas = null;
+    function _firmasEnEquipo(modo, hacer) {
+        if (isClientMode || !window.colaLocal) return Promise.resolve(null); // link del cliente y demo
+        _baseFirmas = _baseFirmas || new Promise((ok, mal) => {
+            const q = indexedDB.open('mtw_firmas', 1);
+            q.onupgradeneeded = () => q.result.createObjectStore('firmas', { keyPath: 'id' });
+            q.onsuccess = () => ok(q.result);
+            q.onerror = () => mal(q.error);
+        });
+        return _baseFirmas.then(b => new Promise((ok, mal) => {
+            const tx = b.transaction('firmas', modo), q = hacer(tx.objectStore('firmas'));
+            tx.oncomplete = () => ok(q.result);
+            tx.onerror = tx.onabort = () => mal(tx.error);
+        })).catch(() => null);
+    }
+    const _trayendoFirma = new Map();
+    // Deja la firma de la orden lista para dibujar. Si no se puede traer, no falla: se avisa al mostrarla.
+    function traerFirma(r) {
+        const n = numeroFirma(r && r.ingreso && r.ingreso.firma);
+        if (!n || !r.id || _firmas.has(n)) return Promise.resolve();
+        if (_trayendoFirma.has(n)) return _trayendoFirma.get(n);
+        const p = (async () => {
+            const g = await _firmasEnEquipo('readonly', t => t.get(r.id));
+            if (g && g.n === n) { _firmas.set(n, g.f); return; }
+            if (window.estaOnline === false) return;
+            const s = await Promise.race([db.ref(_rutaFirma(r.id)).child(n).once('value'), new Promise(k => setTimeout(k, 6000, null))]);
+            const f = firmaValida(s && s.val());
+            if (!f) return;
+            _firmas.set(n, f);
+            await _firmasEnEquipo('readwrite', t => t.put({ id: r.id, n, f }));
+        })().catch(() => {}).then(() => { _trayendoFirma.delete(n); });
+        _trayendoFirma.set(n, p);
+        return p;
+    }
+    // Trae de a una las firmas de las órdenes activas que este equipo todavía no tiene.
+    async function precargarFirmas() {
+        for (const r of registros.slice()) await traerFirma(r);
+    }
+    // Guarda aparte una firma recién hecha y devuelve lo que va en la orden. Si no se puede
+    // confirmar que quedó guardada, la firma va adentro de la orden: nunca se pierde.
+    async function separarFirma(id, ing, previo) {
+        const f = ing && ing.firma;
+        if (!f || numeroFirma(f) || (previo && previo.firma === f)) return ing;
+        const n = String(Date.now() * 1000 + Math.floor(Math.random() * 1000));
+        const ok = await Promise.race([
+            Promise.resolve(db.ref(_rutaFirma(id)).child(n).set(f)).then(() => true, () => false),
+            new Promise(k => setTimeout(k, 5000, false))
+        ]);
+        if (!ok) return ing;
+        _firmas.set(n, f);
+        await _firmasEnEquipo('readwrite', t => t.put({ id, n, f }));
+        return Object.assign({}, ing, { firma: `M0 9999L${n} 9999` });
+    }
+    // Al quitar o cambiar la firma de una orden ya guardada.
+    function borrarFirmaVieja(id, antes, ahora) {
+        const n = numeroFirma(antes && antes.firma);
+        if (!n || (ahora && ahora.firma === antes.firma)) return;
+        db.ref(_rutaFirma(id)).child(n).remove().catch(() => {});
+        if (!numeroFirma(ahora && ahora.firma)) _firmasEnEquipo('readwrite', t => t.delete(id));
+    }
     function firmaSVG(f) {
-        return `<svg class="firma-img" viewBox="0 0 ${FIRMA_ANCHO} ${FIRMA_ALTO}" role="img" aria-label="Firma del cliente"><path d="${firmaValida(f)}" fill="none" stroke="#111827" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        if (!trazosFirma(f)) return '<p class="ing-nota">La firma está guardada, pero no se pudo traer. Con internet, volvé a abrir la orden.</p>';
+        return `<svg class="firma-img" viewBox="0 0 ${FIRMA_ANCHO} ${FIRMA_ALTO}" role="img" aria-label="Firma del cliente"><path d="${trazosFirma(f)}" fill="none" stroke="#111827" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     }
     // Texto para el ticket y el historial. Vacío si no se anotó ni se firmó nada.
     function textoIngreso(ing) {
@@ -6925,9 +6998,14 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     }
     // Dibuja la firma en un PDF de jsPDF, con el renglón y la fecha abajo.
     function firmaEnPDF(doc, ing, x, y, alto) {
-        const f = firmaValida(ing && ing.firma);
-        if (!f) return;
+        if (!firmaValida(ing && ing.firma)) return;
+        const f = trazosFirma(ing.firma);
         const k = alto / FIRMA_ALTO, ancho = FIRMA_ANCHO * k;
+        if (!f) {
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(6); doc.setTextColor(90, 90, 90);
+            doc.text(['Firmado por el cliente' + (ing.firmaFecha ? ' - ' + String(ing.firmaFecha).split(',')[0] : ''), 'Sin internet no se pudo traer la firma'], x + ancho / 2, y + alto, { align: 'center' });
+            return;
+        }
         doc.setDrawColor(17, 24, 39); doc.setLineWidth(0.35); doc.setLineCap('round'); doc.setLineJoin('round');
         f.split('M').slice(1).forEach(t => {
             const p = t.split('L').map(q => q.split(' ').map(Number));
@@ -7480,7 +7558,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             // Escucha en vivo: si el taller cambia el estado con el link abierto, el cliente lo ve sin recargar.
             db.ref(pathSeguimiento).child(clienteId).on('value', snapPub => {
                 if (snapPub.exists()) { 
-                    renderVistaCliente({id: clienteId, ...snapPub.val()}, container); 
+                    const orden = {id: clienteId, ...snapPub.val()};
+                    traerFirma(orden); // para que el ticket PDF se abra al toque
+                    renderVistaCliente(orden, container); 
                 } else {
                     container.innerHTML = `<div style="font-family:'Outfit',sans-serif;max-width:440px;margin:0 auto;background:white;border-radius:20px;overflow:hidden;box-shadow:0 25px 60px rgba(0,0,0,0.55);padding:48px 32px;text-align:center;"><div style="font-size:48px;margin-bottom:16px;">🔍</div><h2 style="color:var(--danger);font-size:20px;font-weight:900;margin:0 0 12px;font-family:'Outfit',sans-serif;">Orden no encontrada</h2><p style="color:var(--gray-600);font-size:14px;line-height:1.6;margin:0;">El enlace no corresponde a ninguna orden activa. Comunicate con el taller para más información.</p></div>`;
                 }
@@ -8500,6 +8580,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
     async function generarEImprimirPDF(r, conf, callback, qrCliente, qrTaller, opts) {
         opts = opts || {};
+        await traerFirma(r);
         const modo = opts.modo || 'doble';          // 'doble' (taller+cliente) o 'cliente' (una sola)
         const nombreHeader = conf.nombreTaller || "";
         const subHeader = conf.subtitulo || "";
@@ -10736,6 +10817,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         if (isStored) mostrarLoader("Cargando sistema...");
 
         const iniciarListener = () => {
+            // Mantiene abierta la escucha entre la carga y los avisos en vivo de abajo.
+            // Sin esto Firebase la cierra en el medio y baja todas las órdenes dos veces.
+            const ref = dbRef, sostener = () => {};
+            ref.on('value', sostener, () => {});
                         dbRef.once('value', snap => {
                 window._reintentosOnce = 0; // carga OK: reseteamos el contador de reintentos
                 const v = snap.val();
@@ -10791,6 +10876,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                         } else {
                             registros.push({ id, ...data });
                         }
+                        traerFirma({ id, ...data });
                         localStorage.setItem('st_cache_ordenes_' + currentUser, JSON.stringify({ data: registros, _ts: Date.now() }));
                         renderTable();
                         actualizarListasAutocompletado();
@@ -10810,6 +10896,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     dbRef.on('child_added',   onCambio);
                     dbRef.on('child_changed', onCambio);
                     dbRef.on('child_removed', onRemovido);
+                    precargarFirmas();
 
                     // Guardar funciones para poder desregistrar si se llama de nuevo
                     window._syncListeners = [
@@ -10822,6 +10909,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 } catch (error) {
                     showToast("Error interno al cargar la tabla", "#dc2626");
                 } finally {
+                    ref.off('value', sostener);
                     ocultarLoader();
                 }
                 }); // fin _mostrarActualizandoTabla
@@ -10939,6 +11027,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         window.cargarStockData = () => {
             const pathStock = isAdmin ? 'stock' : 'stock_usuarios/' + u;
             const refStock = db.ref(pathStock);
+            const sostener = () => {}; // como en las órdenes: una sola descarga
+            refStock.on('value', sostener, () => {});
             refStock.once('value', snap => {
                 const v = snap.val();
                 stockData = v ? Object.keys(v).map(k => ({id:k, ...v[k]})) : [];
@@ -10989,6 +11079,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 refStock.on('child_added',   onCambioStock);
                 refStock.on('child_changed', onCambioStock);
                 refStock.on('child_removed', onRemovidoStock);
+                refStock.off('value', sostener);
 
                 window._syncListenersStock = [
                     () => refStock.off('child_added',   onCambioStock),
@@ -13448,6 +13539,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         if (!r) return;
 
         const pinMostrar = r.pin ? await desencriptarPIN(r.pin, currentUser) : '';
+        await traerFirma(r);
         
         let fallaHtml = r.falla ? `<div style="background:var(--gray-50); padding:12px; border-radius:8px; margin-bottom:15px; border:1px solid var(--gray-200); text-align:left;">
             <div style="font-size:11px; color:var(--gray-600); font-weight:bold; text-transform:uppercase; margin-bottom:3px;">🛠️ Falla Reportada</div>
@@ -15214,6 +15306,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             const pathParaUpdate = (rEdit && rEdit.archivado) ? pathArchivado : pathActivo;
             const esOrdenArchivada = !!(rEdit && rEdit.archivado);
 
+            if (data.ingreso) data.ingreso = await separarFirma(idEditando, data.ingreso, rEdit && rEdit.ingreso);
+
             // Construir objeto completo: base del registro original + campos del formulario
             // Así nunca perdemos fotos, historialEstados, ni ningún campo
             const dataCompleto = Object.assign({}, rEdit, data);
@@ -15222,6 +15316,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             let _hecho = false;
             const finalizarEdit = () => {
                 if (_hecho) return; _hecho = true;
+                borrarFirmaVieja(idEditando, rEdit && rEdit.ingreso, dataCompleto.ingreso);
                 escribirIndice(idEditando, dataCompleto, esOrdenArchivada);
                 if (esOrdenArchivada) {
                     const idx = registrosArchivados.findIndex(x => x.id === idEditando);
@@ -15244,6 +15339,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             if (window.estaOnline === false) finalizarEdit();
         } else {
             const nuevaRef = db.ref(pathActivo).push();
+            if (data.ingreso) data.ingreso = await separarFirma(nuevaRef.key, data.ingreso);
             let _hecho = false;
             const finalizarNueva = () => {
                 if (_hecho) return; _hecho = true;
@@ -15426,6 +15522,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         try {
             if (!id || isClientMode) return;
             db.ref(fbPathSeguimiento()).child(id).remove().catch(function() {});
+            db.ref(_rutaFirma(id)).remove().catch(function() {});
+            _firmasEnEquipo('readwrite', function(t) { return t.delete(id); });
         } catch (e) {}
     }
     // Al iniciar, publica las órdenes ACTIVAS existentes una sola vez, para que
@@ -15564,6 +15662,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         document.getElementById('obs').value = r.obs || "";
         document.getElementById('notaInterna').value = r.notaInterna || "";
         cargarIngreso(r.ingreso);
+        if (numeroFirma(ingresoForm.firma)) traerFirma(r).then(() => { if (idEditando === id) renderIngreso(); });
         
         document.getElementById('btnSubmit').innerText = "✏️ ACTUALIZAR";
         const btnMobile = document.getElementById('btnSubmitMobile');
@@ -18759,7 +18858,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 db.ref('stock').once('value'),
                 db.ref('stock_usuarios').once('value'),
                 db.ref('usuarios_registrados').once('value'),
-                db.ref('configuracion/admin').once('value')
+                db.ref('configuracion/admin').once('value'),
+                db.ref('seguimiento_publico').once('value')
             ]);
         }).then(snapshots => {
             try {
@@ -18773,6 +18873,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     usuarios_registrados: snapshots[6].val() || null,
                     configuracion: snapshots[7].val() ? { admin: snapshots[7].val() } : null
                 };
+                // Firmas guardadas aparte: { taller: { orden_firma: {...} } }
+                const firmas = {}, publico = snapshots[8].val() || {};
+                Object.keys(publico).forEach(wa => Object.keys(publico[wa] || {}).forEach(k => {
+                    if (k.endsWith('_firma')) (firmas[wa] = firmas[wa] || {})[k] = publico[wa][k];
+                }));
+                if (Object.keys(firmas).length) backupData.firmas = firmas;
 
                 Object.keys(backupData).forEach(key => {
                     if (backupData[key] === null) delete backupData[key];
@@ -18892,6 +18998,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 ['reparaciones_usuarios', 'reparaciones_archivadas_usuarios', 'stock_usuarios'].forEach(rama => {
                     Object.keys(data[rama] || {}).forEach(wa => promesas.push(db.ref(rama + '/' + wa).set(data[rama][wa])));
                 });
+                Object.keys(data.firmas || {}).forEach(wa => promesas.push(db.ref('seguimiento_publico/' + wa).update(data.firmas[wa])));
                 Object.keys(data.usuarios_registrados || {}).forEach(wa => {
                     // La ficha conserva la cuenta a la que pertenece si el backup es anterior a ese dato.
                     const ref = db.ref('usuarios_registrados/' + wa);
