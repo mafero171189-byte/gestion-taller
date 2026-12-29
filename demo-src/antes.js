@@ -95,9 +95,9 @@
             ['Andrea Molina', 'Motorola', 'Moto G84', 'Pantalla rota', 65, 25, 30, 'Reparado', 4],
             ['Franco Ibarra', 'Xiaomi', 'Redmi 10', 'Se mojó', 0, 0, 0, 'No reparado', 3],
             ['Natalia Vega', 'Apple', 'iPhone 13', 'Pantalla rota', 140, 60, 75, 'Reparado', 2],
-            ['Gustavo Roldán', 'Samsung', 'Galaxy S22', 'Cambio de batería', 50, 0, 0, 'Pendiente', 1],
+            ['Gustavo Roldán', 'Samsung', 'Galaxy S22', 'Cambio de batería', 50, 0, 0, 'En reparación', 1],
             ['Paula Giménez', 'Motorola', 'Moto G54', 'No tiene sonido', 0, 0, 0, 'Pendiente', 1],
-            ['Ezequiel Funes', 'Xiaomi', 'Redmi Note 13', 'Pantalla rota', 62, 30, 0, 'Pendiente', 0],
+            ['Ezequiel Funes', 'Xiaomi', 'Redmi Note 13', 'Pantalla rota', 62, 30, 0, 'Esperando repuesto', 0],
             ['Mariana Costa', 'Apple', 'iPhone 14', 'Vidrio trasero roto', 95, 40, 0, 'Pendiente', 0]
         ];
         ordenes.forEach(function (o, i) {

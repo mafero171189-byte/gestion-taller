@@ -369,7 +369,7 @@
         .btn-importar { width:auto; margin:0; padding:9px 14px; border-radius:8px; border:1.5px solid var(--gray-200); background:white; color:var(--secondary); font-size:13px; font-weight:700; cursor:pointer; }
         body.dark-mode .btn-importar { background:var(--gray-900); border-color:var(--gray-600); color:var(--gray-100); }
         .tel-fila { position:relative; }
-        .tel-fila.con-agenda > input#tel { padding-right:52px !important; }
+        .tel-fila.con-agenda > input { padding-right:52px !important; }
         .btn-agenda { position:absolute; top:0; right:0; bottom:0; width:48px; margin:0; padding:0; border:none; background:none; display:flex; align-items:center; justify-content:center; cursor:pointer; }
         .btn-agenda[hidden] { display:none; }
         .btn-agenda svg { width:26px; height:26px; }
@@ -378,8 +378,10 @@
         /* El modal de cobro/entrega puede ser alto: scroll interno para que entre en pantalla (PC y mobile) */
         #modalCobroEntregado .modal-box { max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
         
-        .status-option { width: 100%; padding: 15px; margin: 8px 0; border: 1px solid var(--gray-200); border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 15px; }
+        .status-option { width: 100%; padding: 11px; margin: 4px 0; border: 1px solid var(--gray-200); border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 15px; }
         .opt-pendiente { background: #fff9c4; color: var(--amber-900); }
+        .opt-en-reparacion { background: #dbeafe; color: #1e40af; }
+        .opt-esperando-repuesto { background: #ffedd5; color: #9a3412; }
         .opt-reparado { background: #c8e6c9; color: #1b5e20; }
         .opt-no-reparado { background: #fed7d7; color: #9b2c2c; }
         .opt-entregado { background: var(--gray-100); color: var(--gray-600); }
@@ -430,6 +432,8 @@
 
         .badge-status { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-block; transition: background-color 0.3s, color 0.3s; font-family: 'Outfit', sans-serif; letter-spacing: 0.2px; }
         .st-pendiente { background: #fef9c3; color: var(--amber-800); }
+        .st-en-reparacion { background: #dbeafe; color: #1e40af; }
+        .st-esperando-repuesto { background: #ffedd5; color: #9a3412; }
         .st-reparado { background: var(--green-100); color: var(--green-800); }
         .st-no-reparado { background: var(--red-100); color: var(--red-800); }
         .st-entregado { background: var(--gray-100); color: var(--gray-600); }
@@ -480,6 +484,15 @@
         .dark-mode .dropdown-filtro-item.active-historial { background: var(--slate-800); color: var(--slate-200); }
 
         .thumb-container { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
+        #formThumbnails:empty { display: none; }
+        @media (max-width: 359px) {
+            .pago-fila { gap: 4px; }
+            .pago-total-toggle-wrap { padding: 0 !important; gap: 5px !important; border: none !important; background: none !important; }
+        }
+        .foto-fila { display: flex; align-items: center; gap: 8px; }
+        .foto-fila label { flex: 1; margin: 0 !important; }
+        .foto-fila .btn { width: auto; margin: 0; padding: 10px 12px; border-radius: 8px; color: white; font-size: 13px; white-space: nowrap; }
+        .pago-fila { display: flex; align-items: center; gap: 10px; }
         /* Estado al ingresar y firma del cliente */
         .ing-chips { display: flex; flex-wrap: wrap; gap: 6px; }
         .ing-chips button { width: auto; margin: 0; padding: 7px 9px; border-radius: 16px; border: 1px solid var(--gray-300); background: white; color: var(--gray-600); font-family: inherit; font-size: 12px; line-height: 1.2; font-weight: 700; cursor: pointer; }
@@ -670,6 +683,8 @@
 
         /* Badges y Botones de colores fijos */
         body.dark-mode .badge-status.st-pendiente { background-color: #451a03 !important; color: var(--orange-200) !important; }
+        body.dark-mode .badge-status.st-en-reparacion { background-color: #172554 !important; color: var(--blue-300) !important; }
+        body.dark-mode .badge-status.st-esperando-repuesto { background-color: #431407 !important; color: var(--orange-200) !important; }
         body.dark-mode .badge-status.st-reparado { background-color: #052e16 !important; color: var(--green-300) !important; }
         body.dark-mode .badge-status.st-no-reparado { background-color: #450a0a !important; color: var(--red-300) !important; }
         body.dark-mode .badge-status.st-entregado { background-color: var(--navy-880) !important; color: var(--gray-500) !important; }
@@ -1067,39 +1082,30 @@
                 overflow: hidden; grid-column: 1 / -1;
             }
             body.dark-mode .mobile-section { background: #141826; border-color: var(--slate-800); }
-            .mobile-section-header {
-                padding: 12px 16px 10px;
-                font-size: 11px; font-weight: 800;
-                color: var(--secondary); letter-spacing: 1px;
-                text-transform: uppercase;
-                display: flex; align-items: center; gap: 6px;
-                border-bottom: 1px solid #f0f2ff;
-            }
-            body.dark-mode .mobile-section-header { color: #7ba7e0; border-color: var(--slate-800); }
             .mobile-section-body {
-                padding: 14px 16px 16px;
-                display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+                padding: 12px;
+                display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px;
             }
             .mobile-section-body .full { grid-column: 1 / -1; }
-            #ingresoLabel { display: none; } /* ya lo dice el título de la sección */
+            .mobile-section-body:has(#nroOrden) { grid-template-columns: 84px minmax(0,1fr); }
+            .mobile-section-body .custom-picker-btn { padding: 9px 12px !important; min-height: 44px !important; }
 
             /* Inputs más grandes y táctiles */
             .mobile-section-body input,
             .mobile-section-body select,
             .mobile-section-body textarea {
                 font-size: 16px !important;
-                padding: 13px 14px !important;
+                padding: 9px 12px !important;
+                height: 44px;
                 border-radius: 10px !important;
             }
-            .mobile-section-body label { font-size: 12px !important; margin-bottom: 6px !important; }
-
-            /* Botones de foto más grandes */
-            .mobile-section-body .btn { padding: 14px !important; font-size: 14px !important; }
+            .mobile-section-body label { font-size: 11px !important; margin-bottom: 3px !important; }
 
             /* PAGO TOTAL — toggle pill */
             .pago-total-toggle-wrap {
-                display: flex; align-items: center; gap: 12px;
-                padding: 13px 14px; background: var(--slate-50);
+                display: flex; align-items: center; gap: 8px;
+                flex: 1; min-width: 0; height: 44px; box-sizing: border-box; margin: 0 !important;
+                padding: 0 10px; background: var(--slate-50);
                 border-radius: 10px; border: 1.5px solid var(--gray-200);
                 cursor: pointer; user-select: none;
                 transition: border-color 0.2s, background 0.2s;
@@ -1109,27 +1115,25 @@
                 position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none;
             }
             .toggle-pill {
-                width: 46px; height: 26px; background: var(--gray-300);
-                border-radius: 13px; position: relative;
+                width: 36px; height: 20px; background: var(--gray-300);
+                border-radius: 10px; position: relative;
                 flex-shrink: 0; transition: background 0.25s;
             }
             .toggle-pill::after {
-                content: ''; width: 22px; height: 22px;
+                content: ''; width: 16px; height: 16px;
                 background: white; border-radius: 50%;
                 position: absolute; top: 2px; left: 2px;
                 transition: transform 0.25s;
                 box-shadow: 0 1px 4px rgba(0,0,0,0.25);
             }
             #checkPagoTotal:checked ~ .toggle-pill { background: var(--green-600); }
-            #checkPagoTotal:checked ~ .toggle-pill::after { transform: translateX(20px); }
-            .toggle-pill-label { font-size: 14px; font-weight: 700; color: var(--gray-700); }
+            #checkPagoTotal:checked ~ .toggle-pill::after { transform: translateX(16px); }
+            .toggle-pill-label { font-size: 11px; line-height: 1.15; font-weight: 700; color: var(--gray-700); }
             body.dark-mode .toggle-pill-label { color: var(--slate-200); }
 
             /* Precio + Seña como tarjeta de pago */
-            .precio-sena-row {
-                grid-column: 1 / -1;
-                display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
-            }
+            .precio-sena-row { display: contents; }
+            #desktop-pago-row { justify-content: flex-end; }
 
             /* Barra sticky REGISTRAR */
             #sticky-submit-bar {
@@ -1160,13 +1164,7 @@
             }
 
             #btn-lock { display: inline !important; }
-            #costo-inner {
-                margin-top: 10px !important;
-            }
-            #costo-inner input {
-                width: 100% !important;
-                max-width: 220px !important;
-            }
+            #costo-inner input { flex: 1; min-width: 0; }
 
             /* Stock: mantener padding y gap propios */
             #stock-form-grid {
@@ -1443,9 +1441,6 @@
             .mobile-section {
                 display: contents !important;
             }
-            .mobile-section-header {
-                display: none !important;
-            }
             .mobile-section-body {
                 display: contents !important;
             }
@@ -1476,19 +1471,8 @@
                 display: block !important;
                 grid-column: auto !important;
             }
-            #pago-total-inline {
-                display: flex !important;
-                flex-direction: row !important;
-                align-items: center !important;
-                gap: 10px !important;
-                flex-wrap: nowrap !important;
-            }
-            #pago-total-inline #costo-inner {
-                width: auto !important;
-                flex: 1 1 auto !important;
-            }
 
-            /* Contenedor de precio+seña+metodo+pagototal: precio/seña/metodo en fila, pago-row en fila nueva */
+            /* Precio, seña, método, pago total y costo en una sola fila */
             /* mobile-section-body de Precio y Pagos → flex wrap en desktop */
             .mobile-section-body:has(.precio-sena-row) {
                 display: flex !important;
@@ -1512,17 +1496,13 @@
             #metodo-pago-wrapper {
                 flex: 0 0 180px !important;
             }
-            /* desktop-pago-row: fila completa */
-            .mobile-section-body:has(.precio-sena-row) #desktop-pago-row {
-                flex: 1 1 100% !important;
-                width: 100% !important;
-            }
+            .pago-fila { height: 40px; }
+            .foto-fila label { flex: none; }
 
             .sena-field { max-width: none !important; }
 
             /* Clave/PIN wrapper en desktop: igual que cualquier otra celda */
             #pin-wrapper {
-                grid-column: span 2 !important;
                 display: block !important;
             }
             #pin-wrapper > button {
@@ -1538,7 +1518,7 @@
             }
 
             /* Fotos → ancho completo */
-            .mobile-section-body > div[style*="flex-direction: column"] {
+            .mobile-section-body > div:has(.foto-fila) {
                 grid-column: 1 / -1 !important;
             }
 
@@ -2652,7 +2632,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
       <div class="feature-card reveal reveal-d2">
        <div class="feature-icon">🔄</div>
        <div class="feature-title">Estados en Tiempo Real</div>
-       <div class="feature-desc">Seguí cada reparación: Pendiente → Reparado → Entregado → Garantía. El cliente puede consultar su estado desde el celular via link único.</div>
+       <div class="feature-desc">Seguí cada reparación: Pendiente → En reparación → Reparado → Entregado. El cliente puede consultar su estado desde el celular via link único.</div>
        <div class="feature-tags">
         <span class="tag">Seguimiento live</span><span class="tag">Link cliente</span><span class="tag">Historial de cambios</span>
        </div>
@@ -3754,6 +3734,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     <div class="modal-box">
      <p><b>Cambiar Estado</b></p>
      <button class="status-option opt-pendiente" onclick="confirmarEstado('Pendiente')">⏳ Pendiente</button>
+     <button class="status-option opt-en-reparacion" onclick="confirmarEstado('En reparación')">🔧 En reparación</button>
+     <button class="status-option opt-esperando-repuesto" onclick="confirmarEstado('Esperando repuesto')">🔩 Esperando repuesto</button>
      <button class="status-option opt-reparado" onclick="confirmarEstado('Reparado')">✅ Reparado</button>
      <button class="status-option opt-no-reparado" onclick="confirmarEstado('No reparado')">❌ No reparado</button>
      <button class="status-option opt-entregado" onclick="confirmarEstado('Entregado')">📦 Entregado</button>
@@ -4074,7 +4056,6 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
       <div class="form-grid">
        <!-- SECCIÓN CLIENTE -->
        <div class="mobile-section full">
-        <div class="mobile-section-header">👤 Cliente</div>
         <div class="mobile-section-body">
          <div>
           <label>N° Orden</label><input type="text" id="nroOrden" readonly>
@@ -4090,7 +4071,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
           <label for="tel">WhatsApp</label>
           <div class="tel-fila">
            <input type="text" id="tel" required placeholder="549..." oninput="saveDraft()" inputmode="tel">
-           <button type="button" id="btnAgenda" class="btn-agenda" onclick="elegirDeAgenda()" title="Elegir de la agenda" aria-label="Elegir de la agenda" hidden>
+           <button type="button" id="btnAgenda" class="btn-agenda" onclick="elegirDeAgenda(this)" title="Elegir de la agenda" aria-label="Elegir de la agenda" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f3e3cd" d="M18 4h1.5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H18z"/><path fill="#d9822b" d="M19 6h3v3h-3z"/><path fill="#4d9a57" d="M19 10.5h3v3h-3z"/><path fill="#3b7dc4" d="M19 15h3v3h-3z"/><rect x="3.5" y="2" width="16" height="20" rx="2.2" fill="#8b5a2b"/><path fill="#6b421d" d="M5.7 2h1.6v20H5.7A2.2 2.2 0 0 1 3.5 19.8V4.2A2.2 2.2 0 0 1 5.7 2z"/><path stroke="#c9ced6" stroke-width="1.5" stroke-linecap="round" d="M2 6.5h3.2M2 12h3.2M2 17.5h3.2"/><circle cx="13.3" cy="9.3" r="2.5" fill="#fff"/><path fill="#fff" d="M8.8 16.8c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4z"/></svg>
            </button>
           </div>
@@ -4100,7 +4081,6 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
        <!-- SECCIÓN EQUIPO -->
        <div class="mobile-section full">
-        <div class="mobile-section-header">📱 Equipo</div>
         <div class="mobile-section-body">
          <div>
           <label>Equipo</label>
@@ -4118,8 +4098,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
           </div>
           <input type="hidden" id="marca" value="Samsung">
          </div>
-         <div class="full">
-          <label>Modelo</label> <input type="text" id="modelo" required oninput="saveDraft()" autocomplete="off" placeholder="Escribe el modelo...">
+         <div>
+          <label>Modelo</label> <input type="text" id="modelo" required oninput="saveDraft()" autocomplete="off" placeholder="Ej: A54">
          </div>
          <div>
           <label>Color</label><input type="text" id="color" oninput="saveDraft()">
@@ -4127,10 +4107,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
          <div>
           <label>IMEI/Serie</label><input type="text" id="imei" oninput="saveDraft()">
          </div>
-         <div id="pin-wrapper" class="full">
+         <div id="pin-wrapper">
           <label>Clave/PIN 🔒</label>
           <div id="pin-input-row">
-           <input type="text" id="pin" placeholder="Ej: 1234 o Patrón Z" oninput="saveDraft()">
+           <input type="text" id="pin" placeholder="Ej: 1234" oninput="saveDraft()">
            <button type="button" onclick="abrirPatternModal()" style="padding:8px 10px; border-radius:8px; border:1px solid var(--gray-200); background:var(--gray-100); cursor:pointer; height:43px; display:flex; align-items:center; justify-content:center; flex-shrink:0;" title="Dibujar Patrón">
             <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="4"  cy="4"  r="2" fill="#1e4d8c"/>
@@ -4149,31 +4129,23 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         </div>
        </div>
 
-       <!-- SECCIÓN FALLA Y FOTOS -->
+       <!-- SECCIÓN FALLA, FOTOS, ESTADO AL INGRESAR, FIRMA Y NOTA INTERNA -->
        <div class="mobile-section full">
-        <div class="mobile-section-header">🔧 Falla y Fotos</div>
         <div class="mobile-section-body">
          <div class="full" style="position: relative;">
-          <label>Falla Reportada <span style="font-weight:normal; text-transform:none; color:var(--secondary);">(Agregá " + " para sumar varias fallas)</span></label> <input type="text" id="falla" required maxlength="300" oninput="saveDraft(); showAutocomplete('falla')" onfocus="showAutocomplete('falla')" onblur="hideAutocomplete('falla')" autocomplete="off" placeholder="Ej: Pantalla rota + Pin de carga">
+          <label>Falla <span style="font-weight:normal; text-transform:none; color:var(--secondary);">(separá varias con +)</span></label> <input type="text" id="falla" required maxlength="300" oninput="saveDraft(); showAutocomplete('falla')" onfocus="showAutocomplete('falla')" onblur="hideAutocomplete('falla')" autocomplete="off" placeholder="Ej: Pantalla rota + Pin de carga">
           <div id="autocomplete-falla" class="autocomplete-list"></div>
          </div>
-         <div class="full" style="display:flex; flex-direction: column; gap:5px;">
-          <label>Agregar Fotos <span id="fotoContador" style="font-weight:700; color:#2d3a8c; text-transform:none; font-size:11px;">(0 / 5)</span></label>
-          <div style="display:flex; gap:10px;">
-           <button type="button" class="btn" style="background:#6c5ce7; color:white; flex:1;" onclick="document.getElementById('inputFotoCam').click()">📷 CÁMARA</button>
-           <button type="button" class="btn" style="background:#0984e3; color:white; flex:1;" onclick="document.getElementById('inputFotoGal').click()">🖼️ GALERÍA</button>
+         <div class="full">
+          <div class="foto-fila">
+           <label>Fotos <span id="fotoContador" style="font-weight:700; color:#2d3a8c; text-transform:none; font-size:11px;">(0 / 5)</span></label>
+           <button type="button" class="btn" style="background:#6c5ce7;" onclick="document.getElementById('inputFotoCam').click()">📷 Cámara</button>
+           <button type="button" class="btn" style="background:#0984e3;" onclick="document.getElementById('inputFotoGal').click()">🖼️ Galería</button>
           </div>
           <div id="formThumbnails" class="thumb-container"></div>
          </div>
-        </div>
-       </div>
-
-       <!-- SECCIÓN ESTADO AL INGRESAR Y FIRMA -->
-       <div class="mobile-section full">
-        <div class="mobile-section-header">📋 Estado y observaciones (opcional)</div>
-        <div class="mobile-section-body">
          <div class="full">
-          <label id="ingresoLabel">Estado al ingresar y observaciones <span style="font-weight:normal; text-transform:none;">(opcional)</span></label>
+          <label id="ingresoLabel">Estado al ingresar <span style="font-weight:normal; text-transform:none;">(opcional)</span></label>
           <div id="ingresoChips" class="ing-chips"></div>
           <div class="ing-fila">
            <input type="text" id="obs" oninput="saveDraft()" autocomplete="off" aria-label="Observaciones" placeholder="Observaciones">
@@ -4181,49 +4153,41 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
           </div>
           <div id="firmaPuesta" hidden></div>
          </div>
-        </div>
-       </div>
-
-       <!-- SECCIÓN NOTA INTERNA -->
-       <div class="mobile-section full">
-        <div class="mobile-section-header">🔒 Nota Interna</div>
-        <div class="mobile-section-body">
          <div class="full">
-          <label style="color:var(--purple-600);">🔒 Nota Interna <span style="font-weight:normal; text-transform:none; color:var(--gray-500);">(no aparece en el PDF del cliente)</span></label>
-          <input type="text" id="notaInterna" oninput="saveDraft()" placeholder="Solo visible para el taller" style="border-color:#c4b5fd; background:var(--purple-25);">
+          <label for="notaInterna" style="color:var(--purple-600);">🔒 Nota interna <span style="font-weight:normal; text-transform:none; color:var(--gray-500);">(solo la ve el taller)</span></label>
+          <input type="text" id="notaInterna" oninput="saveDraft()" style="border-color:#c4b5fd; background:var(--purple-25);">
          </div>
         </div>
        </div>
 
        <!-- SECCIÓN PRECIO Y PAGOS -->
        <div class="mobile-section full">
-        <div class="mobile-section-header">💰 Precio y Pagos</div>
         <div class="mobile-section-body">
          <div class="precio-sena-row">
           <div>
-           <label>Precio Final $</label><input type="text" id="precio" placeholder="0" oninput="formatInput(this); saveDraft()">
+           <label>Precio final $</label><input type="text" id="precio" placeholder="0" oninput="formatInput(this); saveDraft()">
           </div>
           <div class="sena-field">
            <label>Seña $</label><input type="text" id="sena" placeholder="0" oninput="formatInput(this); saveDraft()">
           </div>
           <div class="sena-metodo" id="metodo-pago-wrapper">
-           <label>Método de Pago (Seña)</label> <select id="metodoPago" style="cursor:pointer;" onchange="saveDraft()"> <option value="A Cotizar">🔍 A Cotizar</option> <option value="No pagó">❌ No pagó aún</option> <option value="Efectivo">💵 Efectivo</option> <option value="Transferencia">📲 Transferencia</option> <option value="Débito">💳 Débito</option> <option value="Crédito">💳 Crédito</option> <option value="Mercado Pago">🔵 Mercado Pago</option> </select>
+           <label>Método (seña)</label> <select id="metodoPago" style="cursor:pointer;" onchange="saveDraft()"> <option value="A Cotizar">🔍 A Cotizar</option> <option value="No pagó">❌ No pagó aún</option> <option value="Efectivo">💵 Efectivo</option> <option value="Transferencia">📲 Transferencia</option> <option value="Débito">💳 Débito</option> <option value="Crédito">💳 Crédito</option> <option value="Mercado Pago">🔵 Mercado Pago</option> </select>
           </div>
          </div>
-         <div class="full" id="desktop-pago-row">
-          <div style="display:flex; align-items:center; gap:12px; margin-top:10px;">
+         <div id="desktop-pago-row">
+          <div class="pago-fila">
            <label class="pago-total-toggle-wrap" for="checkPagoTotal">
             <input type="checkbox" id="checkPagoTotal" onchange="togglePagoForm()">
             <span class="toggle-pill"></span>
             <span class="toggle-pill-label">PAGO TOTAL</span>
            </label>
-           <span id="btn-lock" style="cursor:pointer; font-size:22px;" onclick="revelarCosto()">🔒</span>
+           <span id="btn-lock" title="Costo de repuesto" style="cursor:pointer; font-size:22px;" onclick="revelarCosto()">🔒</span>
           </div>
-          <div id="costo-inner" style="display:none; align-items:center; gap:10px; margin-top:8px;">
+         </div>
+         <div id="costo-inner" class="full" style="display:none; align-items:center; gap:10px;">
            <label style="margin:0; white-space:nowrap;">Costo de Repuesto $</label>
            <input type="text" id="costoRepuesto" oninput="formatInput(this); saveDraft()" onblur="ocultarCosto()" style="width:160px;">
           </div>
-         </div>
         </div>
        </div>
 
@@ -4250,6 +4214,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <div class="dropdown-filtro-menu-title">📋 Ver órdenes</div>
         <div class="dropdown-filtro-item active" id="filtroItemTodos" onclick="setModoVista('todos')">👀 Ver Todo</div>
         <div class="dropdown-filtro-item" id="filtroItemPendientes" onclick="setModoVista('pendientes')">⏳ Pendientes</div>
+        <div class="dropdown-filtro-item" id="filtroItemEnReparacion" onclick="setModoVista('enReparacion')">🔧 En reparación</div>
+        <div class="dropdown-filtro-item" id="filtroItemRepuesto" onclick="setModoVista('repuesto')">🔩 Esperando repuesto</div>
         <div class="dropdown-filtro-item" id="filtroItemCobro" onclick="setModoVista('cobro')">💰 Pendiente de Cobro</div>
 
        </div>
@@ -4293,7 +4259,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
           <div><label>N° Presupuesto</label><input type="text" id="pres-nro" readonly style="background:var(--slate-100);"></div>
           <div><label>Fecha</label><input type="text" id="pres-fecha" readonly style="background:var(--slate-100);"></div>
           <div><label>Cliente</label><input type="text" id="pres-cliente" placeholder="Nombre del cliente"></div>
-          <div><label>WhatsApp</label><input type="tel" inputmode="tel" id="pres-tel" placeholder="549..."></div>
+          <div><label>WhatsApp</label>
+            <div class="tel-fila">
+              <input type="tel" inputmode="tel" id="pres-tel" placeholder="549...">
+              <button type="button" class="btn-agenda" onclick="elegirDeAgenda(this, 'pres-')" title="Elegir de la agenda" aria-label="Elegir de la agenda" hidden></button>
+            </div>
+          </div>
           <div style="position:relative;">
             <label>Equipo / Dispositivo</label>
             <div class="custom-picker-btn" id="pres-equipo-btn" onclick="openPresPickerEquipo()">
@@ -5043,7 +5014,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <ul>
         <li><b>Cliente:</b> al escribir el nombre aparecen los clientes que ya tenés.</li>
         <li><b>WhatsApp:</b> escribilo como lo usás en tu país (el que elegiste en Mi Perfil). Si el cliente es de otro país, ponelo completo con el código, por ejemplo <b>5491145678900</b>.</li>
-        <li><b>Desde la agenda:</b> en celulares Android con Chrome, tocá el ícono de la agenda marrón, dentro de la barra del número, y elegí el contacto: se cargan el número y, si está vacío, el nombre. En iPhone y en la computadora el botón no aparece y el número se escribe a mano.</li>
+        <li><b>Desde la agenda:</b> en celulares Android con Chrome, tocá el ícono de la agenda marrón, dentro de la barra del número, y elegí el contacto: se cargan el número y, si está vacío, el nombre. También está en <b>Presupuesto</b>. En iPhone y en la computadora el botón no aparece y el número se escribe a mano.</li>
         <li><b>Equipo, marca y modelo:</b> elegí el equipo y la marca de la lista y escribí el modelo.</li>
         <li><b>IMEI/Serie:</b> es opcional, pero te ayuda a evitar confusiones y reclamos.</li>
         <li><b>Clave/PIN:</b> escribila o dibujá el patrón con el botón de los puntos.</li>
@@ -5057,7 +5028,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <ul>
         <li><b>Para qué sirve:</b> evita el clásico "eso no estaba roto cuando lo dejé". Las dos cosas son opcionales: podés registrar la orden sin completarlas.</li>
         <li><b>Estado:</b> tocá lo que corresponda (Rayado, Mojado, No enciende…).</li>
-        <li><b>Observaciones:</b> escribí ahí cualquier otro detalle. El cliente las ve en su ticket.</li>
+        <li><b>Observaciones:</b> escribí al lado de la firma cualquier otro detalle. El cliente las ve en su ticket.</li>
         <li><b>Firma:</b> tocá <b>✍️ Firma cliente</b> y pasale el celular. Ve los datos del equipo y firma con el dedo. En la computadora se firma con el mouse.</li>
         <li><b>Después de firmar,</b> lo firmado no cambia, aunque edites las observaciones. Si te equivocaste, quitá la firma, corregí y pedile que firme de nuevo.</li>
         <li><b>Si no firmó en el momento,</b> abrí la orden con ✏️ y hacelo firmar después.</li>
@@ -5082,6 +5053,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <p>Tocá el estado de una orden para cambiarlo.</p>
         <ul>
         <li><b>⏳ Pendiente:</b> el equipo espera diagnóstico o reparación.</li>
+        <li><b>🔧 En reparación:</b> ya estás trabajando en el equipo.</li>
+        <li><b>🔩 Esperando repuesto:</b> falta que llegue una pieza. Con el filtro del mismo nombre ves todos los que están frenados por eso.</li>
         <li><b>✅ Reparado:</b> podés anotar qué hiciste, descontar repuestos del stock y avisarle al cliente por WhatsApp.</li>
         <li><b>❌ No reparado:</b> no se pudo arreglar. También podés avisarle.</li>
         <li><b>📦 Entregado:</b> el cliente se lo llevó. La orden pasa al historial.</li>
@@ -5098,7 +5071,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <h4>Repuestos del stock</h4>
         <ul>
         <li>Al marcar <b>Reparado</b>, buscá los repuestos que usaste y tocá <b>DESCONTAR</b>. También elegís si se suma a contabilidad el costo, el precio de venta o nada.</li>
-        <li>Si la reparación se cancela, pasá la orden a <b>Pendiente</b> o <b>No reparado</b> y los repuestos vuelven solos al stock.</li>
+        <li>Si la reparación se cancela, pasá la orden a <b>Pendiente</b> o <b>No reparado</b> y los repuestos vuelven solos al stock. También vuelven si un equipo <b>Reparado</b> pasa otra vez a <b>En reparación</b> o <b>Esperando repuesto</b>: al terminar, los elegís de nuevo.</li>
         </ul>
         <h4>Equipos en garantía</h4>
         <ul>
@@ -7476,8 +7449,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
         const statusMap = {
             'Ingresado':          { color:'#2563eb', bg:'#eff6ff', icon:'🔵' },
+            'En reparación':      { color:'#1e40af', bg:'#eff6ff', icon:'🔧' },
             'En revisión':        { color:'#d97706', bg:'#fffbeb', icon:'🔧' },
-            'Esperando repuesto': { color:'#7c3aed', bg:'#f5f3ff', icon:'⏳' },
+            'Esperando repuesto': { color:'#9a3412', bg:'#fff7ed', icon:'🔩' },
             'Presupuestado':      { color:'#0891b2', bg:'#ecfeff', icon:'💬' },
             'Reparado':           { color:'#059669', bg:'#ecfdf5', icon:'✅' },
             'No reparado':        { color:'#dc2626', bg:'#fef2f2', icon:'❌' },
@@ -12805,7 +12779,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
     let idEditando = null;
     let modoArchivo = false;
-    let modoPendientes = false; // Por defecto muestra todas las órdenes activas
+    let filtroEstado = ''; // Vacío: muestra todas las órdenes activas
+    const FILTROS_ESTADO = {
+        pendientes:   { estado: 'Pendiente',          item: 'filtroItemPendientes',   label: '⏳ PENDIENTES' },
+        enReparacion: { estado: 'En reparación',      item: 'filtroItemEnReparacion', label: '🔧 EN REPARACIÓN' },
+        repuesto:     { estado: 'Esperando repuesto', item: 'filtroItemRepuesto',     label: '🔩 ESPERANDO REPUESTO' }
+    };
     let modoCobro = false;
     let modoHistorialEnVentas = false; // true cuando el historial de reparaciones se muestra en la pestaña Ventas
     let idParaEstado = null;
@@ -13217,7 +13196,11 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             updates.archivado = false;
         }
 
-        if ((nuevo === 'Pendiente' || nuevo === 'No reparado') && r.repuestosDescontados) {
+        // Si vuelve al banco después de marcarlo Reparado, los repuestos regresan al stock:
+        // al repararlo de nuevo se eligen otra vez. En una garantía no, porque ya se usaron.
+        const vuelveAlBanco = (nuevo === 'En reparación' || nuevo === 'Esperando repuesto')
+            && (r.estado === 'Reparado' || r.estado === 'Entregado');
+        if ((nuevo === 'Pendiente' || nuevo === 'No reparado' || vuelveAlBanco) && r.repuestosDescontados) {
             const pathStock = fbPathStock();
             r.repuestosDescontados.forEach(rep => {
                 // Transacción atómica de Firebase para evitar choques
@@ -13233,7 +13216,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         }
 
         const fechaActual = _fmtFechaHora(new Date());
-        const coloresEstado = { 'Pendiente': '#f59e0b', 'Reparado': '#059669', 'Entregado': '#6b7280', 'No reparado': '#dc2626', 'Garantía': '#1e40af' };
+        const coloresEstado = { 'Pendiente': '#f59e0b', 'En reparación': '#1e40af', 'Esperando repuesto': '#9a3412', 'Reparado': '#059669', 'Entregado': '#6b7280', 'No reparado': '#dc2626', 'Garantía': '#1e40af' };
         let historialActual = [...(r.historialEstados || [])];
         historialActual.push({ estado: nuevo, fecha: fechaActual });
         
@@ -13746,7 +13729,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const btnFiltro = document.getElementById('btnFiltroVista');
         const btnLabel = document.getElementById('btnFiltroLabel');
         const itemTodos = document.getElementById('filtroItemTodos');
-        const itemPend = document.getElementById('filtroItemPendientes');
+        const filtroActivo = Object.values(FILTROS_ESTADO).find(f => f.estado === filtroEstado);
+        Object.values(FILTROS_ESTADO).forEach(f => {
+            document.getElementById(f.item).className = 'dropdown-filtro-item' + (f === filtroActivo && !modoArchivo && !modoCobro ? ' active' : '');
+        });
         const itemCobro = document.getElementById('filtroItemCobro');
         const itemHist = document.getElementById('filtroItemHistorial');
 
@@ -13755,7 +13741,6 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             if (btnFiltro) { btnFiltro.style.background='#6b7280'; btnFiltro.style.color='white'; }
             if (btnLabel) btnLabel.textContent = '📁 HIST. REPARACIONES Y VENTAS';
             if (itemTodos) itemTodos.className='dropdown-filtro-item';
-            if (itemPend) { itemPend.className='dropdown-filtro-item'; }
             if (itemCobro) { itemCobro.className='dropdown-filtro-item'; }
             if (itemHist) { itemHist.className='dropdown-filtro-item active-historial'; }
             // Mostrar barra de navegación mensual
@@ -13770,17 +13755,15 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             if (btnFiltro) { btnFiltro.style.background='#ef4444'; btnFiltro.style.color='white'; }
             if (btnLabel) btnLabel.textContent = '💰 PENDIENTE DE COBRO';
             if (itemTodos) itemTodos.className='dropdown-filtro-item';
-            if (itemPend) { itemPend.className='dropdown-filtro-item'; }
             if (itemCobro) { itemCobro.className='dropdown-filtro-item active-cobro'; }
             if (itemHist) { itemHist.className='dropdown-filtro-item'; }
-        } else if (modoPendientes) {
+        } else if (filtroActivo) {
             table.classList.remove('modo-archivo-activo');
-            const cantPendientes = registros.filter(r => !r.archivado && r.estado === 'Pendiente').length;
-            const labelTxt = cantPendientes > 0 ? `⏳ PENDIENTES (${cantPendientes})` : '⏳ PENDIENTES';
+            const cantEstado = registros.filter(r => !r.archivado && r.estado === filtroEstado).length;
+            const labelTxt = filtroActivo.label + (cantEstado > 0 ? ` (${cantEstado})` : '');
             if (btnFiltro) { btnFiltro.style.background='#f59e0b'; btnFiltro.style.color='#856404'; }
             if (btnLabel) btnLabel.textContent = labelTxt;
             if (itemTodos) itemTodos.className='dropdown-filtro-item';
-            if (itemPend) { itemPend.className='dropdown-filtro-item active'; }
             if (itemCobro) { itemCobro.className='dropdown-filtro-item'; }
             if (itemHist) { itemHist.className='dropdown-filtro-item'; }
         } else {
@@ -13790,13 +13773,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             if (btnFiltro) { btnFiltro.style.background='#1e4d8c'; btnFiltro.style.color='white'; }
             if (btnLabel) btnLabel.textContent = labelTxt;
             if (itemTodos) itemTodos.className='dropdown-filtro-item active';
-            if (itemPend) { itemPend.className='dropdown-filtro-item'; }
             if (itemCobro) { itemCobro.className='dropdown-filtro-item'; }
             if (itemHist) { itemHist.className='dropdown-filtro-item'; }
         }
 
         let listaFinal = listaBase;
-        if (bus.length > 0 && !modoArchivo && !modoPendientes) {
+        if (bus.length > 0 && !modoArchivo && !filtroEstado) {
             const archivadosViejos = registros.filter(r => r.archivado === true);
             const _idsYa = new Set([...archivadosViejos, ...registrosArchivados].map(x => x.id));
             const _otrosMeses = (resultadosBusquedaGlobal || []).filter(x => !_idsYa.has(x.id));
@@ -13819,7 +13801,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             
             let matchFiltro = true;
             if (bus.length === 0 && !modoArchivo && r.archivado) matchFiltro = false; 
-            if (bus.length === 0 && modoPendientes && r.estado !== 'Pendiente') matchFiltro = false;
+            if (bus.length === 0 && filtroEstado && r.estado !== filtroEstado) matchFiltro = false;
             if (bus.length === 0 && !modoArchivo && r.esVentaRapida) matchFiltro = false;
             if (bus.length === 0 && modoCobro && !(r.entregadoSinCobrar === true && !r.archivado)) matchFiltro = false;
 
@@ -14000,13 +13982,18 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     // ====== ELEGIR CLIENTE DE LA AGENDA DEL CELULAR ======
     // Solo existe en navegadores de Android como Chrome. En iPhone y en la computadora
     // el botón no aparece. La app recibe únicamente el contacto que la persona elige.
-    let _nombreDeAgenda = '';
+    const _nombreDeAgenda = {}; // último nombre que puso la agenda en cada formulario
     if (navigator.contacts && navigator.contacts.select && window.top === window.self) {
-        document.getElementById('btnAgenda').hidden = false;
-        document.getElementById('btnAgenda').parentElement.classList.add('con-agenda');
+        const dibujo = document.getElementById('btnAgenda').innerHTML;
+        document.querySelectorAll('.btn-agenda').forEach(b => {
+            b.innerHTML = dibujo;
+            b.hidden = false;
+            b.parentElement.classList.add('con-agenda');
+        });
     }
 
-    async function elegirDeAgenda() {
+    // prefijo: '' en la orden, 'pres-' en el presupuesto
+    async function elegirDeAgenda(boton, prefijo = '') {
         let elegidos;
         try {
             elegidos = await navigator.contacts.select(['name', 'tel'], { multiple: false });
@@ -14025,19 +14012,20 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         });
         const lista = [...numeros.values()];
         if (!lista.length) { showToast('Ese contacto no tiene número de teléfono.', 'var(--danger)', 3500); return; }
-        if (lista.length === 1) { _ponerContacto(nombre, lista[0]); return; }
+        if (lista.length === 1) { _ponerContacto(nombre, lista[0], prefijo); return; }
         showPresPickerModal('¿Qué número usamos?', lista.map(t => ({ value: t, label: escaparHTML(t) })), null,
-            t => _ponerContacto(nombre, t), document.getElementById('btnAgenda'));
+            t => _ponerContacto(nombre, t, prefijo), boton);
     }
 
-    function _ponerContacto(nombre, tel) {
-        const campo = document.getElementById('cliente');
+    function _ponerContacto(nombre, tel, prefijo) {
+        const campo = document.getElementById(prefijo + 'cliente');
+        const editando = prefijo ? presupuestoEditandoId : idEditando;
         // Un nombre escrito a mano no se pisa; uno que vino de la agenda, sí.
-        if (nombre && (!campo.value.trim() || (!idEditando && campo.value === _nombreDeAgenda))) {
-            campo.value = _nombreDeAgenda = nombre;
+        if (nombre && (!campo.value.trim() || (!editando && campo.value === _nombreDeAgenda[prefijo]))) {
+            campo.value = _nombreDeAgenda[prefijo] = nombre;
         }
-        document.getElementById('tel').value = tel;
-        autoOrden(); saveDraft();
+        document.getElementById(prefijo + 'tel').value = tel;
+        if (!prefijo) { autoOrden(); saveDraft(); }
         if (!normalizarWhatsApp(tel, window._paisActual).valido) {
             showToast('Revisá el número: no parece un celular con WhatsApp.', 'var(--warning)', 4000);
         }
@@ -14281,26 +14269,26 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         limiteTabla = 50;
 
         if (modo === 'todos') {
-            modoPendientes = false;
+            filtroEstado = '';
             modoArchivo = false;
             modoCobro = false;
 
             renderTable();
-        } else if (modo === 'pendientes') {
-            modoPendientes = true;
+        } else if (FILTROS_ESTADO[modo]) {
+            filtroEstado = FILTROS_ESTADO[modo].estado;
             modoArchivo = false;
             modoCobro = false;
 
             renderTable();
         } else if (modo === 'cobro') {
             modoCobro = true;
-            modoPendientes = false;
+            filtroEstado = '';
             modoArchivo = false;
 
             renderTable();
         } else if (modo === 'historial') {
             modoArchivo = true;
-            modoPendientes = false;
+            filtroEstado = '';
             modoCobro = false;
             historialMesOffset = 0; // Siempre arranca en el mes actual
             cargarHistorialMes(0);
@@ -15173,7 +15161,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     async function subirFotosYFinalizar(idRef, pathRef, esArchivado, msg, color) {
         function postGuardado(aviso) {
             modoArchivo = false;
-            modoPendientes = false;
+            filtroEstado = '';
             modoCobro = false;
             limiteTabla = 50; 
             if (document.getElementById('search')) { document.getElementById('search').value = ""; if (window.topSearchSync) topSearchSync(); }
@@ -23357,7 +23345,7 @@ window.LEGAL_VERSION = '2026-10-15-min';   // cambiala si modificás el texto
       vars:['encabezado','orden','cliente','equipo','falla','fecha_ingreso','whatsapp_taller','link'],
       texto:'{encabezado}\n\n📌 *ORDEN:* {orden}\n👤 *CLIENTE:* {cliente}\n📱 *EQUIPO:* {equipo}\n🛠️ *ESTADO:* Ha sido revisado pero lamentablemente NO PUDO SER REPARADO ❌. Podés pasar a retirarlo cuando gustes.\n\n' + CUERPO_B,
       ejemplo: ej({}) },
-    estado: { grupo:'Avisos de la orden', titulo:'📲 Otros estados (Garantía, etc.)', desc:'Se usa para cualquier estado que no tenga mensaje propio (por ejemplo Reingreso por garantía).', needLink:true,
+    estado: { grupo:'Avisos de la orden', titulo:'📲 Otros estados (En reparación, Esperando repuesto, Garantía)', desc:'Se usa para cualquier estado que no tenga mensaje propio (En reparación, Esperando repuesto o Reingreso por garantía).', needLink:true,
       vars:VARS_ESTADO.concat(['aviso_listo']), texto: CUERPO_A + '{aviso_listo}\n\n' + CUERPO_B, ejemplo: ej({estado:'Garantía'}) },
     olvidado: { grupo:'Recordatorios y envíos', titulo:'⏰ Equipo reparado sin retirar', desc:'Recordatorio para equipos reparados hace más de 15 días.', needLink:false,
       vars:['cliente','taller','equipo','orden','saldo','whatsapp_taller'],
