@@ -19,6 +19,12 @@
 /contabilidad.js
   Cache-Control: no-cache, must-revalidate
 
+/recibos.js
+  Cache-Control: no-cache, must-revalidate
+
+/admin.js
+  Cache-Control: no-cache, must-revalidate
+
 /ayuda.js
   Cache-Control: no-cache, must-revalidate
 
