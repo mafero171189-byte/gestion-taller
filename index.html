@@ -679,7 +679,21 @@
         .faq-content p:last-child, .faq-content ul:last-child { margin-bottom: 0; }
         .faq-content b { color: var(--gray-900); display: inline-block; font-size: 14.5px; }
         
+        .faq-content ol { margin-top: 0; padding-left: 20px; margin-bottom: 15px; }
+        .faq-content h4 { margin: 18px 0 8px; font-size: 15px; font-weight: 800; color: var(--primary); }
+        .faq-content h4:first-child { margin-top: 0; }
+        #page-ayuda .faq-content b { display: inline; font-size: inherit; }
+        #page-ayuda [hidden] { display: none !important; }
+        .ay-grupo-t { margin: 26px 0 12px; font-size: 17px; font-weight: 800; color: var(--gray-900); }
+        .ay-buscar input { width: 100%; box-sizing: border-box; padding: 14px 16px; font-size: 16px; border: 1.5px solid var(--indigo-100); border-radius: 10px; background: white; color: var(--gray-900); font-family: 'Outfit', sans-serif; }
+        #ayudaSinResultados { margin: 14px 2px 0; font-size: 14px; color: var(--gray-600); }
+        .ay-contacto { margin: 28px 0 10px; text-align: center; color: var(--gray-900); }
+        .ay-contacto a { display: block; max-width: 340px; margin: 12px auto 0; padding: 14px 18px; border-radius: 10px; background: #128c4a; color: white; font-weight: 700; text-decoration: none; }
+
         /* Ajustes Modo Oscuro FAQ */
+        body.dark-mode .faq-content h4, body.dark-mode .ay-grupo-t, body.dark-mode .ay-contacto { color: var(--slate-50) !important; }
+        body.dark-mode .ay-buscar input { background: var(--navy-900) !important; border-color: var(--navy-850) !important; color: var(--slate-50) !important; }
+        body.dark-mode #ayudaSinResultados { color: var(--slate-50) !important; }
         body.dark-mode .faq-accordion { background-color: var(--navy-deep) !important; border-color: var(--navy-850) !important; }
         body.dark-mode .faq-summary { background-color: var(--navy-deep) !important; color: var(--slate-50) !important; }
         body.dark-mode .faq-summary:hover { background-color: var(--navy-900) !important; }
@@ -4925,450 +4939,399 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
       <div style="position:absolute; right:-20px; top:-20px; font-size:120px; opacity:0.06; line-height:1;">📘</div>
       <div style="font-size: 11px; font-weight: 800; letter-spacing: 2px; color: rgba(255,255,255,0.5); text-transform: uppercase; margin-bottom: 8px;">DOCUMENTACIÓN OFICIAL</div>
       <h2 style="margin: 0 0 8px; font-size: 26px; font-weight: 900; color: white; letter-spacing: -0.5px;">Guía de Mi Taller Web</h2>
-      <p style="margin: 0; font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.5;">Todo lo que necesitás saber para sacarle el máximo provecho al sistema. Tocá cada sección para expandirla.</p>
+      <p style="margin: 0; font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.5;">Todo lo que necesitás saber para usar el sistema. Tocá un tema para abrirlo o buscá una palabra.</p>
      </div>
 
-     <!-- SECCIÓN 1: GESTIÓN -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">🛠️ Sección 1: Gestión — El Corazón del Taller <span>+</span></summary>
-       <div class="faq-content">
-        <p>La pestaña <b>Gestión</b> es donde ocurre todo. Desde acá ingresás equipos, seguís el estado de cada reparación y comunicás novedades al cliente.</p>
-        <b>📱 Usando el sistema en el celular</b>
-        <ul>
-         <li><b>Gestión es la pantalla principal.</b> Arriba ves el botón <b>☰ (tres rayas)</b> con el nombre de la sección en la que estás.</li>
-         <li>Al tocar <b>☰</b> se despliega el menú con todas las secciones: Gestión, Ventas y Reparaciones, Presupuesto, Contabilidad, Stock, <b>❓ Ayuda</b>, <b>👤 Mi Perfil</b>, <b>⚙️ Configuración</b>, <b>💳 Suscripción</b>, el <b>modo oscuro/claro</b> y <b>✖ Salir</b>. Tocá afuera del menú o la sección elegida para cerrarlo.</li>
-         <li>Si hay avisos de presupuestos respondidos, ves un globito verde sobre el ☰ y junto a "Presupuesto" dentro del menú.</li>
-         <li>En la parte superior de Gestión están los botones <b>🔍 (buscador)</b> y <b>🛒 VENTA RÁPIDA</b>. En PC se ven en el mismo lugar.</li>
-        </ul>
-        <b>A. Formulario de Ingreso de Equipo</b>
-        <ul>
-         <li><b>Cliente y WhatsApp:</b> Escribí el nombre del cliente. El número de WhatsApp podés escribirlo como lo usás en tu país (el que elegiste en Mi Perfil) o completo con el código de país, por ejemplo: <b>5491145678900</b>. Si el cliente es de otro país, escribilo completo. El sistema usa ese número para enviar mensajes automáticos.</li>
-         <li><b>Equipo, Marca y Modelo:</b> Completá estos tres campos para identificar claramente el dispositivo. El autocompletado aprende de los equipos que ya ingresaste.</li>
-         <li><b>IMEI:</b> Opcional pero recomendado. Te protege ante cualquier reclamo legal o confusión de equipos.</li>
-         <li><b>PIN / Patrón de desbloqueo:</b> Guardalo acá para no perderlo. Usá el ícono del candado 🔒 para registrar también el <b>Costo del Repuesto</b> (privado, no aparece en el ticket del cliente).</li>
-         <li><b>Nota Interna 🟣:</b> Campo exclusivo del taller, no visible para el cliente. Ideal para anotaciones técnicas, advertencias o comentarios internos sobre el equipo o el cliente.</li>
-         <li><b>Precio Final y Seña:</b> Si el cliente dejó una seña, cargala. El sistema calculará automáticamente el saldo pendiente.</li>
-         <li><b>Descuento:</b> Podés aplicar un descuento en monto fijo ($) o porcentaje (%) sobre el precio. Si marcás el ícono 💵, el descuento queda etiquetado como "descuento por pago en efectivo". El precio con descuento se refleja en el PDF y en el mensaje de WhatsApp.</li>
-         <li><b>Falla:</b> Usá el autocompletado para fallas frecuentes. Podés escribir algo personalizado si no está en la lista.</li>
-         <li><b>Fotos:</b> Sacá fotos del equipo al ingreso como prueba del estado físico. Se comprimen automáticamente.</li>
-        </ul>
-        <b>B. Estados de Reparación</b>
-        <p>Tocando el badge de estado de cualquier orden se abre el menú de cambio:</p>
-        <ul>
-         <li><b>⏳ Pendiente:</b> Estado inicial. El equipo está esperando diagnóstico o reparación.</li>
-         <li><b>✅ Reparado:</b> La reparación fue exitosa. El sistema te pregunta si usaste repuestos del stock para descontarlos automáticamente. Podés agregar una <b>Nota de Reparación</b> (qué se hizo exactamente) que queda guardada en el historial. Se puede notificar al cliente por WhatsApp.</li>
-         <li><b>❌ No Reparado:</b> No fue posible arreglarlo. Podés enviarle un mensaje automático al cliente.</li>
-         <li><b>📦 Entregado:</b> El equipo fue devuelto al cliente. Si había saldo pendiente, se abre la ventana de cobro para registrar el método de pago. También podés aplicar un <b>descuento en el momento de la entrega</b>.</li>
-         <li><b>📦 Entregado sin cobrar:</b> Si el cliente retiró el equipo pero no pagó, usá esta opción. La orden queda activa con el badge "Entregado s/c" y aparece en el filtro <b>💰 Pendiente de Cobro</b> para que no se te escape. Cuando el cliente pague, lo cobrás desde ahí y la orden pasa al historial.</li>
-         <li><b>🔄 Garantía (Reingreso):</b> El cliente trajo el equipo de vuelta. Lo reingresa al flujo sin crear una nueva orden, manteniendo el historial unificado.</li>
-        </ul>
-        <b>C. Acciones por Orden</b>
-        <ul>
-         <li><b>📄 PDF / Ticket:</b> Genera un ticket profesional en <b>dos copias</b> (taller y cliente) con logo, datos del equipo, precios, términos y condiciones, la <b>clave/patrón de desbloqueo</b> y un <b>código QR en cada copia</b>: el de la copia del taller abre la orden en el sistema, el de la copia del cliente muestra el seguimiento en vivo. Podés verlo, imprimirlo o compartirlo por WhatsApp directamente desde el botón.</li>
-         <li><b>🏷️ Etiqueta para el equipo:</b> También desde 📄. Es un papelito con QR para pegar en el celular del cliente, pensado para impresoras térmicas (ver Sección 7).</li>
-         <li><b>💬 WhatsApp:</b> Abre un mensaje prediseñado con el estado actual y un link para que el cliente vea su seguimiento online. Hay un mensaje distinto según el estado (Pendiente, Reparado, Entregado, No reparado y otros) y <b>podés cambiar el texto de cada uno desde 👤 Mi Perfil → 💬 Mensajes de WhatsApp</b>. Si la orden tiene precio, el mensaje incluye total, lo abonado y el saldo.</li>
-         <li><b>🕒 Historial:</b> Muestra todos los cambios de estado con fecha, hora y nota de reparación si la hay.</li>
-         <li><b>✏️ Editar precio:</b> Actualizá el precio final si el presupuesto cambió durante la reparación.</li>
-         <li><b>🗑️ Eliminar:</b> Borra la orden de forma permanente. Pedirá confirmación antes de proceder.</li>
-        </ul>
-        <b>D. Buscador y Filtros</b>
-        <ul>
-         <li>Tocá la <b>🔍 lupa</b> de la parte superior para buscar órdenes por cliente, equipo, número de orden o falla. El encabezado se transforma en el campo de búsqueda y, al escribir (o con Enter), te lleva solo a los resultados.</li>
-         <li>La <b>✕</b> cierra el buscador y borra lo escrito. La lupa se pinta de violeta mientras hay una búsqueda activa.</li>
-         <li>El botón de filtro desplegable te permite cambiar la vista entre cuatro modos:</li>
-         <li><b>👀 Ver Todo:</b> Muestra todas las órdenes activas (sin incluir ventas de mostrador).</li>
-         <li><b>⏳ Pendientes:</b> Solo las órdenes con estado Pendiente.</li>
-         <li><b>💰 Pendiente de Cobro:</b> Órdenes entregadas sin cobrar. Ideal para no perder de vista las deudas.</li>
-         <li><b>📁 Historial:</b> Muestra las reparaciones archivadas, navegable por mes. Con ◀ ▶ vas de a un mes, o tocá el <b>📅 mes y año</b> del medio para abrir un calendario y saltar directo a cualquier mes.</li>
-        </ul>
-        <b>E. Perfil de Cliente</b>
-        <ul>
-         <li>Al tocar el nombre del cliente en cualquier orden se activa un filtro automático que muestra todas sus reparaciones y compras anteriores, el total gastado en el taller y un resumen de equipos y fechas. Ideal para aplicar descuentos a clientes frecuentes.</li>
-        </ul>
-       </div>
-      </details>
+     <!-- BUSCADOR DE LA AYUDA -->
+     <div class="ay-buscar">
+      <input type="search" id="ayudaBuscar" placeholder="🔎 Buscar en la Ayuda (ej: garantía)" aria-label="Buscar en la Ayuda" autocomplete="off" oninput="buscarEnAyuda()">
+      <p id="ayudaSinResultados" role="status" hidden>No encontramos nada con esas palabras. Probá con otra o escribinos por WhatsApp.</p>
      </div>
 
-     <!-- SECCIÓN 2: VENTAS Y REPARACIONES -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">🛒 Sección 2: Ventas y Reparaciones — Dos Vistas en Una <span>+</span></summary>
-       <div class="faq-content">
-        <p>La pestaña <b>Ventas y Reparaciones</b> tiene dos sub-pestañas accesibles desde los botones superiores.</p>
-        <b>🛒 Nueva Venta</b>
+     <div class="ay-grupo">
+      <h3 class="ay-grupo-t">Para empezar</h3>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="empezar inicio menu instalar aplicacion">🚀 Primeros pasos <span>+</span></summary>
+        <div class="faq-content">
+        <p>Con estos cuatro pasos ya podés trabajar:</p>
+        <ol>
+        <li><b>Completá los datos de tu taller</b> en <b>👤 Mi Perfil</b>: nombre, logo, WhatsApp y país. Salen en los tickets y en los mensajes.</li>
+        <li><b>Cargá un email de recuperación</b> en <b>⚙️ Configuración</b>. Es lo que te permite entrar si te olvidás la clave.</li>
+        <li><b>Cargá tu stock.</b> Si lo tenés en una planilla, usá <b>📥 Importar stock desde Excel</b>. Tus clientes se importan desde <b>⚙️ Configuración</b>.</li>
+        <li><b>Registrá tu primera orden</b> en <b>Gestión</b> y tocá 📄 para ver el ticket.</li>
+        </ol>
+        <h4>Dónde está cada cosa</h4>
         <ul>
-         <li>Desde acá realizás ventas de mostrador de artículos del stock. Buscá el artículo por nombre o escaneá su código de barras con el botón 📷.</li>
-         <li>Podés agregar varios artículos al carrito antes de confirmar. Ajustá la cantidad de cada uno con los botones + y −.</li>
-         <li>Elegí el método de pago y tocá <b>REGISTRAR VENTA</b>. El stock se descuenta automáticamente y el movimiento queda en Contabilidad.</li>
-         <li><b>🏷️ Descuento:</b> Antes de registrar podés aplicar un descuento en % o en $ con el botón 🏷️ Desc. Tiene un checkbox 💵 para marcar si es por pago en efectivo.</li>
-         <li><b>💳 Recargo:</b> Si el cliente paga con tarjeta u otro método con costo adicional, usá el botón 💳 Rec. para aplicar un recargo en % o $. Descuento y recargo son mutuamente excluyentes. Con tarjeta de crédito el recibo muestra el desglose; con otros métodos el precio ya aparece ajustado.</li>
-         <li>El botón 📄 del historial genera el recibo de venta directo, sin pedir nombre. Si el cliente tiene nombre cargado lo usa automáticamente.</li>
-         <li>Debajo del formulario aparece el <b>historial de ventas</b> con buscador, donde podés ver y anular ventas anteriores.</li>
+        <li><b>En el celular:</b> tocá <b>☰</b> (tres rayas), arriba. Ahí están todas las secciones, Ayuda, Mi Perfil, Configuración, Suscripción, el modo oscuro y Salir.</li>
+        <li><b>En la computadora:</b> las secciones están en la barra de arriba.</li>
+        <li><b>Modo oscuro:</b> se cambia con 🌙 en la barra de arriba o desde ☰ en el celular. El sistema recuerda tu elección.</li>
         </ul>
-        <b>📁 Historial de Reparaciones</b>
+        <h4>Instalarlo como app</h4>
         <ul>
-         <li>Muestra todas las órdenes de reparación archivadas (entregadas), organizadas por mes con navegación ← →. Tocando el <b>📅 mes y año</b> se abre un calendario para ir directo a cualquier mes.</li>
-         <li>Tiene su propio buscador para encontrar reparaciones por cliente, equipo o número de orden.</li>
-         <li>Desde cada card del historial podés generar el PDF, ver el historial de estados y consultar los datos completos de la reparación.</li>
+        <li><b>Android:</b> abrí el sistema en Chrome y aceptá el cartel para instalarlo, o usá el menú ⋮ de Chrome y elegí agregarlo a la pantalla principal.</li>
+        <li><b>iPhone:</b> abrilo en Safari, tocá <b>Compartir</b> y elegí <b>Agregar a inicio</b>.</li>
         </ul>
-       </div>
-      </details>
+        </div>
+       </details>
+      </div>
+     </div>
+     <div class="ay-grupo">
+      <h3 class="ay-grupo-t">El día a día</h3>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="ingresar equipo nueva reparacion camara imagen patron">📥 Cargar una orden <span>+</span></summary>
+        <div class="faq-content">
+        <p>En <b>Gestión</b>, completá el formulario y tocá <b>REGISTRAR</b>.</p>
+        <ul>
+        <li><b>Cliente:</b> al escribir el nombre aparecen los clientes que ya tenés.</li>
+        <li><b>WhatsApp:</b> escribilo como lo usás en tu país (el que elegiste en Mi Perfil). Si el cliente es de otro país, ponelo completo con el código, por ejemplo <b>5491145678900</b>.</li>
+        <li><b>Equipo, marca y modelo:</b> elegí el equipo y la marca de la lista y escribí el modelo.</li>
+        <li><b>IMEI/Serie:</b> es opcional, pero te ayuda a evitar confusiones y reclamos.</li>
+        <li><b>Clave/PIN:</b> escribila o dibujá el patrón con el botón de los puntos.</li>
+        <li><b>Falla:</b> para anotar varias, separalas con <b>+</b>. Por ejemplo: Pantalla rota + Pin de carga.</li>
+        <li><b>Nota interna:</b> solo la ve el taller. No sale en el PDF del cliente.</li>
+        <li><b>Precio y seña:</b> cargá lo que dejó el cliente y cómo pagó. El sistema calcula el saldo. Si pagó todo, activá <b>PAGO TOTAL</b>.</li>
+        <li><b>Costo de repuesto 🔒:</b> tocá el candado, al lado de PAGO TOTAL. Es privado y se usa para calcular tu ganancia.</li>
+        </ul>
+        <p>El <b>descuento</b> no se carga acá: se aplica al entregar el equipo.</p>
+        <h4>Fotos del equipo</h4>
+        <ul>
+        <li>Sacá fotos al recibirlo, como prueba del estado en que llegó.</li>
+        <li><b>Cuántas podés subir:</b> <span id="faq-texto-fotos">Depende del plan: <b>2 fotos</b> con licencia de prueba, <b>5</b> con licencia mensual, <b>15</b> con licencia anual. El contador junto al botón de fotos te muestra cuántas llevás en tiempo real.</span></li>
+        <li><b>Para verlas:</b> tocá 🖼️ en la orden. En el celular podés agrandarlas con dos dedos.</li>
+        <li><b>Se borran</b> cuando la orden tiene más de 45 días. Los datos de la orden quedan.</li>
+        <li><b>Si no se sube una foto,</b> revisá internet: las fotos necesitan conexión.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="cobrar reingreso retirar deuda">🔄 Estados y entrega <span>+</span></summary>
+        <div class="faq-content">
+        <p>Tocá el estado de una orden para cambiarlo.</p>
+        <ul>
+        <li><b>⏳ Pendiente:</b> el equipo espera diagnóstico o reparación.</li>
+        <li><b>✅ Reparado:</b> podés anotar qué hiciste, descontar repuestos del stock y avisarle al cliente por WhatsApp.</li>
+        <li><b>❌ No reparado:</b> no se pudo arreglar. También podés avisarle.</li>
+        <li><b>📦 Entregado:</b> el cliente se lo llevó. La orden pasa al historial.</li>
+        <li><b>🔄 Reingreso (Garantía):</b> el equipo volvió por la misma reparación.</li>
+        </ul>
+        <h4>Al entregar</h4>
+        <ul>
+        <li><b>Cobro:</b> si queda saldo, elegí cómo paga y tocá <b>COBRAR Y ENTREGAR</b>.</li>
+        <li><b>Descuento:</b> si queda saldo, podés descontar un monto o un porcentaje en esa misma ventana.</li>
+        <li><b>Garantía:</b> escribí los días o tocá 30, 60 o 90. Con 0 se entrega sin garantía.</li>
+        <li><b>Si no paga en el momento:</b> tocá <b>ENTREGAR SIN COBRAR</b>. La orden queda como "Entregado s/c" y la encontrás en el filtro <b>💰 Pendiente de Cobro</b>. Cuando te pague, tocá <b>💰 COBRAR</b>.</li>
+        <li><b>Si la orden no tiene precio:</b> podés ponerlo ahí o entregarla como cortesía.</li>
+        </ul>
+        <h4>Repuestos del stock</h4>
+        <ul>
+        <li>Al marcar <b>Reparado</b>, buscá los repuestos que usaste y tocá <b>DESCONTAR</b>. También elegís si se suma a contabilidad el costo, el precio de venta o nada.</li>
+        <li>Si la reparación se cancela, pasá la orden a <b>Pendiente</b> o <b>No reparado</b> y los repuestos vuelven solos al stock.</li>
+        </ul>
+        <h4>Equipos en garantía</h4>
+        <ul>
+        <li>Buscá la orden en el historial, tocá 🔄 y escribí el motivo. Vuelve a Gestión con el mismo número y conserva todo lo anterior.</li>
+        </ul>
+        <h4>Equipos olvidados</h4>
+        <ul>
+        <li>Si hay equipos reparados que nadie retira hace más de 15 días, en Gestión aparece el botón amarillo <b>⚠️ Equipos Olvidados</b>. Desde ahí le avisás a cada cliente por WhatsApp.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="eliminar borrar archivar cliente modificar">🔍 Buscar y editar órdenes <span>+</span></summary>
+        <div class="faq-content">
+        <ul>
+        <li><b>Buscar:</b> tocá la lupa 🔍 en Gestión. Busca en las órdenes activas y en el historial. Con ✕ se cierra.</li>
+        <li><b>Filtrar:</b> con el botón <b>👀 VER TODO</b> elegís entre todas, <b>⏳ Pendientes</b> y <b>💰 Pendiente de Cobro</b>.</li>
+        <li><b>Órdenes entregadas:</b> están en <b>🛒 Ventas y Reparaciones → 📁 Historial de Reparaciones</b>. Cambiás de mes con las flechas o tocando 📅.</li>
+        <li><b>Todo lo de un cliente:</b> tocá su nombre en cualquier orden y ves sus trabajos anteriores. Con <b>+</b> le cargás una orden nueva.</li>
+        </ul>
+        <h4>Botones de cada orden</h4>
+        <ul>
+        <li><b>🕒</b> muestra los cambios de estado, con fecha, hora y notas.</li>
+        <li><b>📲 WhatsApp</b> abre el mensaje para el cliente.</li>
+        <li><b>🖼️</b> abre las fotos.</li>
+        <li><b>📄</b> abre el ticket, la etiqueta y el recibo.</li>
+        <li><b>✏️</b> edita la orden. Para cambiar solo el precio, tocá el saldo.</li>
+        <li><b>📁</b> manda la orden al historial. En el historial, <b>🔙</b> la trae de vuelta a Gestión.</li>
+        <li><b>❌</b> borra la orden y sus fotos para siempre. Antes te pide confirmación.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="imprimir impresora termica comprobante">🖨️ Tickets, etiquetas y QR <span>+</span></summary>
+        <div class="faq-content">
+        <p>Tocá <b>📄</b> en la orden y elegí qué necesitás.</p>
+        <ul>
+        <li><b>👁️ Ver/Imprimir PDF:</b> una hoja con dos copias, la del taller y la del cliente.</li>
+        <li><b>🏷️ Etiqueta para el equipo:</b> chica, para impresora térmica.</li>
+        <li><b>📲 Compartir:</b> manda solo la copia del cliente.</li>
+        <li><b>🧾 Generar Recibo:</b> para cuando el cliente paga o retira.</li>
+        </ul>
+        <h4>Para qué sirve cada QR</h4>
+        <ul>
+        <li><b>Copia del taller y etiqueta:</b> abre esa orden en el sistema. Tenés que haber ingresado con tu cuenta en ese celular.</li>
+        <li><b>Copia del cliente:</b> le muestra cómo va su reparación, sin cuenta ni clave.</li>
+        </ul>
+        <h4>Etiqueta para impresora térmica</h4>
+        <ul>
+        <li>Trae el número de orden, el cliente, el equipo, la falla, la fecha y el QR. La clave del equipo no aparece, porque la etiqueta queda a la vista.</li>
+        <li><b>La medida</b> se elige en <b>👤 Mi Perfil → 🖨️ Impresión de órdenes</b>. Ahí también elegís si usás hoja A4, etiqueta o las dos.</li>
+        <li><b>Al imprimir,</b> elegí tu impresora térmica, el mismo tamaño de papel y escala 100%.</li>
+        <li><b>Si tu impresora usa su propia app,</b> tocá <b>🖼️ Enviar imagen</b> y abrí la etiqueta desde esa app.</li>
+        </ul>
+        <h4>Personalizar el ticket</h4>
+        <ul>
+        <li>El nombre, el logo, el WhatsApp y los términos y condiciones salen de <b>👤 Mi Perfil</b>.</li>
+        <li><b>Si no aparece el logo,</b> volvé a cargarlo en JPG o PNG y tocá <b>GUARDAR</b>.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="mensajes link enlace">💬 WhatsApp y seguimiento <span>+</span></summary>
+        <div class="faq-content">
+        <ul>
+        <li>Tocá <b>📲 WhatsApp</b> en la orden. Se abre un mensaje ya escrito según el estado, y vos lo enviás.</li>
+        <li>El mensaje lleva un <b>link de seguimiento</b>. El cliente ve el estado de su equipo y descarga su ticket, sin cuenta ni clave.</li>
+        </ul>
+        <h4>Cambiar los mensajes</h4>
+        <ul>
+        <li>Entrá a <b>👤 Mi Perfil → 💬 Mensajes de WhatsApp</b>, abrí el que quieras, editalo y tocá <b>GUARDAR</b>.</li>
+        <li>Las palabras entre llaves se completan solas. Por ejemplo, <b>{cliente}</b> se cambia por el nombre del cliente. En <b>ℹ️ ¿Qué significa cada variable?</b> están todas explicadas.</li>
+        <li>Si un dato está vacío, esa línea no aparece en el mensaje.</li>
+        <li>No borres <b>{link}</b>: es el enlace que abre el cliente.</li>
+        <li><b>👁️ Ver ejemplo</b> te muestra cómo queda y <b>↩ Restaurar original</b> vuelve al texto de fábrica.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="cotizacion cotizar aceptar">📋 Presupuestos <span>+</span></summary>
+        <div class="faq-content">
+        <ul>
+        <li><b>Crear:</b> en <b>Presupuesto</b>, tocá <b>+ NUEVO PRESUPUESTO</b>, cargá el cliente, el equipo y los trabajos o repuestos, y guardalo. El total se calcula solo.</li>
+        <li><b>Repuestos de tu stock:</b> podés buscarlos ahí mismo para agregarlos.</li>
+        <li><b>Descuento y vencimiento:</b> son opcionales. Con 💵 aclarás que el descuento es por pago en efectivo.</li>
+        <li><b>Enviarlo:</b> tocá <b>🖨️ PDF</b> y después <b>📲 Enviar por WhatsApp</b>.</li>
+        </ul>
+        <h4>Respuesta del cliente</h4>
+        <ul>
+        <li>Desde el link, el cliente lo acepta o lo rechaza con un botón. Puede responder una sola vez.</li>
+        <li>El estado cambia solo a <b>Aprobado</b> o <b>Rechazado</b>. También podés cambiarlo vos.</li>
+        <li>En el celular, un globito verde en ☰ te avisa que hubo respuestas. Para enterarte con la app cerrada, mirá <b>🔔 Avisos en el celular</b>.</li>
+        </ul>
+        <h4>Pasarlo a orden</h4>
+        <ul>
+        <li>Cuando está <b>Aprobado</b> aparece <b>▶ CREAR ORDEN</b>, que copia los datos para que no los cargues de nuevo.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="vender carrito venta rapida accesorios">🛒 Ventas de mostrador <span>+</span></summary>
+        <div class="faq-content">
+        <p>Podés vender desde <b>🛒 VENTA RÁPIDA</b>, en Gestión, o desde <b>Ventas y Reparaciones → Nueva Venta</b>. Las dos hacen lo mismo.</p>
+        <ul>
+        <li>Buscá el artículo por nombre o escaneá su código con 📷. Podés agregar varios y cambiar las cantidades.</li>
+        <li><b>🏷️ Desc.</b> aplica un descuento y <b>💳 Rec.</b> un recargo, por ejemplo por pago con tarjeta. Se usa uno o el otro.</li>
+        <li>Elegí cómo paga y registrá la venta. El stock se descuenta y la venta aparece en Contabilidad.</li>
+        <li><b>Recibo:</b> tocá 📄 en el historial de ventas.</li>
+        <li><b>Anular una venta:</b> hacelo desde ese mismo historial. Los artículos vuelven al stock.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="inventario repuestos articulos productos minimo escaner scanner">📦 Stock <span>+</span></summary>
+        <div class="faq-content">
+        <ul>
+        <li><b>Agregar un artículo:</b> cargá nombre, cantidad, costo y precio de venta. El código de barras es opcional.</li>
+        <li><b>Importar desde Excel:</b> tocá <b>📥 Importar stock desde Excel</b>. Antes de guardar ves qué se va a sumar, y lo que ya tenías no se toca.</li>
+        <li><b>Cambiar cantidad o precio:</b> tocá ✏️ en el artículo. Es mejor corregirlo que cargarlo otra vez.</li>
+        <li><b>Aviso de poco stock:</b> tocá 🔔 y elegí la cantidad mínima. Cuando queda poco, el sistema te lo marca.</li>
+        <li><b>Si quedó en negativo:</b> corregí la cantidad con ✏️.</li>
+        </ul>
+        <h4>Escanear códigos de barras</h4>
+        <ul>
+        <li>Tocá 📷 en Stock, Venta Rápida o Nueva Venta.</li>
+        <li><b>Cámara</b> usa la del celular. <b>USB / BT</b> es para un lector conectado por cable o Bluetooth.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="plata dinero ganancias reportes">💰 Contabilidad, gastos y caja <span>+</span></summary>
+        <div class="faq-content">
+        <p>Arriba ves las tarjetas del día y abajo las del mes. Podés elegir otro mes o un día específico.</p>
+        <ul>
+        <li><b>💵 Ingresos cobrados:</b> señas, saldos y ventas que ya cobraste.</li>
+        <li><b>⏳ Saldos por cobrar:</b> lo que todavía te deben.</li>
+        <li><b>📉 Costos de repuestos:</b> lo que gastaste en repuestos para las órdenes.</li>
+        <li><b>🧾 Gastos extra:</b> alquiler, luz, insumos y otros gastos que anotás vos.</li>
+        <li><b>✅ Ganancia neta:</b> los ingresos menos los repuestos y los gastos extra.</li>
+        </ul>
+        <h4>Anotar un gasto</h4>
+        <ul>
+        <li>Tocá <b>🧾 ANOTAR GASTO</b> y cargá qué fue, el monto, la fecha y cómo lo pagaste. Si te equivocás, lo borrás desde la tabla de movimientos.</li>
+        </ul>
+        <h4>Caja del día</h4>
+        <ul>
+        <li>Se abre con <b>🏦 CAJA</b> en Gestión o <b>🏦 CAJA DEL DÍA</b> en Contabilidad.</li>
+        <li><b>Al empezar:</b> cargá con cuánto efectivo abrís.</li>
+        <li><b>Al terminar:</b> contá el efectivo, cargalo y tocá <b>🔒 CERRAR CAJA</b>. Te dice si coincide, si sobra o si falta.</li>
+        <li><b>Si te equivocaste,</b> tocá <b>🔓 REABRIR CAJA</b>.</li>
+        <li><b>Repuestos pagados con plata del cajón:</b> tildá <b>Descontar del efectivo los repuestos del día</b>.</li>
+        <li>Más abajo están las cajas de los últimos 10 días.</li>
+        </ul>
+        <h4>Señas y Excel</h4>
+        <ul>
+        <li>La seña y el saldo se registran por separado, cada uno con su fecha y su forma de pago.</li>
+        <li><b>📊 DESCARGAR EXCEL</b> baja los movimientos del mes o del día elegido, con los gastos incluidos.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+     </div>
+     <div class="ay-grupo">
+      <h3 class="ay-grupo-t">Tu cuenta y la app</h3>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="logo moneda datos del taller ajustes">👤 Mi Perfil y Configuración <span>+</span></summary>
+        <div class="faq-content">
+        <h4>👤 Mi Perfil: lo que ve el cliente</h4>
+        <ul>
+        <li><b>Datos del taller:</b> logo, nombre, descripción, WhatsApp y país. El país define la moneda, las fechas y los números de WhatsApp.</li>
+        <li><b>Documentos:</b> los términos y condiciones que salen en los PDF.</li>
+        <li><b>Impresión de órdenes:</b> hoja A4, etiqueta o las dos.</li>
+        <li><b>Mensajes de WhatsApp:</b> los textos que mandás a tus clientes.</li>
+        </ul>
+        <h4>⚙️ Configuración: tu cuenta</h4>
+        <ul>
+        <li><b>Cuenta y seguridad:</b> email de recuperación y nueva clave.</li>
+        <li><b>Importar desde Excel:</b> stock y clientes.</li>
+        <li><b>Cerrar sesión</b> en este dispositivo.</li>
+        <li><b>Eliminar mi cuenta:</b> borra todo tu taller para siempre. No se puede deshacer.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="licencia plan precio vencida pago mercadopago">💳 Suscripción: pagar y renovar <span>+</span></summary>
+        <div class="faq-content">
+        <ul>
+        <li><b>Ver tu plan:</b> entrá a <b>💳 Suscripción</b>. Ahí ves el estado, el vencimiento y los días que te quedan.</li>
+        <li><b>Pagar o renovar:</b> elegí Mensual o Anual y pagá con <b>Mercado Pago</b> (Argentina) o <b>PayPal</b> (otros países). La licencia se activa sola, sin mandar comprobante.</li>
+        <li><b>Si se vence:</b> aparece "Acceso Denegado" y no podés entrar hasta renovar. Tus datos no se pierden. Tocá <b>💳 Ver planes y pagar</b> en ese mismo cartel.</li>
+        <li><b>Si pagaste y no se activó:</b> escribinos con el botón de WhatsApp que está al final de esta Ayuda.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="contraseña password entrar iniciar sesion">🔐 Clave, acceso y dispositivos <span>+</span></summary>
+        <div class="faq-content">
+        <ul>
+        <li><b>Me olvidé la clave:</b> en la pantalla de ingreso tocá <b>🔑 Olvidé mi clave</b> y poné tu WhatsApp. Te llega un enlace al email de recuperación. Revisá también el correo no deseado. Si nunca cargaste un email, escribinos.</li>
+        <li><b>Cambiar la clave:</b> en <b>⚙️ Configuración</b>, escribí la nueva y tocá <b>GUARDAR CAMBIOS</b>.</li>
+        <li><b>Usarlo en varios dispositivos:</b> <span id="faq-texto-dispositivos">Depende del plan: con licencia de prueba o mensual, <b>1 dispositivo</b> a la vez. Con licencia anual, <b>hasta 3</b>. Si te conectás en uno de más, se cierra automáticamente la sesión más vieja (no la que recién abriste) para hacerle lugar.</span></li>
+        </ul>
+        <h4>Me aparece "Acceso Denegado"</h4>
+        <ul>
+        <li><b>Se venció la licencia:</b> renovala desde el mismo cartel.</li>
+        <li><b>Entraron con tu cuenta en otro dispositivo:</b> se cerró la sesión en este. Volvé a ingresar.</li>
+        <li><b>La licencia está suspendida:</b> escribinos.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="notificaciones">🔔 Avisos en el celular <span>+</span></summary>
+        <div class="faq-content">
+        <p>Te avisan cuando un cliente acepta o rechaza un presupuesto, aunque tengas la app cerrada.</p>
+        <ul>
+        <li><b>Activarlos:</b> en <b>Presupuesto</b> tocá <b>🔔 Activar avisos</b> y después <b>Permitir</b>. Cuando queda listo, el botón desaparece.</li>
+        <li>Se activan por separado en cada celular o computadora.</li>
+        </ul>
+        <h4>En Android</h4>
+        <ul>
+        <li>Para que lleguen siempre, entrá a <b>Ajustes → Aplicaciones → Chrome → Batería</b> y elegí <b>Sin restricciones</b>.</li>
+        <li>Samsung, Xiaomi y Motorola suelen tener otro ahorro de batería aparte. Sacá a Chrome de ahí también.</li>
+        </ul>
+        <h4>En iPhone</h4>
+        <ul>
+        <li>Necesitás <b>iOS 16.4 o más nuevo</b>. Abrí el sistema en Safari, tocá <b>Compartir → Agregar a inicio</b> y entrá desde ese ícono. Recién ahí activá los avisos.</li>
+        </ul>
+        <h4>Si no llegan</h4>
+        <ul>
+        <li>Revisá que las notificaciones estén permitidas en los ajustes del celular y que no esté activado <b>No molestar</b>.</li>
+        <li>Si usás VPN, bloqueador de anuncios o DNS privado, desactivalo un momento y probá de nuevo.</li>
+        <li>Si en Presupuesto aparece <b>🔔 Re-registrar avisos</b>, tocalo.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="offline conexion wifi señal">📡 Uso sin internet <span>+</span></summary>
+        <div class="faq-content">
+        <ul>
+        <li>Si se corta internet mientras trabajás, podés seguir: cargar y editar órdenes, cambiar estados, entregar, vender, y cargar stock, presupuestos y gastos.</li>
+        <li>Un cartel naranja te dice cuántos cambios faltan subir, por ejemplo <b>💾 2 cambios guardados en este equipo</b>. Se suben solos cuando vuelve la conexión.</li>
+        <li>Si cerrás la app antes, no se pierden: se suben cuando volvés a entrar con internet <b>desde ese mismo dispositivo y navegador</b>. No borres los datos del navegador hasta entonces.</li>
+        </ul>
+        <h4>Lo que sí necesita internet</h4>
+        <ul>
+        <li>Abrir la app, guardar fotos, importar desde Excel y ver Contabilidad si todavía no la habías abierto.</li>
+        </ul>
+        <h4>Si trabajan varios a la vez</h4>
+        <ul>
+        <li>Si otra persona entregó o borró la misma orden, tu cambio no se aplica y el sistema te avisa.</li>
+        <li>Dos equipos sin internet pueden usar el mismo número de orden. Revisalo cuando vuelva la conexión.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+      <div class="faq-accordion">
+       <details>
+        <summary class="faq-summary" data-claves="backup respaldo copia lento">⚙️ Datos, lentitud y atajos <span>+</span></summary>
+        <div class="faq-content">
+        <ul>
+        <li><b>¿Mis datos están guardados?</b> Sí, en los servidores de Google. No tenés que hacer copias.</li>
+        <li><b>¿Dónde puedo usarlo?</b> En Android, iPhone, tablet o computadora, desde el navegador.</li>
+        <li><b>Si anda lento,</b> cerrá otras pestañas y probá con otra conexión.</li>
+        </ul>
+        <h4>Atajos de teclado en la computadora</h4>
+        <ul>
+        <li><b>Alt + 1</b> Gestión, <b>Alt + 2</b> Ventas, <b>Alt + 3</b> Presupuesto, <b>Alt + 4</b> Contabilidad, <b>Alt + 5</b> Stock.</li>
+        <li>Las flechas <b>← →</b> cambian de sección si no estás escribiendo.</li>
+        <li><b>Enter</b> pasa al campo siguiente en los formularios.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
      </div>
 
-     <!-- SECCIÓN 3: PRESUPUESTOS -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">📋 Sección 3: Presupuestos — Cotizaciones Profesionales <span>+</span></summary>
-       <div class="faq-content">
-        <p>La pestaña <b>Presupuestos</b> te permite crear cotizaciones formales para tus clientes, con PDF y link de seguimiento.</p>
-        <b>Crear un Presupuesto</b>
-        <ul>
-         <li>Completá los datos del cliente, el equipo y la descripción del problema.</li>
-         <li>Agregá todos los ítems de trabajo o repuestos usando el botón <b>+ AGREGAR ÍTEM</b>. Cada ítem tiene descripción y precio. El total se calcula solo.</li>
-         <li>Opcionalmente aplicá un <b>descuento</b> (% o $) y una <b>fecha de vencimiento</b> del presupuesto. Si el descuento es por pago en efectivo, marcá el checkbox 💵: en el recuadro verde "Total con descuento" aparece la leyenda <b>"Precio con descuento por pago en efectivo"</b>.</li>
-         <li>Agregá observaciones o condiciones en el campo de texto libre.</li>
-         <li>Tocá <b>GUARDAR PRESUPUESTO</b> para guardarlo en Firebase.</li>
-        </ul>
-        <b>Gestión de Presupuestos</b>
-        <ul>
-         <li>Cada presupuesto guardado aparece en la lista con su número, cliente, total y estado.</li>
-         <li>Podés cambiar el estado entre: <b>Pendiente</b>, <b>Aceptado</b>, <b>Rechazado</b> y <b>Vencido</b>.</li>
-         <li>El botón 📄 genera el PDF del presupuesto con tu logo y datos del taller.</li>
-         <li>El botón 💬 abre un mensaje de WhatsApp con el link para que el cliente vea y descargue su presupuesto desde el celular.</li>
-         <li>El botón <b>Crear Orden</b> convierte el presupuesto en una orden de reparación directamente, sin tener que volver a cargar los datos.</li>
-        </ul>
-        <b>El cliente responde desde el link ✅❌</b>
-        <ul>
-         <li>Desde el link que le mandás por WhatsApp, el cliente puede <b>aceptar</b> o <b>rechazar</b> el presupuesto con un solo toque, sin llamarte ni escribirte.</li>
-         <li>Apenas responde, el presupuesto cambia de estado solo en tu lista — no tenés que hacer nada.</li>
-         <li>Si además tenés los avisos activados, te llega una <b>notificación al celular en el momento</b>, aunque tengas la app cerrada. Mirá la sección de Avisos más abajo.</li>
-         <li>El cliente solo puede responder una vez. Si se arrepiente, tiene igual el botón de WhatsApp para escribirte.</li>
-        </ul>
-       </div>
-      </details>
-     </div>
-
-     <!-- SECCIÓN: AVISOS / NOTIFICACIONES PUSH -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">🔔 Avisos en el celular (Notificaciones) <span>+</span></summary>
-       <div class="faq-content">
-        <p>Los <b>avisos</b> te llegan al celular o a la computadora cuando un cliente acepta o rechaza un presupuesto, <b>aunque tengas la app cerrada</b>. Así te enterás en el momento y no tenés que estar revisando.</p>
-        <b>Cómo activarlos</b>
-        <ul>
-         <li>Entrá a la pestaña <b>Presupuesto</b> y tocá el botón <b>🔔 Activar avisos</b>.</li>
-         <li>El navegador te va a pedir permiso para enviar notificaciones: tocá <b>Permitir</b>.</li>
-         <li>Listo. Cuando queda registrado, el botón desaparece solo.</li>
-        </ul>
-        <b>⚠️ Paso importante en Android</b>
-        <p>Android apaga el navegador cuando no lo usás para ahorrar batería, y con eso <b>los avisos no llegan nunca</b>. Hay que darle permiso una sola vez:</p>
-        <ul>
-         <li>Abrí <b>Ajustes</b> del teléfono</li>
-         <li>Entrá a <b>Aplicaciones</b></li>
-         <li>Buscá <b>Chrome</b> en la lista</li>
-         <li>Tocá <b>Batería</b></li>
-         <li>Elegí <b>Sin restricciones</b></li>
-        </ul>
-        <p>Si tenés un <b>Samsung, Xiaomi o Motorola</b>, además suelen traer su propio optimizador de batería aparte. Buscalo en Ajustes y sacá a Chrome de ahí también.</p>
-        <b>Cada dispositivo por separado</b>
-        <ul>
-         <li>Si usás el sistema en el celular y en la computadora, tenés que activar los avisos <b>en cada uno</b>. Son independientes.</li>
-         <li>En la computadora no hace falta tocar nada de batería: funciona directo.</li>
-        </ul>
-        <b>No me llegan los avisos</b>
-        <ul>
-         <li>Revisá primero el paso de la batería de arriba — es la causa más común por lejos.</li>
-         <li>Fijate que las notificaciones de Chrome estén activadas en <b>Ajustes → Aplicaciones → Chrome → Notificaciones</b>.</li>
-         <li>Verificá que no tengas el modo <b>No molestar</b> encendido.</li>
-         <li>Si nada de eso funciona, volvé a la pestaña Presupuesto y tocá <b>🔔 Re-registrar avisos</b> si el botón aparece.</li>
-        </ul>
-       </div>
-      </details>
-     </div>
-
-     <!-- SECCIÓN 4: CONTABILIDAD -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">💰 Sección 4: Contabilidad — Tus Números Claros <span>+</span></summary>
-       <div class="faq-content">
-        <p>La pestaña <b>Contabilidad</b> te da una radiografía financiera de tu taller.</p>
-        <b>Tarjetas de Resumen</b>
-        <ul>
-         <li><b>💵 Ingresos Totales:</b> Suma de todo lo cobrado en el período (reparaciones + ventas de mostrador).</li>
-         <li><b>⏳ Saldos por Cobrar:</b> Lo que los clientes todavía te deben de órdenes activas.</li>
-         <li><b>📉 Gastos:</b> Total invertido en repuestos según el costo privado cargado en cada orden.</li>
-         <li><b>📈 Ganancia Neta:</b> Ingresos menos Gastos. Tu ganancia real.</li>
-        </ul>
-        <b>Filtros de Período</b>
-        <ul>
-         <li>Seleccioná el <b>mes</b> para ver el resumen mensual, o usá el <b>selector de fecha</b> para analizar un día específico.</li>
-         <li>Siempre ves dos filas de tarjetas: arriba las del <b>📆 día</b> (hoy, o el día que elijas) y abajo las del <b>📅 mes completo</b>.</li>
-         <li>Cuando elegís un día, la tabla de movimientos muestra solo los de ese día y arriba aparece además su <b>🏦 Caja del día</b>. Adentro tenés <b>🔎 Buscar otro día</b> para pasar a otra fecha. Con la <b>✕</b> de la esquina (o tocando de nuevo el botón) la cerrás y volvés al resumen del mes.</li>
-        </ul>
-        <b>Tabla de Movimientos</b>
-        <ul>
-         <li>Cada fila es un ingreso: muestra fecha, cliente, equipo, método de pago y monto. Los métodos se distinguen visualmente: 💵 Efectivo, 📲 Transferencia, 💳 Débito, 💳 Crédito, 🔵 Mercado Pago.</li>
-         <li>Las ventas rápidas de mostrador también aparecen acá, identificadas como "Venta de Stock".</li>
-         <li>Las órdenes entregadas sin cobrar se marcan como deuda pendiente hasta que se registre el pago.</li>
-        </ul>
-        <b>🏦 Caja del día</b>
-        <ul>
-         <li>Tocá <b>🏦 Caja del día</b> (arriba, en Contabilidad) para abrir la caja de hoy. También aparece cuando elegís cualquier día en <b>Día Específico</b>.</li>
-         <li><b>Al abrir:</b> cargá el <b>efectivo con el que arrancás el día</b>. Si ya cerraste la caja del día anterior, aparece un botón para usar ese cierre.</li>
-         <li><b>Durante el día:</b> el sistema calcula solo el <b>efectivo que debería haber</b>: lo que abriste, más los cobros en efectivo, menos los gastos pagados en efectivo (los que anotás con <b>🧾 Anotar gasto</b> en método Efectivo).</li>
-         <li><b>Al cerrar:</b> cargá el <b>efectivo que contaste</b> y tocá <b>🔒 Cerrar caja</b>. Te avisa si la caja cuadra, si hay <b>sobrante</b> o si hay <b>faltante</b>. Con <b>🔓 Reabrir caja</b> podés corregir.</li>
-         <li><b>Repuestos:</b> el costo de repuestos siempre entra en la ganancia del día, pero no se resta del efectivo. Si ese día los pagaste con plata del cajón, tildá <b>"Descontar del efectivo los repuestos del día"</b>.</li>
-         <li><b>Resultado del día:</b> muestra lo cobrado (efectivo y otros medios), los costos y la <b>ganancia del día</b>.</li>
-         <li><b>Últimas cajas:</b> lista de los últimos 10 días con lo que abrió, lo que contó, la diferencia y la ganancia. Tocá un día para verlo.</li>
-         <li>Al cerrar se guarda un resumen de ese día, así que el historial no cambia aunque después se corrija una orden.</li>
-        </ul>
-        <b>Exportación</b>
-        <ul>
-         <li>El botón <b>📊 Descargar Excel</b> exporta todos los movimientos del período a un archivo CSV compatible con Excel, Google Sheets y cualquier software contable.</li>
-        </ul>
-       </div>
-      </details>
-     </div>
-
-     <!-- SECCIÓN 5: STOCK -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">📦 Sección 5: Stock — Control de Inventario <span>+</span></summary>
-       <div class="faq-content">
-        <p>Desde la pestaña <b>Stock</b> controlás todo tu inventario: repuestos técnicos y accesorios de venta.</p>
-        <b>Agregar Artículos</b>
-        <ul>
-         <li>Completá el nombre, costo de compra, precio de venta y cantidad disponible.</li>
-         <li><b>Código de barras:</b> Podés asignarle un código a cada artículo (campo "Código"). Al escanearlo desde la Venta Rápida o la Nueva Venta, el sistema lo encuentra instantáneamente sin necesidad de escribir.</li>
-         <li><b>Importar desde Excel 📥:</b> Si ya tenés tu inventario en una planilla, tocá <b>Importar stock desde Excel</b> y subilo de una vez. Ves qué se va a sumar antes de guardar, y lo que ya tenías no se toca. Tus clientes se importan igual desde <b>⚙️ Configuración</b>.</li>
-         <li><b>Stock mínimo 🔔:</b> Configurá una cantidad mínima por artículo. Cuando el stock caiga por debajo de ese límite, aparecerá una alerta visual.</li>
-        </ul>
-        <b>Scanner de Código de Barras 📷</b>
-        <ul>
-         <li>Disponible en tres lugares: al buscar en Stock, en la Venta Rápida (Gestión) y en la Nueva Venta (pestaña Ventas).</li>
-         <li>Tiene dos modos: <b>Cámara</b> (abre la cámara del celular para escanear) y <b>Manual / USB</b> (para lectores de código de barras físicos conectados por USB o Bluetooth — simplemente enfocás el campo y el lector escribe el código solo).</li>
-         <li>Al detectar el código, el sistema busca el artículo en el inventario automáticamente.</li>
-        </ul>
-        <b>Descuento Automático de Stock</b>
-        <ul>
-         <li>Cuando marcás una orden como <b>Reparado</b>, el sistema te pregunta si usaste repuestos del inventario. Seleccionás el artículo y la cantidad, y el stock se descuenta solo.</li>
-         <li>Si luego cancelás la reparación, el sistema <b>devuelve el repuesto automáticamente</b> al inventario.</li>
-        </ul>
-        <b>Venta Rápida de Mostrador 🛒</b>
-        <ul>
-         <li>Desde la pestaña <b>Gestión</b>, el botón <b>🛒 VENTA RÁPIDA</b> de la parte superior (al lado de la lupa) abre la Venta Rápida (modal emergente). Al lado tenés el botón <b>🏦 CAJA</b>, que abre la <b>Caja del día</b> en una ventana, sin salir de Gestión: cargás con cuánto abrís, y al final del día cargás el efectivo contado y la cerrás. También podés usar la pestaña <b>Ventas y Reparaciones → Nueva Venta</b> para el mismo resultado con más espacio en pantalla.</li>
-         <li>Ambas opciones permiten armar un carrito con múltiples artículos, ajustar cantidades y confirmar la venta con un solo toque.</li>
-         <li>Ambas tienen los mismos botones de <b>🏷️ Descuento</b> y <b>💳 Recargo</b> que aparecen al agregar artículos al carrito.</li>
-        </ul>
-       </div>
-      </details>
-     </div>
-
-     <!-- SECCIÓN 6: MI PERFIL -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">👤 Sección 6: Mi Perfil — Configuración del Taller <span>+</span></summary>
-       <div class="faq-content">
-        <p>Accedé desde el botón <b>👤 MI PERFIL</b> en la barra superior (en el celular: menú <b>☰ → Mi Perfil</b>). Está ordenado en secciones y los cambios se aplican al tocar <b>GUARDAR</b>.</p>
-        <ul>
-         <li><b>🔑 Licencia:</b> Tu estado, los días restantes y el botón para renovar.</li>
-         <li><b>🏪 Datos del taller:</b> Logo (JPG o PNG), nombre, subtítulo, el <b>WhatsApp en ticket</b> (el número que aparece en el pie del ticket para que el cliente te contacte) y el <b>País / Moneda</b> para el formato de moneda, fechas y números de WhatsApp.</li>
-         <li><b>📄 Documentos:</b> Los <b>términos y condiciones</b> (garantía o condiciones generales) que aparecen al pie de cada PDF.</li>
-         <li><b>🖨️ Impresión de órdenes:</b> Elegí si usás hoja A4, etiqueta con QR o las dos, y la medida de tus etiquetas.</li>
-         <li><b>💬 Mensajes de WhatsApp:</b> Los textos que se envían a tus clientes, ya listos para usar y editables (ver abajo).</li>
-         <li><b>⚙️ Configuración:</b> Email de recuperación, <b>Nueva Clave</b>, <b>Cerrar sesión</b> y, en la zona de peligro, <b>Eliminar mi cuenta</b> (borra todo, sin vuelta atrás).</li>
-        </ul>
-        <b>💬 Personalizar los mensajes de WhatsApp</b>
-        <ul>
-         <li>Cada mensaje viene con su texto original. Tocá uno para abrirlo y editarlo: Orden pendiente, Equipo reparado, Equipo entregado, No reparado, Otros estados (garantía, etc.), Equipo reparado sin retirar, Compartir ticket, Enviar recibo y Envío de presupuesto.</li>
-         <li>Tocá una <b>{variable}</b> para insertarla donde tengas el cursor. Por ejemplo <b>{cliente}</b>, <b>{equipo}</b>, <b>{estado}</b>, <b>{total}</b>, <b>{saldo}</b>, <b>{fecha_entrega}</b>, <b>{garantia}</b> o <b>{link}</b>. La guía <b>ℹ️ ¿Qué significa cada variable?</b> las explica todas.</li>
-         <li>Si una variable queda vacía (por ejemplo <b>{saldo}</b> cuando el cliente no debe nada), esa línea del mensaje se omite sola.</li>
-         <li><b>👁️ Ver ejemplo</b> te muestra cómo quedaría con datos de prueba. <b>↩ Restaurar original</b> vuelve al texto de fábrica. Los mensajes que modificaste se marcan como <b>Personalizado</b>.</li>
-         <li>Dejá siempre <b>{link}</b> en los mensajes que lo traen: es el enlace de seguimiento o del documento que ve el cliente.</li>
-        </ul>
-       </div>
-      </details>
-     </div>
-
-     <!-- SECCIÓN 7: HERRAMIENTAS ESPECIALES -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">🚀 Sección 7: Herramientas Especiales <span>+</span></summary>
-       <div class="faq-content">
-        <b>⚠️ Alerta de Equipos Olvidados</b>
-        <ul>
-         <li>Un botón amarillo parpadeante aparece automáticamente cuando tenés equipos con estado "Reparado" que llevan más de <b>15 días sin ser retirados</b>.</li>
-         <li>Al tocarlo, se abre una lista con esos equipos. Desde ahí podés enviar un recordatorio por WhatsApp a cada cliente. Una vez enviado, el botón cambia a "Notificado" para no duplicar el mensaje.</li>
-        </ul>
-        <b>📄 QR en el Ticket (doble copia)</b>
-        <ul>
-         <li>El ticket PDF se imprime en <b>dos copias</b>: COPIA TALLER y COPIA CLIENTE, cada una con su propio <b>código QR</b>.</li>
-         <li><b>QR de la copia del taller:</b> al escanearlo, la orden se abre automáticamente en el sistema, lista para editar, cambiar el estado o consultar sin buscarla a mano. Ideal para dejar esa copia junto al equipo en el estante.</li>
-         <li><b>QR de la copia del cliente:</b> el cliente lo escanea y accede en tiempo real al estado de su reparación, sin necesidad de link adicional ni WhatsApp.</li>
-        </ul>
-        <b>🏷️ Etiqueta con QR para el equipo</b>
-        <ul>
-         <li>Si tenés una <b>impresora térmica</b>, podés imprimir una etiqueta chica y pegarla en el equipo. Trae el número de orden, el cliente, el modelo, la falla, la fecha y un código QR.</li>
-         <li><b>Para imprimirla:</b> tocá 📄 en la orden y elegí <b>🏷️ Etiqueta para el equipo</b>. Al imprimir, seleccioná tu impresora térmica, el mismo tamaño de papel y escala 100%.</li>
-         <li><b>El QR:</b> escanealo con la cámara del celular y se abre esa orden en el sistema, sin buscarla a mano. Tenés que haber ingresado con tu cuenta en ese celular.</li>
-         <li><b>La medida:</b> elegila en <b>👤 Mi Perfil → 🖨️ Impresión de órdenes</b>. Están las más comunes, los rollos de 58 y 80 mm y <b>Otra medida</b>. Ahí mismo elegís si usás hoja A4, etiqueta o las dos.</li>
-         <li><b>Impresora con app propia:</b> tocá <b>🖼️ Enviar imagen</b> y abrí la etiqueta desde esa app.</li>
-         <li><b>La clave del equipo no aparece</b> en la etiqueta, porque queda pegada a la vista de todos.</li>
-        </ul>
-        <b>📡 Uso sin internet</b>
-        <ul>
-         <li>Si se corta internet mientras trabajás, aparece un cartel rojo por unos segundos y podés seguir: cargar y editar órdenes, cambiar estados, entregar, vender, y cargar stock, presupuestos y gastos.</li>
-         <li>Un cartel naranja te dice cuántos cambios faltan subir, por ejemplo <b>💾 2 cambios guardados en este equipo</b>. Se suben solos cuando vuelve la conexión.</li>
-         <li>Si cerrás la app antes de que vuelva internet, los cambios no se pierden: se suben cuando volvés a entrar con conexión <b>desde ese mismo celular o PC y el mismo navegador</b>. No borres los datos del navegador hasta que se hayan subido.</li>
-         <li>Si mientras tanto otra persona entregó o borró la misma orden desde otro equipo, tu cambio no se aplica y el sistema te avisa.</li>
-         <li><b>Lo que sí necesita internet:</b> abrir la app, guardar fotos (agregalas a la orden cuando vuelva la conexión), importar desde Excel y ver Contabilidad si todavía no la habías abierto.</li>
-         <li>Si dos equipos cargan órdenes sin internet al mismo tiempo, pueden quedar con el mismo número. Revisalo cuando vuelva la conexión.</li>
-        </ul>
-        <b>🔗 Vista de Seguimiento del Cliente</b>
-        <ul>
-         <li>Cuando le mandás el WhatsApp al cliente, recibe un link donde puede ver en tiempo real el estado de su equipo, con tu logo, nombre del taller y un botón para descargar su ticket PDF. No requiere cuenta ni contraseña.</li>
-        </ul>
-        <b>🔍 Historial de Estados por Orden</b>
-        <ul>
-         <li>Tocando el ícono 🕒 en cualquier orden podés ver el historial completo de cambios de estado con fecha, hora y la nota de reparación asociada a cada cambio.</li>
-         <li>En órdenes de garantía, el historial conserva las notas de la reparación original para que siempre sepas qué se hizo antes.</li>
-        </ul>
-        <b>📁 Archivo y Consulta de Fotos</b>
-        <ul>
-         <li>Las órdenes entregadas se archivan automáticamente. Podés consultarlas desde <b>Gestión → filtro Historial</b> o desde <b>Ventas → Historial de Reparaciones</b>.</li>
-         <li>Las fotos del ingreso se pueden ver con zoom tocando la miniatura. Las fotos de órdenes con más de 45 días se eliminan automáticamente para mantener la velocidad del sistema, pero los datos de la orden se conservan siempre.</li>
-        </ul>
-        <b>📲 Modo Oscuro</b>
-        <ul>
-         <li>Activalo desde el botón 🌙 en la barra superior (en el celular, desde el menú <b>☰</b>). El sistema recuerda tu preferencia para la próxima vez que entres.</li>
-        </ul>
-       </div>
-      </details>
-     </div>
-
-     <!-- SEPARADOR FAQ -->
-     <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--navy-700) 100%); border-radius: 16px; padding: 22px 30px; margin: 32px 0 24px; color: white; position: relative; overflow: hidden;">
-      <div style="position:absolute; right:-10px; top:-10px; font-size:100px; opacity:0.06; line-height:1;">❓</div>
-      <div style="font-size: 11px; font-weight: 800; letter-spacing: 2px; color: rgba(255,255,255,0.5); text-transform: uppercase; margin-bottom: 6px;">SOPORTE</div>
-      <h2 style="margin: 0; font-size: 22px; font-weight: 900; color: white; letter-spacing: -0.3px;">Preguntas Frecuentes</h2>
-     </div>
-
-     <!-- FAQ 1: ACCESO Y SEGURIDAD -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">🔐 Acceso y Seguridad <span>+</span></summary>
-       <div class="faq-content">
-        <p><b>Me olvidé mi contraseña, ¿qué hago?</b><br>Desde la pantalla de inicio de sesión, tocá <b>"🔑 Olvidé mi clave"</b> e ingresá tu número de WhatsApp. Si tenés un email de recuperación cargado, te vamos a mandar un link ahí para elegir una clave nueva. Revisá también la carpeta de spam.</p>
-        <p><b>¿Cómo cambio mi contraseña actual?</b><br>Ingresá a <b>⚙️ Configuración</b> (menú ☰), escribí la nueva clave en el campo "Nueva clave" (sección Cuenta y seguridad) y presioná "GUARDAR CAMBIOS".</p>
-        <p><b>Me aparece el mensaje "Acceso Denegado".</b><br>Ocurre en dos situaciones: (1) llegaste al máximo de dispositivos conectados a la vez para tu plan y se cerró la sesión más antigua para dejarte entrar; (2) tu licencia fue suspendida — contactá al soporte.</p>
-        <p><b>¿Puedo entrar desde varios dispositivos a la vez?</b><br><span id="faq-texto-dispositivos">Depende del plan: con licencia de prueba o mensual, <b>1 dispositivo</b> a la vez. Con licencia anual, <b>hasta 3</b>. Si te conectás en uno de más, se cierra automáticamente la sesión más vieja (no la que recién abriste) para hacerle lugar.</span></p>
-       </div>
-      </details>
-     </div>
-
-     <!-- FAQ 2: TICKETS Y PDF -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">🖨️ Impresión y Tickets PDF <span>+</span></summary>
-       <div class="faq-content">
-        <p><b>¿Cómo genero el ticket de una reparación?</b><br>Presioná el botón 📄 en la fila de la orden. Se genera un PDF en <b>dos copias</b> (taller y cliente), con el logo de tu taller, los datos de la reparación, el desglose de pagos, tus términos y condiciones, la clave/patrón de desbloqueo y un <b>código QR en cada copia</b>. Desde el modal podés verlo/imprimirlo en una pestaña nueva o compartirlo directamente por WhatsApp u otras apps.</p>
-        <p><b>¿Puedo imprimir una etiqueta chica para pegar en el equipo?</b><br>Sí, con una impresora térmica. Presioná 📄 en la orden y elegí <b>🏷️ Etiqueta para el equipo</b>: trae el número de orden, el cliente, el equipo, la falla y un QR que abre la orden en el sistema. En <b>👤 Mi Perfil</b>, sección <b>🖨️ Impresión de órdenes</b>, elegís la medida de tus etiquetas y si querés usar la hoja A4, la etiqueta o las dos.</p>
-        <p><b>¿Cómo lo imprimo desde el celular?</b><br>Con el PDF abierto, tocá el ícono de compartir y seleccioná tu impresora. Para una impresora térmica usá la <b>🏷️ Etiqueta para el equipo</b>: si la impresora no aparece en la lista, tocá <b>🖼️ Enviar imagen</b> y abrila desde la app de la impresora.</p>
-        <p><b>¿Para qué sirven los QR que aparecen en el ticket?</b><br>Son dos. El de la <b>copia del cliente</b> es de seguimiento: al escanearlo, el cliente accede en tiempo real al estado de su reparación sin necesidad de guardar ningún link ni contactarte. El de la <b>copia del taller</b> abre la orden directamente en el sistema para editarla o cambiarle el estado sin buscarla a mano.</p>
-        <p><b>Mi logo no aparece en el PDF.</b><br>Verificá en <b>👤 Mi Perfil</b> que hayas cargado la imagen con "📷 CARGAR LOGO" y presionado "GUARDAR". El logo debe ser JPG o PNG.</p>
-        <p><b>¿Puedo personalizar el ticket?</b><br>Sí. El nombre, subtítulo, WhatsApp del taller y los términos y condiciones configurados en Mi Perfil aparecen en todos los tickets.</p>
-        <p><b>¿Puedo cambiar los mensajes de WhatsApp que se envían a mis clientes?</b><br>Sí. Entrá a <b>👤 Mi Perfil → 💬 Mensajes de WhatsApp</b>, abrí el mensaje que querés cambiar, editá el texto y tocá <b>GUARDAR</b>. Siempre podés volver al original con <b>↩ Restaurar original</b>.</p>
-        <p><b>En el celular no encuentro las secciones ni Ayuda.</b><br>Tocá el botón <b>☰</b> (tres rayas) de la parte superior: ahí están todas las secciones, Ayuda, Mi Perfil, el modo oscuro y Salir.</p>
-        <p><b>¿El cliente puede descargar su propio ticket?</b><br>Sí. La vista de seguimiento que recibe por WhatsApp incluye un botón para descargar su propio PDF.</p>
-       </div>
-      </details>
-     </div>
-
-     <!-- FAQ 3: FOTOS -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">📷 Fotos y Archivos <span>+</span></summary>
-       <div class="faq-content">
-        <p><b>¿Por qué no puedo subir una foto?</b><br>El sistema comprime las fotos automáticamente. Si la subida falla, verificá la conexión a internet. Intentá con una foto de menor resolución si el problema persiste.</p>
-        <p><b>¿Cuántas fotos puedo subir por orden?</b><br><span id="faq-texto-fotos">Depende del plan: <b>2 fotos</b> con licencia de prueba, <b>5</b> con licencia mensual, <b>15</b> con licencia anual. El contador junto al botón de fotos te muestra cuántas llevás en tiempo real.</span></p>
-        <p><b>¿Se borran mis fotos con el tiempo?</b><br>Sí. Las fotos de órdenes con más de <b>45 días de antigüedad</b> se eliminan automáticamente. Los datos de la orden se conservan siempre.</p>
-        <p><b>¿Cómo veo las fotos de una orden?</b><br>Tocá cualquier miniatura de foto en la tabla. Se abre el visor a pantalla completa con zoom por pellizco en el celular.</p>
-       </div>
-      </details>
-     </div>
-
-     <!-- FAQ 4: ESTADOS -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">🔄 Estados y Flujo de Reparación <span>+</span></summary>
-       <div class="faq-content">
-        <p><b>Cambié un equipo a "Entregado" y desapareció de la lista principal.</b><br>Es por diseño. Las órdenes entregadas se mueven al historial automáticamente. Podés verlas desde el filtro 📁 Historial en Gestión, o desde la pestaña Ventas → Historial de Reparaciones.</p>
-        <p><b>¿Puedo revertir un cambio de estado?</b><br>Sí, podés cambiar el estado libremente mientras la orden esté activa. La excepción es "Entregado": una vez archivado, no se puede revertir fácilmente.</p>
-        <p><b>¿Cómo devuelvo un repuesto al stock si la reparación se canceló?</b><br>Cambiá el estado a "Pendiente" o "No reparado". El sistema detecta que habías descontado un repuesto y lo devuelve automáticamente al inventario.</p>
-        <p><b>¿Qué es "Entregado sin cobrar"?</b><br>Permite registrar que el equipo fue retirado pero el cliente no pagó. La orden queda activa con el badge "Entregado s/c" y aparece en el filtro 💰 Pendiente de Cobro. Cuando el cliente pague, registrás el cobro desde ahí y la orden pasa al historial.</p>
-        <p><b>¿Para qué sirve el estado "Garantía"?</b><br>Si un cliente vuelve con un equipo ya entregado por un problema de la reparación original, usás este estado para reingresar el equipo sin crear una nueva orden, manteniendo el historial unificado.</p>
-       </div>
-      </details>
-     </div>
-
-     <!-- FAQ 5: CONTABILIDAD -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">💳 Contabilidad y Pagos <span>+</span></summary>
-       <div class="faq-content">
-        <p><b>¿La seña que cargué al ingreso queda registrada?</b><br>Sí. La seña se registra como ingreso parcial en la fecha en que fue cargada. El saldo al momento de la entrega también queda con su propio método de pago.</p>
-        <p><b>¿Puedo registrar diferentes métodos de pago para la seña y el saldo?</b><br>Sí. Al ingresar elegís el método de la seña, y al entregar elegís el método del saldo. Ambos quedan detallados en Contabilidad.</p>
-        <p><b>¿Las ventas de mostrador aparecen en la contabilidad?</b><br>Sí. Toda venta registrada desde Nueva Venta o la Venta Rápida aparece en Contabilidad como "Venta de Stock".</p>
-        <p><b>¿Qué significa la "Ganancia Neta"?</b><br>Es el resultado de restar los costos de repuestos (cargados de forma privada en cada orden) a los ingresos totales del período.</p>
-        <p><b>El Excel que descargué tiene caracteres extraños.</b><br>Al abrir el CSV en Excel, seleccioná codificación <b>UTF-8</b> en el asistente de importación para que los acentos se vean correctamente.</p>
-       </div>
-      </details>
-     </div>
-
-     <!-- FAQ 6: STOCK -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">📦 Stock e Inventario <span>+</span></summary>
-       <div class="faq-content">
-        <p><b>¿Puedo agregar el mismo producto varias veces?</b><br>Podés, pero es mejor tener un único registro por artículo y actualizar su cantidad. Así los descuentos automáticos funcionan correctamente.</p>
-        <p><b>El stock de un artículo quedó en negativo, ¿qué hago?</b><br>Actualizá la cantidad manualmente desde la sección Stock ingresando el número correcto.</p>
-        <p><b>¿Cómo uso el scanner de código de barras?</b><br>Tocá el botón 📷 junto al buscador en Stock, Venta Rápida o Nueva Venta. Elegí el modo Cámara para escanear con el celular, o el modo Manual/USB si tenés un lector físico conectado. Al detectar el código, el artículo se busca automáticamente.</p>
-        <p><b>¿Puedo asignar códigos de barra a mis artículos?</b><br>Sí. Al crear o editar un artículo en Stock, completá el campo "Código" con el código de barras del producto. A partir de ahí podés buscarlo escaneando.</p>
-       </div>
-      </details>
-     </div>
-
-     <!-- FAQ 7: TÉCNICO -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">⚙️ Técnico y Rendimiento <span>+</span></summary>
-       <div class="faq-content">
-        <p><b>¿El sistema funciona sin internet?</b><br>Sí, parcialmente. Si perdés la conexión, podés seguir registrando y editando órdenes normalmente. Los cambios quedan guardados localmente y se sincronizan solos cuando vuelve la conexión. Las fotos, en cambio, requieren conexión para subirse a la nube.</p>
-        <p><b>¿Mis datos están respaldados?</b><br>Sí. Todos los datos se guardan en tiempo real en Firebase (infraestructura de Google). No necesitás hacer backups manuales.</p>
-        <p><b>El sistema se pone lento. ¿Qué puedo hacer?</b><br>Cerrá otras pestañas del navegador y limpiá el caché. La aplicación funciona más fluido en redes WiFi estables.</p>
-        <p><b>¿Puedo instalarlo como app en mi celular?</b><br>Sí. Al abrir el sistema en Chrome, el navegador te ofrecerá "Agregar a pantalla de inicio". Esto crea un ícono que abre la app en modo pantalla completa.</p>
-        <p><b>¿Desde qué dispositivos puedo usar el sistema?</b><br>Desde cualquier dispositivo con navegador web moderno: Android, iPhone, tablets, computadoras y notebooks.</p>
-       </div>
-      </details>
-     </div>
-
-     <!-- FAQ 8: ATAJOS DE TECLADO -->
-     <div class="faq-accordion">
-      <details>
-       <summary class="faq-summary">⌨️ Atajos de Teclado <span>+</span></summary>
-       <div class="faq-content">
-        <p><b>¿Hay atajos para moverme más rápido entre secciones?</b><br>Sí, usando una PC o notebook (no aplica en celular). Mantené presionado <b>Alt</b> y tocá un número para saltar directo a esa sección:</p>
-        <p style="margin:10px 0 0;line-height:1.9;">
-        <b>Alt + 1</b> → Gestión<br>
-        <b>Alt + 2</b> → Ventas<br>
-        <b>Alt + 3</b> → Presupuesto<br>
-        <b>Alt + 4</b> → Contabilidad<br>
-        <b>Alt + 5</b> → Stock
-        </p>
-        <p><b>¿Algún otro atajo?</b><br>Las flechas <b>← →</b> del teclado cambian de pestaña cuando el foco no está en un campo de texto. Y dentro de los formularios, <b>Enter</b> avanza al siguiente campo, igual que Tab.</p>
-       </div>
-      </details>
+     <!-- CONTACTO -->
+     <div class="ay-contacto">
+      <b>¿No encontraste lo que buscabas?</b>
+      <a href="https://wa.me/5491135654094?text=Hola!%20Tengo%20una%20duda%20con%20Mi%20Taller%20Web" target="_blank" rel="noopener" class="wa-soporte-link">💬 Escribinos por WhatsApp</a>
      </div>
     </div>
    </div>
@@ -16274,6 +16237,43 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             modal.classList.add('open');
         };
     })();
+
+    // Buscador de la Ayuda: deja a la vista solo los renglones que tienen todas las
+    // palabras (en el renglón, su subtítulo o el tema) y abre esos temas.
+    function buscarEnAyuda() {
+        const limpiar = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const texto = limpiar(document.getElementById('ayudaBuscar').value).trim();
+        const palabras = texto.length > 1 ? texto.split(/\s+/) : [];
+        const tiene = t => palabras.every(w => t.includes(w));
+        let total = 0;
+        document.querySelectorAll('#page-ayuda .ay-grupo').forEach(grupo => {
+            let enGrupo = 0;
+            grupo.querySelectorAll('.faq-accordion').forEach(tema => {
+                const titulo = limpiar(tema.querySelector('summary').textContent + ' ' + tema.querySelector('summary').dataset.claves);
+                const todo = tiene(titulo);
+                let sub = null, subTexto = '', hay = 0;
+                [...tema.querySelector('.faq-content').children].forEach(el => {
+                    if (el.tagName === 'H4') { sub = el; subTexto = limpiar(el.textContent); el.hidden = !todo; return; }
+                    const lista = el.tagName === 'UL' || el.tagName === 'OL';
+                    let vistos = 0;
+                    (lista ? [...el.children] : [el]).forEach(r => {
+                        const va = todo || tiene(titulo + ' ' + subTexto + ' ' + limpiar(r.textContent));
+                        r.hidden = !va;
+                        if (va) vistos++;
+                    });
+                    el.hidden = !vistos;
+                    if (vistos && sub) sub.hidden = false;
+                    hay += vistos;
+                });
+                tema.hidden = !hay;
+                tema.querySelector('details').open = palabras.length > 0 && hay > 0;
+                enGrupo += hay;
+            });
+            grupo.hidden = !enGrupo;
+            total += enGrupo;
+        });
+        document.getElementById('ayudaSinResultados').hidden = total > 0;
+    }
 
     function _doShowPage(pageId) {
         // Páginas SOLO de administrador: cualquier otro usuario no puede entrar,
