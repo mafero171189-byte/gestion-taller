@@ -2160,6 +2160,8 @@
             border: 1px solid rgba(16,185,129,0.25);
         }
 
+        #landing-page .plan-features li[hidden]{ display: none; }
+
         #landing-page .plan-features li.warn::before{ content: '⚠'; color: var(--amber-500); background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.3); font-size: 10px; }
 
         #landing-page .plan-features li.muted{ opacity: 0.35; }
@@ -2791,6 +2793,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <li>Contabilidad completa</li>
         <li>Tickets y PDF</li>
         <li id="landing-li-disp-prueba">1 dispositivo conectado</li>
+        <li id="landing-li-fact-prueba" hidden></li>
        </ul>
        <a href="#" onclick="showApp('registro'); return false;" class="plan-btn plan-btn-ghost">Empezar prueba gratuita</a>
       </div>
@@ -2814,6 +2817,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <li>Actualizaciones incluidas</li>
         <li><b id="landing-li-fotos-mensual">Hasta 5 fotos por orden</b></li>
         <li id="landing-li-disp-mensual">1 dispositivo conectado</li>
+        <li id="landing-li-fact-mensual" hidden></li>
        </ul>
        <a href="https://wa.me/5491135654094?text=Hola!%20Quiero%20info%20sobre%20el%20plan%20Mensual%20de%20Mi%20Taller%20Web" target="_blank" class="plan-btn plan-btn-main wa-soporte-link">Consultar por WhatsApp 📲</a>
       </div>
@@ -2836,6 +2840,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <li><b>Sin renovaciones mes a mes</b></li>
         <li><b id="landing-li-fotos-anual">Hasta 15 fotos por orden</b></li>
         <li><b id="landing-li-disp-anual">Hasta 3 dispositivos a la vez</b></li>
+        <li id="landing-li-fact-anual" hidden></li>
         <li><b>Soporte técnico prioritario</b></li>
        </ul>
        <a href="https://wa.me/5491135654094?text=Hola!%20Quiero%20info%20sobre%20el%20plan%20Anual%20de%20Mi%20Taller%20Web" target="_blank" class="plan-btn plan-btn-main wa-soporte-link" style="background:linear-gradient(135deg,#16a34a,#15803d);">Consultar por WhatsApp 📲</a>
@@ -5990,6 +5995,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const tagFotos = document.getElementById('landing-tag-fotos');
         if (tagFotos) tagFotos.innerText = `${fotos.mensual} fotos (mensual) · ${fotos.anual} (anual)`;
 
+        _mostrarFacturasEnPortada();
+
         // FAQ interno
         const faqDisp = document.getElementById('faq-texto-dispositivos');
         if (faqDisp) faqDisp.innerHTML = `Depende del plan: con licencia de prueba, ${disp.prueba} ${plural(disp.prueba, 'dispositivo', 'dispositivos')} a la vez. Con licencia mensual, ${disp.mensual}. Con licencia anual, hasta ${disp.anual}. Si te conectás en uno de más, se cierra automáticamente la sesión más vieja (no la que recién abriste) para hacerle lugar.`;
@@ -6007,6 +6014,32 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         });
         const faqFact = document.getElementById('faq-texto-facturas');
         if (faqFact) faqFact.textContent = `Depende del plan. Con licencia de prueba, ${_textoFacturas('prueba')}. Con licencia mensual, ${_textoFacturas('mensual')}. Con licencia anual, ${_textoFacturas('anual')}. Las anuladas no cuentan.`;
+    }
+
+    // Portada: cuántas facturas de ARCA incluye cada plan. Arranca oculto y aparece recién
+    // con los límites ya leídos, así nunca muestra un número viejo.
+    function _mostrarFacturasEnPortada() {
+        const facturas = window.LIMITES.facturas, planes = ['prueba', 'mensual', 'anual'];
+        const mostrar = _visitaDeArgentina() && _arcaDisponible('AR') && planes.some(p => facturas[p] !== 0);
+        planes.forEach(plan => {
+            const li = document.getElementById('landing-li-fact-' + plan);
+            if (!li) return;
+            const incluye = facturas[plan] !== 0;
+            li.hidden = !mostrar;
+            li.classList.toggle('muted', !incluye);
+            li.innerHTML = incluye
+                ? '<span><b>Facturas ARCA: ' + _textoFacturas(plan) + '</b><br><small>Solo monotributistas de Argentina</small></span>'
+                : 'Sin facturas de ARCA';
+        });
+    }
+
+    // ARCA es solo de Argentina. En la portada todavía no hay cuenta, así que el país sale de la
+    // zona horaria o del idioma del navegador; si no se puede saber, se muestra igual.
+    function _visitaDeArgentina() {
+        let zona = '';
+        try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+        return !zona || /^America\/(Argentina\/|Buenos_Aires|Catamarca|Cordoba|Jujuy|Mendoza|Rosario)/.test(zona)
+            || /-AR$/i.test(navigator.language || '');
     }
 
     function _textoFacturas(plan) {
