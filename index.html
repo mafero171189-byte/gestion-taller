@@ -4651,6 +4651,27 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
       <button id="btnGuardarLimitesFotos" onclick="guardarLimitesFotos()" class="btn" style="background:var(--secondary); color:white; padding:10px 18px; font-weight:bold; border:none; border-radius:8px; width:100%;">💾 GUARDAR</button>
      </div>
 
+          <!-- CONFIGURACIÓN FACTURAS DE ARCA POR PLAN -->
+     <div class="card-form" style="background: var(--green-50); padding: 20px; border-radius: 12px; border: 1.5px solid var(--green-250); margin-bottom: 20px;">
+      <label style="color:var(--green-800); font-weight:900; font-size:15px;">🧾 Facturas de ARCA por Mes según Plan</label>
+      <p style="font-size:12px; color:var(--green-800); margin:6px 0 12px 0;">Cuántas facturas puede hacer cada taller por mes. Dejá el campo <b>vacío</b> para que sea sin límite. Las anuladas no cuentan. El admin no tiene límite.</p>
+      <div style="display:flex; gap:10px; margin-bottom:10px;">
+       <div style="flex:1;">
+        <label for="inputFactPrueba" style="font-size:11px; color:var(--green-800); display:block; margin-bottom:4px;">Prueba</label>
+        <input type="number" id="inputFactPrueba" min="0" max="100000" value="10" placeholder="Sin límite" style="width:100%; padding:10px 4px; border:1.5px solid var(--green-250); border-radius:8px; font-size:15px; font-weight:800; text-align:center; box-sizing:border-box;">
+       </div>
+       <div style="flex:1;">
+        <label for="inputFactMensual" style="font-size:11px; color:var(--green-800); display:block; margin-bottom:4px;">Mensual</label>
+        <input type="number" id="inputFactMensual" min="0" max="100000" value="100" placeholder="Sin límite" style="width:100%; padding:10px 4px; border:1.5px solid var(--green-250); border-radius:8px; font-size:15px; font-weight:800; text-align:center; box-sizing:border-box;">
+       </div>
+       <div style="flex:1;">
+        <label for="inputFactAnual" style="font-size:11px; color:var(--green-800); display:block; margin-bottom:4px;">Anual</label>
+        <input type="number" id="inputFactAnual" min="0" max="100000" value="" placeholder="Sin límite" style="width:100%; padding:10px 4px; border:1.5px solid var(--green-250); border-radius:8px; font-size:15px; font-weight:800; text-align:center; box-sizing:border-box;">
+       </div>
+      </div>
+      <button id="btnGuardarLimitesFact" onclick="guardarLimitesFacturas()" class="btn" style="background:var(--secondary); color:white; padding:10px 18px; font-weight:bold; border:none; border-radius:8px; width:100%;">💾 GUARDAR</button>
+     </div>
+
           <!-- CONFIGURACIÓN DE PRECIOS -->
      <h3 style="margin:0 0 15px 0; font-size:16px; color:var(--gray-900);">💳 Configuración de Precios Públicos</h3>
      <div class="card-form" style="background: var(--green-50); padding: 20px; border-radius: 12px; border: 1.5px solid var(--green-250); margin-bottom: 20px;">
@@ -5291,6 +5312,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <ul>
         <li>En la orden, tocá el botón del ticket PDF y después <b>🧾 Factura ARCA</b>.</li>
         <li>Revisá el importe. El DNI del cliente es opcional si es consumidor final y la factura es de menos de $10.000.000.</li>
+        <li><b>Cuántas podés hacer:</b> <span id="faq-texto-facturas">Depende del plan. Con licencia de prueba, hasta 10 por mes. Con licencia mensual, hasta 100 por mes. Con licencia anual, sin límite. Las anuladas no cuentan.</span></li>
         <li><b>Si te equivocaste:</b> una factura no se borra. Tocá <b>Anular esta factura</b> y se hace la nota de crédito.</li>
         <li><b>Si se cortó internet:</b> esperá dos minutos y tocá de nuevo. No se duplica.</li>
         </ul>
@@ -5951,13 +5973,16 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     // cargó nada desde Firebase o el admin nunca los tocó.
     window.LIMITES = {
         dispositivos: { prueba: 1, mensual: 1, anual: 3 },
-        fotos: { prueba: 2, mensual: 5, anual: 15 }
+        fotos: { prueba: 2, mensual: 5, anual: 15 },
+        // Facturas de ARCA por mes; -1 es sin límite. Las controla el servidor (functions/arca/_base.js).
+        facturas: { prueba: 10, mensual: 100, anual: -1 }
     };
     db.ref('configuracion/limites').on('value', snap => {
         const l = snap.val() || {};
         window.LIMITES = {
             dispositivos: Object.assign({ prueba: 1, mensual: 1, anual: 3 }, l.dispositivos || {}),
-            fotos: Object.assign({ prueba: 2, mensual: 5, anual: 15 }, l.fotos || {})
+            fotos: Object.assign({ prueba: 2, mensual: 5, anual: 15 }, l.fotos || {}),
+            facturas: Object.assign({ prueba: 10, mensual: 100, anual: -1 }, l.facturas || {})
         };
         _actualizarInformativosLimites();
         if (typeof _actualizarContadorFotos === 'function') _actualizarContadorFotos();
@@ -6003,7 +6028,16 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             if (inD && document.activeElement !== inD) inD.value = disp[plan];
             const inF = document.getElementById('inputFotos' + plan.charAt(0).toUpperCase() + plan.slice(1));
             if (inF && document.activeElement !== inF) inF.value = fotos[plan];
+            const inA = document.getElementById('inputFact' + plan.charAt(0).toUpperCase() + plan.slice(1));
+            if (inA && document.activeElement !== inA) inA.value = L.facturas[plan] < 0 ? '' : L.facturas[plan];
         });
+        const faqFact = document.getElementById('faq-texto-facturas');
+        if (faqFact) faqFact.textContent = `Depende del plan. Con licencia de prueba, ${_textoFacturas('prueba')}. Con licencia mensual, ${_textoFacturas('mensual')}. Con licencia anual, ${_textoFacturas('anual')}. Las anuladas no cuentan.`;
+    }
+
+    function _textoFacturas(plan) {
+        const n = window.LIMITES.facturas[plan];
+        return n < 0 ? 'sin límite' : n === 0 ? 'no incluye facturas' : 'hasta ' + n + ' por mes';
     }
 
     // Tope de dispositivos conectados a la vez, según el tipo/plan de
@@ -9455,6 +9489,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 'Soporte técnico'
             ];
         }
+        if (_paisDeCuenta(currentUser) === 'AR' && window.LIMITES.facturas) items.splice(-1, 0, 'Factura ARCA para monotributistas: <b>' + _textoFacturas(plan) + '</b>');
         box.innerHTML = '<div class="ti">Qué incluye el plan ' + (plan === 'anual' ? 'Anual' : 'Mensual') + '</div><ul>' +
             items.map(t => '<li>' + t + '</li>').join('') + '</ul>';
     }
@@ -19296,6 +19331,28 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             setTimeout(() => { if (btn) btn.textContent = '💾 GUARDAR'; }, 3000);
         }).catch(() => {
             if (btn) { btn.disabled = false; btn.textContent = '💾 GUARDAR'; }
+            showToast('Error al guardar', '#dc2626');
+        });
+    }
+
+    function guardarLimitesFacturas() {
+        const vals = {};
+        for (const k of ['Prueba', 'Mensual', 'Anual']) {
+            const inp = document.getElementById('inputFact' + k), t = inp.value.trim();
+            if (inp.validity.badInput || (t && !/^\d{1,5}$/.test(t))) {
+                showToast('Poné números enteros, o dejá vacío para sin límite', '#f59e0b');
+                return;
+            }
+            vals[k.toLowerCase()] = t ? parseInt(t, 10) : -1;
+        }
+        const btn = document.getElementById('btnGuardarLimitesFact');
+        btn.disabled = true; btn.textContent = '⏳ Guardando...';
+        db.ref('configuracion/limites/facturas').update(vals).then(() => {
+            btn.disabled = false; btn.textContent = '✅ ¡Guardado!';
+            showToast('✅ Límite de facturas actualizado', '#059669');
+            setTimeout(() => { btn.textContent = '💾 GUARDAR'; }, 3000);
+        }).catch(() => {
+            btn.disabled = false; btn.textContent = '💾 GUARDAR';
             showToast('Error al guardar', '#dc2626');
         });
     }

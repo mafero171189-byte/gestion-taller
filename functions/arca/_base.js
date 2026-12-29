@@ -63,6 +63,28 @@ export async function descifrar(env, amb, guardado) {
 // ── Quién pide ──
 // Se le pregunta a Firebase con la sesión de quien llama: solo contesta si esa cuenta es la del taller.
 const FIREBASE = "https://github-c3e96-default-rtdb.firebaseio.com";
+const leer = async (ruta, sesion) => {
+  const r = await fetch(`${FIREBASE}/${ruta}.json${sesion ? "?auth=" + sesion : ""}`, { signal: AbortSignal.timeout(10000) });
+  if (!r.ok) throw new Error("Firebase " + r.status);
+  return r.json();
+};
+
+// Facturas por mes de cada plan. El administrador las cambia en Licencias
+// (configuracion/limites/facturas); -1 es sin límite. Si no cargó nada valen estas, que tienen
+// que ser las mismas que LIMITES.facturas de index.html.
+const FACTURAS_POR_PLAN = { prueba: 10, mensual: 100, anual: -1 };
+export async function topeDelPlan(request, usuario) {
+  if (usuario === "Admin") return { plan: "admin", tope: -1 };
+  const sesion = request.headers.get("Authorization").slice(7);
+  try {
+    const [tipo, planTipo, cargado] = await Promise.all([leer(`usuarios_registrados/${usuario}/tipoLicencia`, sesion),
+      leer(`usuarios_registrados/${usuario}/planTipo`, sesion), leer("configuracion/limites/facturas")]);
+    const plan = tipo !== "permanente" ? "prueba" : planTipo === "anual" ? "anual" : "mensual";
+    const tope = cargado && Number.isInteger(cargado[plan]) ? cargado[plan] : FACTURAS_POR_PLAN[plan];
+    return { plan, tope };
+  } catch { throw new Aviso("No se pudo comprobar tu plan. Probá de nuevo.", 503); }
+}
+
 export async function controlarSesion(request, env, usuario) {
   const m = /^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/.exec(request.headers.get("Authorization") || "");
   if (!m) throw new Aviso("Iniciá sesión de nuevo.", 401);
