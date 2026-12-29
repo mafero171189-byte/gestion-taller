@@ -170,7 +170,7 @@
         <div class="faq-content">
         <ul>
         <li><b>Buscar:</b> tocá la lupa 🔍 en Gestión. Busca en las órdenes activas y en el historial. Con ✕ se cierra.</li>
-        <li><b>Filtrar:</b> con el botón <b>👀 VER TODO</b> elegís entre todas, <b>⏳ Pendientes</b> y <b>💰 Pendiente de Cobro</b>.</li>
+        <li><b>Filtrar:</b> con el botón <b>👀 VER TODO</b> ves todas o solo las que están en <b>⏳ Pendientes</b>, <b>📱 En reparación</b>, <b>🔋 Esperando repuesto</b> o <b>💰 Pendiente de Cobro</b>.</li>
         <li><b>Órdenes entregadas:</b> están en <b>🛒 Ventas y Reparaciones → 📁 Reparaciones</b>. Cambiás de mes con las flechas o tocando 📅.</li>
         <li><b>Todo lo de un cliente:</b> tocá su nombre en cualquier orden y ves sus trabajos anteriores. Con <b>+</b> le cargás una orden nueva.</li>
         </ul>
