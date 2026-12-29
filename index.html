@@ -5037,7 +5037,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <li><b>Firma:</b> tocá <b>✍️ Firma cliente</b> y pasale el celular. Ve los datos del equipo y firma con el dedo. En la computadora se firma con el mouse.</li>
         <li><b>Después de firmar,</b> lo firmado no cambia, aunque edites las observaciones. Si te equivocaste, quitá la firma, corregí y pedile que firme de nuevo.</li>
         <li><b>Si no firmó en el momento,</b> abrí la orden con ✏️ y hacelo firmar después.</li>
-        <li><b>Dónde se ve:</b> en 🕒 y en el ticket. En el link de seguimiento, el cliente ve el estado anotado al abrir su ticket, pero no la firma.</li>
+        <li><b>Dónde se ve:</b> en 🕒 y en el ticket que imprimís. En el link de seguimiento, el cliente ve el estado y las observaciones, pero no la firma.</li>
         <li><b>Sin internet</b> también funciona: la firma se guarda junto con la orden.</li>
         </ul>
         <h4>Fotos del equipo</h4>
@@ -6689,8 +6689,17 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         return t || (firmaValida(ing.firma) ? 'Sin detalles anotados' : '');
     }
 
-    // Las observaciones que ya figuran en lo firmado no se repiten en el ticket ni en el historial.
-    function obsYaFirmada(r) { return !!(r.ingreso && r.ingreso.detalle && r.ingreso.detalle === String(r.obs || '').trim()); }
+    // Estado marcado y observaciones en un solo texto: ticket, link del cliente e historial.
+    function estadoYObs(r) {
+        const obs = String(r.obs || '').trim();
+        return Object.values((r.ingreso && r.ingreso.estado) || {}).concat(obs && obs !== '-' ? obs : []).join(', ');
+    }
+    // Si se editaron las observaciones después de firmar, devuelve lo que el cliente firmó. Si no, vacío.
+    function firmadoDistinto(r) {
+        if (!r.ingreso || !firmaValida(r.ingreso.firma)) return '';
+        const firmado = textoIngreso(r.ingreso);
+        return firmado === (estadoYObs(r) || 'Sin detalles anotados') ? '' : firmado;
+    }
 
     function renderIngreso() {
         const firmado = !!ingresoForm.firma;
@@ -7526,11 +7535,11 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         }
 
         const fallaTexto = regEncontrado.falla ? regEncontrado.falla.replace(/\s*\+\s*$/, '') : '';
-        const obsTexto   = regEncontrado.obs && regEncontrado.obs.trim() !== '-' ? regEncontrado.obs.trim() : '';
+        const obsTexto   = estadoYObs(regEncontrado);
         const obsHtml    = obsTexto ? `
             <div style="padding:20px 24px;border-bottom:1px solid var(--gray-150);background:#fafbfc;">
-                <div style="font-size:11px;color:var(--slate-400);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Observaciones del técnico</div>
-                <p style="margin:0;font-size:14px;color:var(--slate-600);line-height:1.6;">${obsTexto}</p>
+                <div style="font-size:11px;color:var(--slate-400);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Estado y observaciones</div>
+                <p style="margin:0;font-size:14px;color:var(--slate-600);line-height:1.6;overflow-wrap:anywhere;">${obsTexto}</p>
             </div>` : '';
 
         registros = [regOriginal];
@@ -8407,7 +8416,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const equipoCompleto = `${r.equipo || ''} ${r.marca || ''} ${r.modelo || ''} (${r.color || '-'})`.trim();
         const fallaLimpia = String(r.falla || "-").replace(/\s*\+\s*$/, '');
         const motivoGar = r.motivoGarantia ? String(r.motivoGarantia) : '';
-        const estadoIngreso = textoIngreso(r.ingreso);
+        const estadoObs = estadoYObs(r), firmoOtro = firmadoDistinto(r);
         const garantiaLimpia = textGarantia.replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
 
         // ----- precios (mismo criterio de siempre) -----
@@ -8517,8 +8526,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             printRow("EQUIPO:", equipoCompleto);
             printRow("IMEI/SERIE:", r.imei);
             printRow("FALLA:", fallaLimpia);
-            if (!obsYaFirmada(r)) printRow("OBS:", r.obs);
-            if (estadoIngreso) printRow("AL INGRESAR:", estadoIngreso);
+            printRow("ESTADO/OBS:", estadoObs);
+            if (firmoOtro) printRow("FIRMÓ:", firmoOtro);
 
             // Clave / PIN / Patrón
             if (pinInfo.tipo === 'texto') {
@@ -8637,8 +8646,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             prow("EQUIPO:", equipoCompleto);
             prow("IMEI/SERIE:", r.imei);
             prow("FALLA:", fallaLimpia);
-            if (!obsYaFirmada(r)) prow("OBS:", r.obs);
-            if (estadoIngreso) prow("AL INGRESAR:", estadoIngreso);
+            prow("ESTADO/OBS:", estadoObs);
+            if (firmoOtro) prow("FIRMÓ:", firmoOtro);
             if (pinInfo.tipo === 'texto') {
                 prow("CLAVE/PIN:", pinInfo.valor);
             } else if (pinInfo.tipo === 'patron') {
@@ -13383,17 +13392,16 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             <div style="font-size:14px; font-weight:bold; color:var(--gray-900); margin-bottom:8px; line-height:1.3;">${escaparHTML(r.falla.replace(/\s*\+\s*$/, ''))}</div>
             ${pinMostrar ? `<div style="font-size:11px; color:var(--gray-600); font-weight:bold; text-transform:uppercase; margin-top:5px; margin-bottom:2px;">🔒 Clave/Patrón</div>
             <div style="margin-bottom:8px;">${renderPinDisplay(pinMostrar)}</div>` : ''}
-            ${r.obs && !obsYaFirmada(r) ? `<div style="font-size:11px; color:var(--gray-600); font-weight:bold; text-transform:uppercase; margin-bottom:2px;">📝 Observaciones</div>
-            <div style="font-size:13px; color:var(--gray-600); line-height:1.3;">${escaparHTML(r.obs)}</div>` : ''}
             ${r.notaInterna ? `<div style="font-size:11px; color:var(--purple-600); font-weight:bold; text-transform:uppercase; margin-top:8px; margin-bottom:2px;">🔒 Nota Interna</div>
             <div style="font-size:13px; color:var(--purple-600); line-height:1.3; background:var(--purple-25); padding:6px 8px; border-radius:6px; border:1px solid var(--purple-100);">${escaparHTML(r.notaInterna)}</div>` : ''}
         </div>` : '';
 
-        const ingresoTxt = textoIngreso(r.ingreso);
+        const conFirma = !!(r.ingreso && firmaValida(r.ingreso.firma)), firmoOtro = firmadoDistinto(r);
+        const ingresoTxt = estadoYObs(r) || (conFirma ? 'Sin detalles anotados' : '');
         const ingresoHtml = ingresoTxt ? `<div style="background:var(--gray-50); padding:12px; border-radius:8px; margin-bottom:15px; border:1px solid var(--gray-200); text-align:left;">
-            <div style="font-size:11px; color:var(--gray-600); font-weight:bold; text-transform:uppercase; margin-bottom:3px;">📋 Estado al ingresar</div>
+            <div style="font-size:11px; color:var(--gray-600); font-weight:bold; text-transform:uppercase; margin-bottom:3px;">📋 Estado y observaciones</div>
             <div style="font-size:14px; color:var(--gray-900); line-height:1.4; overflow-wrap:anywhere;">${escaparHTML(ingresoTxt)}</div>
-            ${firmaValida(r.ingreso.firma) ? `<div style="margin-top:8px;">${firmaSVG(r.ingreso.firma)}</div><p class="ing-nota">✍️ Firmado por el cliente el ${escaparHTML(r.ingreso.firmaFecha)}</p>` : ''}
+            ${conFirma ? `<div style="margin-top:8px;">${firmaSVG(r.ingreso.firma)}</div><p class="ing-nota">✍️ Firmado por el cliente el ${escaparHTML(r.ingreso.firmaFecha)}${firmoOtro ? '.<br>Firmó: ' + escaparHTML(firmoOtro) : ''}</p>` : ''}
         </div>` : '';
 
         let h = fallaHtml + ingresoHtml;
@@ -15278,9 +15286,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 if (data[k] !== undefined && data[k] !== null) pub[k] = data[k];
             });
             // Del ingreso se publica solo el estado anotado. La firma nunca sale del taller.
-            if (data.ingreso && (data.ingreso.estado || data.ingreso.detalle)) {
-                pub.ingreso = { estado: data.ingreso.estado || null, detalle: data.ingreso.detalle || null };
-            }
+            if (data.ingreso && data.ingreso.estado) pub.ingreso = { estado: data.ingreso.estado };
             // Fecha de entrega (para calcular días de garantía en el link público,
             // que no incluye el historial completo por privacidad).
             // Se proyecta la ÚLTIMA entrega, que es contra la que se calculó el
