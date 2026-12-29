@@ -1,5 +1,5 @@
 // facturar.js — Factura electrónica con ARCA (Argentina).
-// index.html lo carga recién cuando alguien toca "Factura ARCA" o el panel del administrador.
+// index.html lo carga recién cuando alguien toca "Factura ARCA" o abre Configuración > Facturación ARCA.
 // Usa las funciones y datos globales de index.html (firebase, db, showToast, jsPDF, _qrDataUrl…).
 // El pedido a ARCA lo hace el servidor (functions/arca/). Acá no hay ningún dato secreto.
 (function () {
@@ -92,6 +92,10 @@
         let d;
         try { d = await pedir('orden', { orden: r.id }); }
         catch (e) { caja.replaceChildren(nota('⚠️ ' + e.message, '#dc2626')); return; }
+        if (d.falta) {
+            showToast('Primero completá estos datos', '#f59e0b', 3500);
+            return abrirPanel();
+        }
         const vigente = d.comprobantes.find(c => !c.nota && !c.anulada && c.estado === 'ok');
         if (vigente) return mostrar(caja, vigente, r, conf);
         formulario(caja, d, r, conf);
@@ -261,71 +265,125 @@
         return doc.output('blob');
     }
 
-    // ── Panel del administrador ──
+    // ── Configuración: cada taller carga su certificado y sus datos ──
+    const PASOS = {
+        prueba: [
+            'Entrá a WSASS en la página de ARCA y tocá "Nuevo Certificado".',
+            'En el nombre simbólico escribí mitallerweb, pegá el pedido y tocá "Crear DN y Obtener Certificado".',
+            'Copiá el certificado que aparece y pegalo acá abajo.',
+            'En WSASS tocá "Crear autorización a servicio" y elegí mitallerweb, tu CUIT y el servicio wsfe.'
+        ],
+        real: [
+            'En la página de ARCA abrí "Administración de Certificados Digitales". Si no la ves, agregala desde "Administrador de Relaciones".',
+            'Tocá "Agregar alias", escribí mitallerweb y subí el archivo del pedido.',
+            'Entrá en "Ver" al lado del alias, descargá el certificado y cargalo acá abajo.',
+            'En "Administrador de Relaciones" tocá "Nueva Relación", elegí ARCA, WebServices, "Facturación Electrónica" y como representante el computador fiscal mitallerweb.',
+            'En "Administración de puntos de venta y domicilios" creá un punto de venta para Web Services. El que usás en la página de ARCA no sirve.'
+        ]
+    };
+    const titulo = (t) => el('p', { textContent: t, style: 'font-weight:800; font-size:14px; margin:16px 0 8px;' });
+
     async function abrirPanel() {
         const caja = ventana('🧾 Facturación ARCA', 460);
         caja.append(nota('Cargando…'));
-        try { pintarPanel(caja, await pedir('panel', {})); }
+        try { await recargar(caja); }
         catch (e) { caja.replaceChildren(nota('⚠️ ' + e.message, '#dc2626')); }
     }
-    const titulo = (t) => el('p', { textContent: t, style: 'font-weight:800; font-size:14px; margin:16px 0 8px;' });
+    async function recargar(caja) {
+        const [p, h] = await Promise.all([pedir('panel', {}), isUserAdmin ? pedir('habilitados', {}) : null]);
+        pintarPanel(caja, p, h);
+    }
 
-    function pintarPanel(caja, p) {
-        const recargar = async () => pintarPanel(caja, await pedir('panel', {}));
-        const btnPedido = boton(p.pedido || p.vence ? 'Crear un pedido nuevo' : '1. Crear el pedido de certificado', '#0f766e', () => {
-            if ((p.pedido || p.vence) && !confirm('Se crea un pedido nuevo y el pedido anterior deja de servir. ¿Seguir?')) return;
-            conEspera(btnPedido, 'Creando…', async () => { await pedir('pedido', { cuit: v('arcaMiCuit'), nombre: 'Mi Taller Web' }); await recargar(); });
-        }, 'arcaPedido');
-        const btnCert = boton('3. Guardar el certificado', '#0f766e', () =>
-            conEspera(btnCert, 'Guardando…', async () => { await pedir('certificado', { certificado: v('arcaCert') }); showToast('Certificado guardado ✅', '#059669'); await recargar(); }), 'arcaGuardarCert');
+    function pintarPanel(caja, p, h) {
         const area = 'width:100%; height:110px; font-family:monospace; font-size:11px; margin-bottom:8px;';
-        const btnTaller = boton('Guardar taller', '#0f766e', () => conEspera(btnTaller, 'Guardando…', async () => {
-            const wa = v('arcaTaller') || 'Admin', activo = document.getElementById('arcaActivo').checked;
-            const datos = { taller: wa, activo: activo };
-            ['cuit', 'pto', 'condicion', 'razon', 'domicilio', 'iibb', 'inicio'].forEach(k => { datos[k] = v('arcaT_' + k); });
-            const ruta = wa === 'Admin' ? 'configuracion/admin' : 'usuarios_registrados/' + wa;
-            if (wa !== 'Admin' && !(await db.ref(ruta + '/estado').once('value')).exists()) throw new Error('No hay ningún taller con ese número.');
-            await pedir('taller', datos);
-            // Marca para que la app muestre el botón. El permiso de verdad lo controla el servidor.
-            await db.ref(ruta + '/arca').set(activo ? true : null);
-            showToast('Taller guardado ✅', '#059669');
-            await recargar();
-        }), 'arcaGuardarTaller');
+        const btnPedido = boton(p.pedido ? 'Crear un pedido nuevo' : p.vence ? 'Cambiar el certificado' : '1. Crear el pedido de certificado', p.pedido || p.vence ? 'var(--gray-600)' : '#0f766e', () => {
+            if (p.pedido && !confirm('El pedido anterior deja de servir. ¿Crear uno nuevo?')) return;
+            conEspera(btnPedido, 'Creando…', async () => { await pedir('pedido', { cuit: v('arcaMiCuit') }); await recargar(caja); });
+        }, 'arcaPedido');
+        const btnCert = boton('3. Guardar el certificado', '#0f766e', () => conEspera(btnCert, 'Guardando…', async () => {
+            await pedir('certificado', { certificado: v('arcaCert') });
+            showToast('Certificado guardado ✅', '#059669');
+            await recargar(caja);
+        }), 'arcaGuardarCert');
+        const archivo = el('input', { id: 'arcaCertArchivo', type: 'file', ariaLabel: 'Cargar el archivo del certificado', style: 'width:100%; font-size:12px; margin-bottom:8px;' });
+        archivo.onchange = async () => { if (archivo.files[0]) document.getElementById('arcaCert').value = await archivo.files[0].text(); };
+        const btnDatos = boton('Guardar mis datos', '#0f766e', () => conEspera(btnDatos, 'Guardando…', async () => {
+            const datos = {};
+            ['pto', 'condicion', 'razon', 'domicilio', 'iibb', 'inicio'].forEach(k => { datos[k] = v('arcaT_' + k); });
+            await pedir('datos', datos);
+            if (isUserAdmin) await db.ref('configuracion/admin/arca').set(true);
+            showToast('Datos guardados ✅', '#059669');
+            await recargar(caja);
+        }), 'arcaGuardarDatos');
         const btnProbar = boton('Probar la conexión (no emite nada)', 'var(--secondary)', () => conEspera(btnProbar, 'Probando…', async () => {
-            const r = await pedir('probar', { taller: v('arcaTaller') || 'Admin' });
-            const ok = nota('✅ ARCA aceptó la conexión.' + (r.ultima === undefined ? '' : ' Última factura de ese punto de venta: ' + r.ultima + '.'), '#059669');
+            const r = await pedir('probar', {});
+            const ok = nota('✅ ARCA aceptó la conexión. Última factura de ese punto de venta: ' + r.ultima + '.', '#059669');
             ok.id = 'arcaError'; btnProbar.before(ok);
         }), 'arcaProbar');
-        const cargar = (t) => {
-            document.getElementById('arcaTaller').value = t.usuario === 'Admin' ? '' : t.usuario;
-            ['cuit', 'pto', 'condicion', 'razon', 'domicilio', 'iibb', 'inicio'].forEach(k => { document.getElementById('arcaT_' + k).value = t[k]; });
-            document.getElementById('arcaActivo').checked = t.activo;
-        };
+        const d = p.datos || {};
+
         caja.replaceChildren(...[
-            p.ambiente === 'real' ? nota('🔴 Modo real: las facturas valen y quedan registradas en ARCA.', '#b91c1c') : avisoPrueba('prueba'),
-            titulo('Certificado'),
+            p.ambiente === 'real' ? nota('Las facturas salen con tu CUIT, valen y quedan registradas en ARCA.', '#b91c1c') : avisoPrueba('prueba'),
+            titulo('Tu certificado de ARCA'),
             p.vence ? nota('✅ Cargado. Vence el ' + new Date(p.vence).toLocaleDateString('es-AR') + '.', '#059669') : null,
             campo('Tu CUIT', 'arcaMiCuit', { value: p.cuit || '', inputMode: 'numeric', maxLength: 13 }),
             btnPedido,
             ...(p.pedido ? [
-                nota('2. Copiá este texto, pegalo en la página de ARCA y traé el certificado que te da.'),
-                el('textarea', { id: 'arcaCsr', readOnly: true, value: p.pedido, style: area }),
+                nota('2. Llevá este pedido a la página de ARCA:'),
+                el('ol', { style: 'font-size:13px; line-height:1.5; margin:0 0 10px; padding-left:20px; color:var(--gray-600);' }, PASOS[p.ambiente].map(t => el('li', { textContent: t }))),
+                el('textarea', { id: 'arcaCsr', readOnly: true, value: p.pedido, ariaLabel: 'Pedido de certificado', style: area }),
                 boton('📋 Copiar el pedido', 'var(--gray-600)', () => navigator.clipboard.writeText(p.pedido).then(() => showToast('Copiado ✅', '#059669'), () => document.getElementById('arcaCsr').select())),
-                el('textarea', { id: 'arcaCert', placeholder: 'Pegá acá el certificado (-----BEGIN CERTIFICATE-----…)', style: area }), btnCert
+                boton('⬇️ Descargar el pedido', 'var(--gray-600)', () => {
+                    const url = URL.createObjectURL(new Blob([p.pedido], { type: 'application/pkcs10' }));
+                    el('a', { href: url, download: 'mitallerweb.csr' }).click();
+                    setTimeout(() => URL.revokeObjectURL(url), 30000);
+                }, 'arcaBajarCsr'),
+                el('textarea', { id: 'arcaCert', ariaLabel: 'Certificado', placeholder: 'Pegá acá el certificado (-----BEGIN CERTIFICATE-----…) o cargá el archivo', style: area }),
+                archivo, btnCert
             ] : []),
-            titulo('Talleres que pueden facturar'),
-            ...p.talleres.map(t => boton((t.activo ? '🟢 ' : '⚪ ') + t.razon + ' · CUIT ' + t.cuit, 'var(--gray-600)', () => cargar(t))),
-            campo('Número de ingreso del taller (vacío = tu propia cuenta)', 'arcaTaller', { inputMode: 'numeric' }),
-            campo('CUIT del taller', 'arcaT_cuit', { inputMode: 'numeric', maxLength: 13 }),
-            campo('Punto de venta', 'arcaT_pto', { inputMode: 'numeric', value: '1' }),
-            campo('Condición', 'arcaT_condicion', {}, [['monotributo', 'Monotributo (factura C)'], ['inscripto', 'Responsable inscripto (A o B)'], ['exento', 'Exento (factura C)']]),
-            campo('Nombre o razón social', 'arcaT_razon', { maxLength: 120 }),
-            campo('Domicilio comercial', 'arcaT_domicilio', { maxLength: 160 }),
-            campo('Ingresos Brutos', 'arcaT_iibb', { maxLength: 30 }),
-            campo('Inicio de actividades', 'arcaT_inicio', { placeholder: 'dd/mm/aaaa', maxLength: 10 }),
-            el('label', { style: 'display:flex; gap:8px; align-items:center; margin-bottom:10px;' }, [el('input', { id: 'arcaActivo', type: 'checkbox', style: 'width:auto; margin:0;' }), 'Puede facturar']),
-            btnTaller, btnProbar
+            ...(p.vence ? [
+                titulo('Datos de tu taller'),
+                nota('Salen impresos en la factura.'),
+                campo('Punto de venta', 'arcaT_pto', { inputMode: 'numeric', value: d.pto || '1' }),
+                campo('Condición', 'arcaT_condicion', {}, [['monotributo', 'Monotributo (factura C)'], ['inscripto', 'Responsable inscripto (A o B)'], ['exento', 'Exento (factura C)']]),
+                campo('Nombre o razón social', 'arcaT_razon', { maxLength: 120, value: d.razon || '' }),
+                campo('Domicilio comercial', 'arcaT_domicilio', { maxLength: 160, value: d.domicilio || '' }),
+                campo('Ingresos Brutos', 'arcaT_iibb', { maxLength: 30, value: d.iibb || '' }),
+                campo('Inicio de actividades', 'arcaT_inicio', { placeholder: 'dd/mm/aaaa', maxLength: 10, value: d.inicio || '' }),
+                btnDatos, p.datos ? btnProbar : null
+            ] : []),
+            ...(h ? habilitados(caja, h) : [])
         ].filter(Boolean));
+        if (p.vence && d.condicion) document.getElementById('arcaT_condicion').value = d.condicion;
+    }
+
+    // Solo el administrador: a qué talleres les aparece la facturación.
+    function habilitados(caja, h) {
+        const cambiar = async (wa, activo) => {
+            const ruta = 'usuarios_registrados/' + wa;
+            if (activo && !(await db.ref(ruta).once('value')).exists()) throw new Error('No hay ningún taller con ese número.');
+            await pedir('habilitar', { taller: wa, activo: activo });
+            // Marca para que la app muestre el botón. El permiso de verdad lo controla el servidor.
+            if (activo || (await db.ref(ruta).once('value')).exists()) await db.ref(ruta + '/arca').set(activo ? true : null);
+            await recargar(caja);
+        };
+        const btn = boton('Habilitar taller', '#0f766e', () => conEspera(btn, 'Guardando…', () => {
+            const wa = v('arcaTaller').replace(/\D/g, '');
+            if (!wa) throw new Error('Poné el número del taller.');
+            return cambiar(wa, true);
+        }), 'arcaHabilitar');
+        return [
+            titulo('Talleres habilitados'),
+            nota('Les aparece la facturación y cada uno carga su propio CUIT y certificado. Esto lo ves solo vos.'),
+            ...h.talleres.map(wa => {
+                const b = boton('Quitar ' + wa, 'var(--gray-600)', () => {
+                    if (confirm('¿Quitarle la facturación a ' + wa + '? Sus facturas ya hechas siguen siendo válidas en ARCA.')) conEspera(b, 'Quitando…', () => cambiar(wa, false));
+                });
+                return b;
+            }),
+            campo('Número de ingreso del taller', 'arcaTaller', { inputMode: 'numeric' }),
+            btn
+        ];
     }
 
     window._abrirFacturar = abrirFacturar;

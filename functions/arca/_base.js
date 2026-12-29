@@ -9,11 +9,14 @@ export class Aviso extends Error {
 export const ambienteDe = (env) => (env.ARCA_REAL === "si" ? "real" : "prueba");
 
 const TABLAS = [
-  `CREATE TABLE IF NOT EXISTS arca_certificados (ambiente TEXT PRIMARY KEY, cuit TEXT, llave TEXT, cert TEXT, vence INTEGER,
-    cuit_nuevo TEXT, llave_nueva TEXT, publica_nueva TEXT, csr_nuevo TEXT, acceso TEXT, acceso_vence INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS arca_certs (ambiente TEXT NOT NULL, usuario TEXT NOT NULL, cuit TEXT, llave TEXT, cert TEXT, vence INTEGER,
+    cuit_nuevo TEXT, llave_nueva TEXT, publica_nueva TEXT, csr_nuevo TEXT, acceso TEXT, acceso_vence INTEGER,
+    PRIMARY KEY (ambiente, usuario))`,
+  // Talleres a los que el administrador les habilitó la facturación.
+  `CREATE TABLE IF NOT EXISTS arca_habilitados (usuario TEXT PRIMARY KEY)`,
   `CREATE TABLE IF NOT EXISTS arca_talleres (ambiente TEXT NOT NULL, usuario TEXT NOT NULL, cuit TEXT NOT NULL, pto INTEGER NOT NULL,
     condicion TEXT NOT NULL, razon TEXT NOT NULL, domicilio TEXT NOT NULL, iibb TEXT NOT NULL, inicio TEXT NOT NULL,
-    activo INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ambiente, usuario))`,
+    PRIMARY KEY (ambiente, usuario))`,
   `CREATE TABLE IF NOT EXISTS arca_comprobantes (id INTEGER PRIMARY KEY AUTOINCREMENT, ambiente TEXT NOT NULL, usuario TEXT NOT NULL,
     orden TEXT NOT NULL, asociada INTEGER, cuit TEXT NOT NULL, pto INTEGER NOT NULL, tipo INTEGER NOT NULL, numero INTEGER NOT NULL,
     estado TEXT NOT NULL, creada INTEGER NOT NULL, fecha TEXT NOT NULL, concepto INTEGER NOT NULL, importe INTEGER NOT NULL,

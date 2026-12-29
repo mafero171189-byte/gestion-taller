@@ -1,6 +1,7 @@
 // POST /arca/<accion> — facturación electrónica con ARCA. Todo pide la sesión de Mi Taller Web.
-// Acciones del administrador: panel, pedido, certificado, taller, probar.
-// Acciones del taller (solo si el administrador lo activó): orden, facturar, anular.
+// Cada taller factura con su CUIT y su propio certificado de ARCA.
+// Acciones del administrador: habilitados, habilitar.
+// Acciones del taller habilitado: panel, pedido, certificado, datos, probar, orden, facturar, anular.
 import { crearPedido, leerCertificado } from "./_firma.js";
 import { ErrorArca, consultar, estadoServidor, pedirAcceso, solicitarCAE, ultimoNumero } from "./_arca.js";
 import { Aviso, ambienteDe, cifrar, controlarSesion, cuitValido, descifrar, prepararTablas } from "./_base.js";
@@ -16,26 +17,27 @@ const TOPE_SIN_IDENTIFICAR = 1000000000;   // $10.000.000 en centavos (RG 5700/2
 const NOTA = { 1: 3, 6: 8, 11: 13 };       // factura -> su nota de crédito
 const CONDICIONES = [1, 4, 5, 6, 13, 16];  // condición de IVA del cliente, con los códigos de ARCA
 
-const certDe = (env, amb) => env.DB.prepare("SELECT * FROM arca_certificados WHERE ambiente = ?").bind(amb).first();
+const certDe = (env, amb, usuario) => env.DB.prepare("SELECT * FROM arca_certs WHERE ambiente = ? AND usuario = ?").bind(amb, usuario).first();
+const datosDe = (env, amb, usuario) => env.DB.prepare("SELECT * FROM arca_talleres WHERE ambiente = ? AND usuario = ?").bind(amb, usuario).first();
 
-// Permiso de acceso guardado; si venció, pide otro.
-async function accesoArca(env, amb) {
-  const c = await certDe(env, amb);
+// Permiso de acceso guardado del taller; si venció, pide otro. Devuelve también su CUIT.
+async function accesoArca(env, amb, usuario) {
+  const c = await certDe(env, amb, usuario);
   if (!c || !c.cert) throw new Aviso("Todavía no está cargado el certificado de ARCA.", 409);
   if (c.vence < Date.now()) throw new Aviso("El certificado de ARCA está vencido. Hay que sacar uno nuevo.", 409);
-  if (c.acceso && c.acceso_vence > Date.now() + 300000) return JSON.parse(await descifrar(env, c.acceso));
+  if (c.acceso && c.acceso_vence > Date.now() + 300000) return { ...JSON.parse(await descifrar(env, c.acceso)), cuit: c.cuit };
   let a;
   try { a = await pedirAcceso(amb, await descifrar(env, c.llave), c.cert); }
   catch (e) {
     if (!/ya posee un TA/i.test(e.falla || "")) throw e;
     // Otro pedido lo sacó recién: se usa ese.
-    const otro = await certDe(env, amb);
-    if (otro.acceso && otro.acceso_vence > Date.now()) return JSON.parse(await descifrar(env, otro.acceso));
+    const otro = await certDe(env, amb, usuario);
+    if (otro.acceso && otro.acceso_vence > Date.now()) return { ...JSON.parse(await descifrar(env, otro.acceso)), cuit: c.cuit };
     throw new Aviso("ARCA pide esperar unos 10 minutos antes de volver a conectarse.", 503);
   }
-  await env.DB.prepare("UPDATE arca_certificados SET acceso = ?, acceso_vence = ? WHERE ambiente = ?")
-    .bind(await cifrar(env, JSON.stringify({ token: a.token, sign: a.sign })), a.vence, amb).run();
-  return a;
+  await env.DB.prepare("UPDATE arca_certs SET acceso = ?, acceso_vence = ? WHERE ambiente = ? AND usuario = ?")
+    .bind(await cifrar(env, JSON.stringify({ token: a.token, sign: a.sign })), a.vence, amb, usuario).run();
+  return { ...a, cuit: c.cuit };
 }
 
 // ── Comprobantes ──
@@ -95,9 +97,14 @@ const publico = (f) => f && {
   anulada: !!f.anulada, nota: !!f.asociada, asociada: f.asociada,
 };
 
-async function tallerActivo(env, amb, usuario) {
-  const t = await env.DB.prepare("SELECT * FROM arca_talleres WHERE ambiente = ? AND usuario = ? AND activo = 1").bind(amb, usuario).first();
-  if (!t) throw new Aviso("La facturación no está activada en este taller.", 403);
+async function controlarHabilitado(env, usuario) {
+  if (usuario === "Admin") return;
+  const h = await env.DB.prepare("SELECT 1 AS si FROM arca_habilitados WHERE usuario = ?").bind(usuario).first();
+  if (!h) throw new Aviso("La facturación no está habilitada en este taller.", 403);
+}
+async function datosCompletos(env, amb, usuario) {
+  const t = await datosDe(env, amb, usuario);
+  if (!t) throw new Aviso("Primero completá los datos de tu taller en Configuración > Facturación ARCA.", 409);
   return t;
 }
 const facturaVigente = (env, amb, usuario, orden) =>
@@ -106,14 +113,15 @@ const facturaVigente = (env, amb, usuario, orden) =>
 
 const TALLER = {
   async orden(env, amb, usuario, q) {
-    const t = await tallerActivo(env, amb, usuario);
+    const [t, c] = await Promise.all([datosDe(env, amb, usuario), certDe(env, amb, usuario)]);
+    if (!t || !c || !c.cert) return { falta: true };
     const { results } = await env.DB.prepare("SELECT * FROM arca_comprobantes WHERE ambiente = ? AND usuario = ? AND orden = ? ORDER BY id")
       .bind(amb, usuario, ordenDe(q)).all();
     return { ambiente: amb, condicion: t.condicion, comprobantes: results.map(publico) };
   },
 
   async facturar(env, amb, usuario, q) {
-    const t = await tallerActivo(env, amb, usuario);
+    const t = await datosCompletos(env, amb, usuario);
     const orden = ordenDe(q);
     const importe = Math.round(Number(q.importe) * 100);
     if (!(importe > 0) || importe > 1e13) throw new Aviso("El importe no es válido.");
@@ -129,7 +137,7 @@ const TALLER = {
     const inscripto = t.condicion === "inscripto";
     const tipo = !inscripto ? 11 : [1, 6, 13, 16].includes(cond) ? 1 : 6;
     const neto = inscripto ? Math.round(importe * 100 / 121) : importe;
-    const acceso = await accesoArca(env, amb);
+    const acceso = await accesoArca(env, amb, usuario);
     const previa = await facturaVigente(env, amb, usuario, orden);
     if (previa) {
       if (previa.estado === "ok") return { comprobante: publico(previa), repetida: true };
@@ -137,7 +145,7 @@ const TALLER = {
       if (r) return { comprobante: publico(r), repetida: true };
     }
     const f = await emitir(env, amb, acceso, {
-      usuario, orden, cuit: t.cuit, pto: t.pto, tipo, concepto: q.venta ? 1 : 3, importe, neto, iva: importe - neto,
+      usuario, orden, cuit: acceso.cuit, pto: t.pto, tipo, concepto: q.venta ? 1 : 3, importe, neto, iva: importe - neto,
       doc_tipo: !doc ? 99 : doc.length === 11 ? 80 : 96, doc_nro: doc || "0", cond_iva: cond,
       cliente: texto(q.cliente, 120), detalle,
       emisor: JSON.stringify({ razon: t.razon, domicilio: t.domicilio, iibb: t.iibb, inicio: t.inicio, condicion: t.condicion }),
@@ -147,10 +155,10 @@ const TALLER = {
 
   // Una factura no se borra: se anula con una nota de crédito por el total.
   async anular(env, amb, usuario, q) {
-    await tallerActivo(env, amb, usuario);
     const f = await fila(env, Number(q.id) || 0);
     if (!f || f.ambiente !== amb || f.usuario !== usuario || f.asociada || f.estado !== "ok") throw new Aviso("No se encontró la factura.", 404);
-    const acceso = await accesoArca(env, amb);
+    const acceso = await accesoArca(env, amb, usuario);
+    if (acceso.cuit !== f.cuit) throw new Aviso("Esa factura se hizo con otro CUIT. Hay que anularla con el certificado de ese CUIT.", 409);
     const previa = await env.DB.prepare("SELECT * FROM arca_comprobantes WHERE asociada = ?").bind(f.id).first();
     if (previa) {
       if (previa.estado === "ok") return { comprobante: publico(previa), repetida: true };
@@ -171,65 +179,77 @@ function ordenDe(q) {
   return o;
 }
 
-const ADMIN = {
-  async panel(env, amb) {
-    const c = await certDe(env, amb);
-    const { results } = await env.DB.prepare("SELECT * FROM arca_talleres WHERE ambiente = ? ORDER BY razon").bind(amb).all();
+Object.assign(TALLER, {
+  async panel(env, amb, usuario) {
+    const [c, t] = await Promise.all([certDe(env, amb, usuario), datosDe(env, amb, usuario)]);
     return {
-      ambiente: amb, cuit: c && (c.cuit || c.cuit_nuevo), vence: (c && c.cert && c.vence) || null, pedido: (c && c.csr_nuevo) || null,
-      talleres: results.map(({ ambiente, ...t }) => ({ ...t, activo: !!t.activo })),
+      ambiente: amb, cuit: (c && (c.cuit_nuevo || c.cuit)) || null, vence: (c && c.cert && c.vence) || null, pedido: (c && c.csr_nuevo) || null,
+      datos: t && { pto: t.pto, condicion: t.condicion, razon: t.razon, domicilio: t.domicilio, iibb: t.iibb, inicio: t.inicio },
     };
   },
 
-  async pedido(env, amb, q) {
+  async pedido(env, amb, usuario, q) {
     const cuit = soloNumeros(q.cuit);
     if (!cuitValido(cuit)) throw new Aviso("El CUIT no es válido.");
-    const p = await crearPedido({ cuit, nombre: texto(q.nombre, 60) || "Mi Taller Web", alias: "mitallerweb" });
+    const p = await crearPedido({ cuit, nombre: "Mi Taller Web", alias: "mitallerweb" });
     // El certificado en uso, si hay, sigue andando hasta que se cargue el nuevo.
-    await env.DB.prepare("INSERT INTO arca_certificados (ambiente, cuit_nuevo, llave_nueva, publica_nueva, csr_nuevo) VALUES (?1, ?2, ?3, ?4, ?5) " +
-      "ON CONFLICT(ambiente) DO UPDATE SET cuit_nuevo = ?2, llave_nueva = ?3, publica_nueva = ?4, csr_nuevo = ?5")
-      .bind(amb, cuit, await cifrar(env, p.llave), p.publica, p.csr).run();
+    await env.DB.prepare("INSERT INTO arca_certs (ambiente, usuario, cuit_nuevo, llave_nueva, publica_nueva, csr_nuevo) VALUES (?1, ?2, ?3, ?4, ?5, ?6) " +
+      "ON CONFLICT(ambiente, usuario) DO UPDATE SET cuit_nuevo = ?3, llave_nueva = ?4, publica_nueva = ?5, csr_nuevo = ?6")
+      .bind(amb, usuario, cuit, await cifrar(env, p.llave), p.publica, p.csr).run();
     return { pedido: p.csr };
   },
 
-  async certificado(env, amb, q) {
-    const c = await certDe(env, amb);
+  async certificado(env, amb, usuario, q) {
+    const c = await certDe(env, amb, usuario);
     if (!c || !c.llave_nueva) throw new Aviso("Primero creá el pedido de certificado.", 409);
     let datos;
     try { datos = leerCertificado(q.certificado); }
     catch { throw new Aviso("Eso no parece un certificado. Tiene que empezar con BEGIN CERTIFICATE."); }
     if (datos.publica !== c.publica_nueva) throw new Aviso("Ese certificado no corresponde al último pedido que creaste acá.");
     if (datos.vence < Date.now()) throw new Aviso("Ese certificado está vencido.");
-    await env.DB.prepare("UPDATE arca_certificados SET cuit = cuit_nuevo, llave = llave_nueva, cert = ?, vence = ?, cuit_nuevo = NULL, " +
-      "llave_nueva = NULL, publica_nueva = NULL, csr_nuevo = NULL, acceso = NULL, acceso_vence = NULL WHERE ambiente = ?")
-      .bind(String(q.certificado).trim(), datos.vence, amb).run();
+    await env.DB.prepare("UPDATE arca_certs SET cuit = cuit_nuevo, llave = llave_nueva, cert = ?, vence = ?, cuit_nuevo = NULL, " +
+      "llave_nueva = NULL, publica_nueva = NULL, csr_nuevo = NULL, acceso = NULL, acceso_vence = NULL WHERE ambiente = ? AND usuario = ?")
+      .bind(String(q.certificado).trim(), datos.vence, amb, usuario).run();
     return { vence: datos.vence };
   },
 
-  async taller(env, amb, q) {
-    const usuario = String(q.taller || "");
-    if (usuario !== "Admin" && !/^\d{6,20}$/.test(usuario)) throw new Aviso("El taller se identifica con su número de WhatsApp de ingreso.");
-    const cuit = soloNumeros(q.cuit), pto = Number(q.pto);
-    if (!cuitValido(cuit)) throw new Aviso("El CUIT del taller no es válido.");
+  async datos(env, amb, usuario, q) {
+    const c = await certDe(env, amb, usuario);
+    if (!c || !c.cert) throw new Aviso("Primero cargá el certificado.", 409);
+    const pto = Number(q.pto);
     if (!Number.isInteger(pto) || pto < 1 || pto > 99998) throw new Aviso("El punto de venta no es válido.");
     if (!["monotributo", "inscripto", "exento"].includes(q.condicion)) throw new Aviso("Elegí la condición del taller.");
     const razon = texto(q.razon, 120), domicilio = texto(q.domicilio, 160);
     if (!razon || !domicilio) throw new Aviso("Completá el nombre y el domicilio del taller.");
-    await env.DB.prepare("INSERT INTO arca_talleres (ambiente, usuario, cuit, pto, condicion, razon, domicilio, iibb, inicio, activo) " +
-      "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) ON CONFLICT(ambiente, usuario) DO UPDATE SET cuit = ?3, pto = ?4, condicion = ?5, " +
-      "razon = ?6, domicilio = ?7, iibb = ?8, inicio = ?9, activo = ?10")
-      .bind(amb, usuario, cuit, pto, q.condicion, razon, domicilio, texto(q.iibb, 30), texto(q.inicio, 10), q.activo ? 1 : 0).run();
+    await env.DB.prepare("INSERT INTO arca_talleres (ambiente, usuario, cuit, pto, condicion, razon, domicilio, iibb, inicio) " +
+      "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) ON CONFLICT(ambiente, usuario) DO UPDATE SET cuit = ?3, pto = ?4, condicion = ?5, " +
+      "razon = ?6, domicilio = ?7, iibb = ?8, inicio = ?9")
+      .bind(amb, usuario, c.cuit, pto, q.condicion, razon, domicilio, texto(q.iibb, 30), texto(q.inicio, 10)).run();
     return { ok: true };
   },
 
   // Controla toda la cadena sin emitir nada.
-  async probar(env, amb, q) {
+  async probar(env, amb, usuario) {
     if (!(await estadoServidor(amb))) throw new Aviso("ARCA informa que su sistema está caído. Probá más tarde.", 503);
-    const acceso = await accesoArca(env, amb);
-    const t = await env.DB.prepare("SELECT * FROM arca_talleres WHERE ambiente = ? AND usuario = ?").bind(amb, String(q.taller || "")).first();
-    if (!t) return { ok: true };
+    const t = await datosCompletos(env, amb, usuario);
+    const acceso = await accesoArca(env, amb, usuario);
     const tipo = t.condicion === "inscripto" ? 6 : 11;
-    return { ok: true, ultima: await ultimoNumero(amb, acceso, { cuit: t.cuit, pto: t.pto, tipo }) };
+    return { ok: true, ultima: await ultimoNumero(amb, acceso, { cuit: acceso.cuit, pto: t.pto, tipo }) };
+  },
+});
+
+// El administrador solo decide a quién le aparece. No ve ni toca los datos fiscales de los talleres.
+const ADMIN = {
+  async habilitados(env) {
+    const { results } = await env.DB.prepare("SELECT usuario FROM arca_habilitados ORDER BY usuario").all();
+    return { talleres: results.map((t) => t.usuario) };
+  },
+  async habilitar(env, amb, q) {
+    const taller = String(q.taller || "");
+    if (!/^\d{6,20}$/.test(taller)) throw new Aviso("El taller se identifica con su número de WhatsApp de ingreso.");
+    await env.DB.prepare(q.activo ? "INSERT OR IGNORE INTO arca_habilitados (usuario) VALUES (?)" : "DELETE FROM arca_habilitados WHERE usuario = ?")
+      .bind(taller).run();
+    return { ok: true };
   },
 };
 
@@ -244,6 +264,7 @@ export async function onRequestPost({ request, env, params }) {
     const usuario = String(q.usuario || "");
     await controlarSesion(request, env, usuario, admin);
     await prepararTablas(env);
+    if (!admin) await controlarHabilitado(env, usuario);
     const amb = ambienteDe(env);
     return json(await (admin ? ADMIN[accion](env, amb, q) : TALLER[accion](env, amb, usuario, q)));
   } catch (e) {

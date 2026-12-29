@@ -3652,10 +3652,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <button type="button" class="cf-btn-save" onclick="guardarCuentaSeguridad()">💾 GUARDAR CAMBIOS</button>
       </div>
 
-      <!-- FACTURACIÓN ARCA (solo admin) -->
+      <!-- FACTURACIÓN ARCA (admin y talleres habilitados) -->
       <div class="pf-card" id="cfArcaCard" style="display:none;">
        <div class="pf-card-title">🧾 Facturación ARCA</div>
-       <p class="pf-note" style="margin-top:0;">Certificado y talleres que pueden hacer facturas.</p>
+       <p class="pf-note" style="margin-top:0;">Cargá tu certificado de ARCA y los datos que salen en tus facturas.</p>
        <button type="button" class="cf-btn-save" onclick="abrirPanelArca()">ABRIR</button>
       </div>
 
@@ -6335,7 +6335,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     }
 
     // Factura electrónica de ARCA: el código está en facturar.js. Solo la ven los talleres
-    // de Argentina que el administrador activó (campo "arca" del perfil).
+    // de Argentina que el administrador habilitó (campo "arca" del perfil). Cada uno usa su certificado.
     function abrirFacturar(r, conf) {
         _cargarScriptExterno('facturar.js').then(() => window._abrirFacturar(r, conf))
             .catch(() => showToast('No se pudo abrir la factura. Revisá tu internet.', '#dc2626', 3000));
@@ -11130,7 +11130,11 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function abrirConfiguracion() {
         const cardVk = document.getElementById('cfVkCard');
         if (cardVk) cardVk.style.display = (typeof isUserAdmin !== 'undefined' && isUserAdmin) ? 'block' : 'none';
-        document.getElementById('cfArcaCard').style.display = isUserAdmin ? 'block' : 'none';
+        const cardArca = document.getElementById('cfArcaCard');
+        cardArca.style.display = isUserAdmin ? 'block' : 'none';
+        if (!isUserAdmin) db.ref(fbPathPerfil() + '/arca').once('value', snap => {
+            cardArca.style.display = snap.val() === true ? 'block' : 'none';
+        });
         toggleVkCard(false);
         const inputEmail = document.getElementById('confEmailRecuperacion');
         const notaEmail = document.getElementById('notaEmailRecuperacion');
