@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const { minify } = require('terser');
 const OUT = 'dist';
-const IGNORE = new Set(['node_modules', '.git', OUT, 'build.js', 'package.json', 'package-lock.json', '.github', 'README.md', 'functions', 'demo-src']);
+const IGNORE = new Set(['node_modules', '.git', OUT, 'build.js', 'package.json', 'package-lock.json', '.github', 'README.md', 'functions', 'demo-src', 'pruebas']);
 // Archivos internos que nunca se publican, estén en la carpeta que estén.
 const INTERNO = /\.(sql|md|toml|env|sh|log|bak)$/i;
 const esInterno = (f) => IGNORE.has(f) || INTERNO.test(f) || (f.startsWith('.') && f !== '.well-known');

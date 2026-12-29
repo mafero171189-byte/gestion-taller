@@ -1,0 +1,11 @@
+{
+  "database": { "rules": "reglas-de-prueba.json" },
+  "emulators": {
+    "auth": { "host": "127.0.0.1", "port": 9099 },
+    "database": { "host": "127.0.0.1", "port": 9000 },
+    "ui": { "enabled": false },
+    "hub": { "host": "127.0.0.1" },
+    "logging": { "host": "127.0.0.1" },
+    "singleProjectMode": true
+  }
+}
