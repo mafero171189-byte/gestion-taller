@@ -246,6 +246,7 @@
         <li><b>Repuestos de tu stock:</b> podés buscarlos ahí mismo para agregarlos.</li>
         <li><b>Descuento y vencimiento:</b> son opcionales. Con 💵 aclarás que el descuento es por pago en efectivo.</li>
         <li><b>Enviarlo:</b> tocá <b>🖨️ PDF</b> y después <b>📲 Enviar por WhatsApp</b>.</li>
+        <li><b>Fichas o lista:</b> en la computadora podés ver los presupuestos en fichas o uno por renglón, con los botones de arriba.</li>
         </ul>
         <h4>Respuesta del cliente</h4>
         <ul>
@@ -289,6 +290,7 @@
         <li><b>Aviso de poco stock:</b> tocá la 🔔 de arriba para poner una cantidad mínima para todos, o <b>⋮</b> y <b>🔔 Alerta de poco stock</b> para un solo artículo. Lo que falta se ve en rojo.</li>
         <li><b>Ver solo lo que falta:</b> tocá <b>⚠️ Poco stock</b>, arriba de la lista. Tocalo de nuevo para ver todo.</li>
         <li><b>Ordenar la lista:</b> tocá <b>Ordenar</b> y elegí por nombre, cantidad, precio o costo.</li>
+        <li><b>Fichas o lista:</b> en la computadora, con los botones de arriba elegís ver los artículos en fichas o uno debajo del otro. Queda guardado en ese equipo.</li>
         <li><b>Borrar un artículo:</b> tocá <b>⋮</b> y elegí <b>🗑️ Borrar</b>.</li>
         <li><b>Si quedó en negativo:</b> corregí la cantidad con <b>⋮</b> y <b>✏️ Editar</b>.</li>
         </ul>

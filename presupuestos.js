@@ -183,56 +183,34 @@ function renderListaPresupuestos() {
         const descMontoCarta = parseFloat(p.descuentoMonto) || 0;
         const total = descMontoCarta > 0 ? Math.max(0, totalBruto - descMontoCarta) : totalBruto;
         const tieneDescCarta = descMontoCarta > 0 && totalBruto > 0;
-        const estadoColor = p.estado === 'Aprobado' ? '#059669' : p.estado === 'Rechazado' ? '#dc2626' : '#d97706';
-        const estadoBg = p.estado === 'Aprobado' ? '#d1fae5' : p.estado === 'Rechazado' ? '#fee2e2' : '#fef3c7';
+        const estado = ['Aprobado', 'Rechazado'].includes(p.estado) ? p.estado : 'Pendiente';
         // Etiqueta del descuento: tipo + si es por efectivo
-        const dLabelCarta = p.descuentoTipo === '%'
-            ? `🏷️ -${p.descuentoValor || ''}%${p.descuentoEfectivo ? ' 💵' : ''}`
-            : `🏷️ -${fmt.format(descMontoCarta)}${p.descuentoEfectivo ? ' 💵' : ''}`;
-        const precioHtml = tieneDescCarta
-            ? `<div style="margin-bottom:10px;">
-                <span style="font-size:13px; color:var(--slate-400); text-decoration:line-through; font-weight:600;">${fmt.format(totalBruto)}</span>
-                <span style="font-size:11px; background:var(--red-50); color:var(--danger); border:1px solid var(--red-300); border-radius:6px; padding:2px 7px; font-weight:700; margin-left:6px;">${dLabelCarta}</span>
-                <div style="font-size:17px; font-weight:900; color:var(--green-600); margin-top:2px;">${fmt.format(total)}</div>
-               </div>`
-            : `<div style="font-size:15px; font-weight:800; color:var(--secondary); margin-bottom:10px;">${fmt.format(total)}</div>`;
-        return `<div style="background:white; border:1.5px solid var(--slate-200); border-radius:12px; padding:14px 16px; margin-bottom:10px; box-shadow:0 2px 6px rgba(0,0,0,0.05);">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-                <div>
-                    <span style="font-size:13px; color:var(--gray-600); font-weight:600;">N° ${p.nro || '-'}</span>
-                    <span style="margin:0 8px; color:var(--slate-200);">|</span>
-                    <span style="font-size:13px; color:var(--slate-400);">${p.fecha || ''}</span>
-                    ${(function(){ if(!p.vencimiento) return ''; const hoy = new Date(); hoy.setHours(0,0,0,0); const venc = new Date(p.vencimiento + 'T00:00:00'); const diff = Math.ceil((venc - hoy) / 86400000); if(diff < 0) return '<span style="background:var(--red-100); color:var(--danger); font-size:10px; font-weight:800; padding:2px 7px; border-radius:10px; margin-left:6px;">⏰ VENCIDO</span>'; if(diff === 0) return '<span style="background:var(--amber-100); color:var(--amber-800); font-size:10px; font-weight:800; padding:2px 7px; border-radius:10px; margin-left:6px;">⏰ VENCE HOY</span>'; if(diff <= 3) return `<span style="background:var(--amber-100); color:var(--amber-800); font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; margin-left:6px;">⏰ Vence en ${diff}d</span>`; return `<span style="font-size:11px; color:var(--slate-400); margin-left:6px;">Válido hasta ${venc.toLocaleDateString(_localeActual)}</span>`; })()}
-                </div>
-                <span style="background:${estadoBg}; color:${estadoColor}; font-size:11px; font-weight:800; padding:3px 10px; border-radius:20px;">${p.estado || 'Pendiente'}</span>
-            </div>
-            ${(function(){
-                // Fecha en que el presupuesto fue aprobado o rechazado
-                const est = p.estado || 'Pendiente';
-                if (est === 'Pendiente' || !p.respuestaClienteFecha) return '';
-                const f = new Date(p.respuestaClienteFecha);
-                if (isNaN(f.getTime())) return '';
-                const cuando = f.toLocaleDateString(_localeActual) + ' ' + f.toLocaleTimeString(_localeActual, {hour:'2-digit', minute:'2-digit'});
-                const quien = p.respuestaOrigen === 'taller' ? 'en el taller' : 'por el cliente';
-                const icono = est === 'Aprobado' ? '✅' : '❌';
-                return `<div style="font-size:11.5px; color:${estadoColor}; font-weight:700; margin-bottom:8px;">${icono} ${est} ${quien} el ${cuando}</div>`;
-            })()}
-            <div style="font-size:16px; font-weight:800; color:var(--gray-900); margin-bottom:2px;">👤 ${p.cliente || '-'}</div>
-            <div style="font-size:13px; color:var(--gray-600); margin-bottom:10px;">📱 ${[p.equipo, p.marca, p.modelo].filter(Boolean).join(' ') || '-'}</div>
-            ${precioHtml}
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
-                <button data-pres-action="editar" data-pres-id="${p.id}" style="background:var(--secondary); color:white; border:none; border-radius:8px; padding:8px 14px; font-size:12px; font-weight:700; cursor:pointer;">✏️ EDITAR</button>
-                <button data-pres-action="pdf" data-pres-id="${p.id}" style="background:var(--purple-600); color:white; border:none; border-radius:8px; padding:8px 14px; font-size:12px; font-weight:700; cursor:pointer;">🖨️ PDF</button>
-                ${p.estado === 'Aprobado' ? `<button data-pres-action="crear-orden" data-pres-id="${p.id}" style="background:linear-gradient(135deg,var(--green-600),var(--green-750)); color:white; border:none; border-radius:8px; padding:8px 14px; font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 2px 8px rgba(5,150,105,0.3);">▶ CREAR ORDEN</button>` : ''}
-            </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-                <select data-pres-estado="${p.id}" style="flex:0 0 auto; max-width:180px; border:none; border-radius:20px; padding:8px 14px; font-size:13px; font-weight:800; cursor:pointer; appearance:none; -webkit-appearance:none; background:${(p.estado||'Pendiente')==='Aprobado' ? 'linear-gradient(135deg,var(--green-600),var(--green-750))' : (p.estado||'Pendiente')==='Rechazado' ? 'linear-gradient(135deg,var(--danger),var(--red-700))' : 'linear-gradient(135deg,var(--warning),var(--amber-700))'}; color:white; text-align:center;">
-                    <option value="Pendiente" ${(p.estado||'Pendiente')==='Pendiente'?'selected':''} style="color:var(--amber-800); background:var(--amber-100);">🕐 Pendiente</option>
-                    <option value="Aprobado" ${p.estado==='Aprobado'?'selected':''} style="color:var(--green-800); background:var(--green-100);">✅ Aprobado</option>
-                    <option value="Rechazado" ${p.estado==='Rechazado'?'selected':''} style="color:var(--red-800); background:var(--red-100);">❌ Rechazado</option>
-                </select>
-                <button data-pres-action="eliminar" data-pres-id="${p.id}" style="background:var(--red-100); color:var(--danger); border:none; border-radius:8px; padding:7px 10px; font-size:14px; cursor:pointer; flex-shrink:0; width:36px; height:36px; display:flex; align-items:center; justify-content:center;">🗑️</button>
-            </div>
+        const descuento = (p.descuentoTipo === '%' ? `-${escaparHTML(p.descuentoValor || '')}%` : `-${fmt.format(descMontoCarta)}`) + (p.descuentoEfectivo ? ' 💵' : '');
+        const datos = [`N° ${escaparHTML(p.nro || '-')}`, escaparHTML(p.fecha || '')];
+        if (p.vencimiento) {
+            const hoy = new Date(); hoy.setHours(0,0,0,0);
+            const venc = new Date(p.vencimiento + 'T00:00:00');
+            const faltan = Math.round((venc - hoy) / 86400000);
+            datos.push(faltan < 0 ? '<b class="vencido">⏰ Vencido</b>'
+                : faltan === 0 ? '<b>⏰ Vence hoy</b>'
+                : faltan <= 3 ? `<b>⏰ Vence en ${faltan}d</b>`
+                : `Válido hasta ${venc.toLocaleDateString(_localeActual)}`);
+        }
+        // Cuándo y quién lo aprobó o rechazó
+        let respuesta = '';
+        const f = new Date(p.respuestaClienteFecha);
+        if (estado !== 'Pendiente' && p.respuestaClienteFecha && !isNaN(f.getTime())) {
+            respuesta = `<div class="pres-respuesta">${estado} ${p.respuestaOrigen === 'taller' ? 'en el taller' : 'por el cliente'} el ${f.toLocaleDateString(_localeActual)} ${f.toLocaleTimeString(_localeActual, {hour:'2-digit', minute:'2-digit'})}</div>`;
+        }
+        const boton = (accion, titulo, texto, clase = '') => `<button type="button" data-pres-action="${accion}" data-pres-id="${p.id}" class="${clase}" title="${titulo}" aria-label="${titulo}">${texto}</button>`;
+        const opcion = (valor, icono) => `<option value="${valor}"${estado === valor ? ' selected' : ''}>${icono} ${valor}</option>`;
+        return `<div class="pres-item ${estado.toLowerCase()}">
+            <div class="pres-datos">${datos.filter(Boolean).map(d => `<span>${d}</span>`).join(' ')}</div>
+            <div class="pres-quien"><b>${escaparHTML(p.cliente || '-')}</b><div>${escaparHTML([p.equipo, p.marca, p.modelo].filter(Boolean).join(' ') || '-')}</div>${respuesta}</div>
+            <div class="pres-total">${fmt.format(total)}${tieneDescCarta ? `<div><s>${fmt.format(totalBruto)}</s> ${descuento}</div>` : ''}</div>
+            <select data-pres-estado="${p.id}" aria-label="Estado del presupuesto">${opcion('Pendiente', '🕐')}${opcion('Aprobado', '✅')}${opcion('Rechazado', '❌')}</select>
+            ${estado === 'Aprobado' ? boton('crear-orden', 'Crear la orden', '▶ CREAR ORDEN', 'crear') : ''}
+            <div class="pres-btns">${boton('editar', 'Editar', '✏️')}${boton('pdf', 'PDF', '🖨️ PDF')}${boton('eliminar', 'Eliminar', '🗑️')}</div>
         </div>`;
     }).join('');
 }
@@ -1042,6 +1020,54 @@ function _getPresMarcastParaEquipo(equipo) {
             background-color: var(--navy-900) !important;
             border-color: var(--navy-850) !important;
         }
+        /* Lista: una ficha chica por presupuesto; en pantallas anchas también puede ir en renglones */
+        .pres-barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+        #lista-presupuestos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 10px; font-family: 'Outfit', sans-serif; }
+        #lista-presupuestos > p { grid-column: 1 / -1; }
+        .pres-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'quien quien total' 'datos datos datos' 'estado btns btns' 'crear crear crear'; gap: 4px 10px; align-items: center; align-content: start; padding: 11px 8px 7px 14px; background: white; border: 1px solid var(--gray-200); border-radius: 14px; }
+        .pres-datos { grid-area: datos; font-size: 12px; color: var(--gray-600); }
+        .pres-datos span { display: inline-block; }
+        .pres-datos span + span::before { content: '· '; }
+        .pres-datos b { color: #b45309; }
+        .pres-datos .vencido { color: #dc2626; }
+        .pres-quien { grid-area: quien; align-self: start; font-size: 13px; color: var(--gray-600); overflow-wrap: anywhere; }
+        .pres-quien b { font-size: 15px; color: var(--gray-900); }
+        .pres-respuesta { font-size: 12px; font-weight: 700; color: #047857; }
+        .rechazado .pres-respuesta { color: #dc2626; }
+        .pres-total { grid-area: total; align-self: start; padding-right: 6px; font-size: 15px; font-weight: 800; text-align: right; white-space: nowrap; color: var(--gray-900); }
+        .pres-total div { font-size: 11px; font-weight: 600; color: var(--gray-600); }
+        .pres-item select { grid-area: estado; justify-self: start; width: auto; min-height: 34px; margin: 0; padding: 0 10px; border: none; border-radius: 20px; font: 700 13px 'Outfit', sans-serif; background: #fef3c7; color: #92400e; cursor: pointer; }
+        .pres-item.aprobado select { background: #d1fae5; color: #065f46; }
+        .pres-item.rechazado select { background: #fee2e2; color: #991b1b; }
+        .pres-item option { background: white; color: var(--gray-900); }
+        .pres-btns { grid-area: btns; display: flex; justify-content: flex-end; align-items: center; }
+        .pres-btns button { min-width: 38px; min-height: 36px; margin: 0; padding: 0 8px; border: none; border-radius: 8px; background: none; font: 700 13px 'Outfit', sans-serif; white-space: nowrap; color: var(--gray-600); cursor: pointer; }
+        .pres-btns button:hover { background: var(--gray-100); }
+        .pres-item .crear { grid-area: crear; min-height: 36px; margin: 0 6px 4px 0; padding: 0 12px; border: none; border-radius: 8px; background: #047857; color: white; font: 700 12px 'Outfit', sans-serif; white-space: nowrap; cursor: pointer; }
+        .pres-item .crear:hover { background: #065f46; }
+        @media (min-width: 800px) {
+            #page-presupuesto[data-vista="lista"] #lista-presupuestos { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--gray-200); border-radius: 14px; }
+            #page-presupuesto[data-vista="lista"] .pres-item { grid-template-columns: 125px minmax(0, 1fr) auto 115px 130px 135px; grid-template-areas: 'datos quien crear total estado btns'; column-gap: 14px; padding: 7px 8px 7px 14px; border: none; border-bottom: 1px solid var(--gray-200); border-radius: 0; background: none; }
+            #page-presupuesto[data-vista="lista"] .pres-item:last-child { border-bottom: none; }
+            #page-presupuesto[data-vista="lista"] .pres-item:hover { background: var(--gray-50); }
+            #page-presupuesto[data-vista="lista"] .crear { margin: 0; }
+            #page-presupuesto[data-vista="lista"] .pres-datos span { display: block; }
+            #page-presupuesto[data-vista="lista"] .pres-datos span::before { content: none; }
+            #page-presupuesto[data-vista="lista"] .pres-datos span:first-child { font-size: 13px; font-weight: 700; }
+            #page-presupuesto[data-vista="lista"] .pres-quien, #page-presupuesto[data-vista="lista"] .pres-total { align-self: center; }
+            body.dark-mode #page-presupuesto[data-vista="lista"] #lista-presupuestos, body.dark-mode #page-presupuesto[data-vista="lista"] .pres-item { border-color: var(--navy-850); }
+            body.dark-mode #page-presupuesto[data-vista="lista"] .pres-item:hover { background: var(--navy-900); }
+        }
+        body.dark-mode .pres-item select { color: #fcd34d !important; }
+        body.dark-mode .pres-item.aprobado select { color: #6ee7b7 !important; }
+        body.dark-mode .pres-item.rechazado select { color: #fca5a5 !important; }
+        body.dark-mode .pres-item { background: var(--navy-900); border-color: var(--navy-850); }
+        body.dark-mode .pres-quien b, body.dark-mode .pres-total { color: var(--slate-50); }
+        body.dark-mode .pres-quien, body.dark-mode .pres-datos, body.dark-mode .pres-total div, body.dark-mode .pres-btns button { color: var(--slate-200); }
+        body.dark-mode .pres-datos b { color: #fbbf24; }
+        body.dark-mode .pres-datos .vencido, body.dark-mode .rechazado .pres-respuesta { color: #fca5a5; }
+        body.dark-mode .pres-respuesta { color: #6ee7b7; }
+        body.dark-mode .pres-btns button:hover { background: var(--navy-850); }
         /* Dark mode: input descuento dentro del recuadro rojo */
         body.dark-mode #pres-descuento {
             background-color: var(--navy-deep) !important;
@@ -1197,7 +1223,10 @@ function _getPresMarcastParaEquipo(equipo) {
           <button type="button" data-pres-action="cerrar" class="btn" style="flex:1; min-width:100px; background:var(--slate-400); color:white;">CANCELAR</button>
         </div>
       </div>
-      <div id="pres-stats-bar" style="display:none; gap:8px; margin-bottom:12px; flex-wrap:wrap;"></div>
+      <div class="pres-barra">
+       <div id="pres-stats-bar" style="display:none; gap:8px; flex-wrap:wrap;"></div>
+       ${botonesVista('presupuesto')}
+      </div>
       <div style="margin-bottom:12px;">
         <input type="text" id="search-presupuesto" placeholder="&#128269; Buscar por N°, cliente o equipo..." style="width:100%; padding:12px; border-radius:8px; border:1.5px solid var(--slate-200); box-sizing:border-box; font-size:15px;">
       </div>
