@@ -76,8 +76,13 @@ test('Mantenimiento: aviso, soporte, errores y bloqueo total', async ({ page, ta
   await taller.ingresarAdmin();
   await ir(page, 'mantenimiento');
   await expect(page.locator('#inputWhatsappSoporte')).toHaveValue('5491100000000');
+  await page.click('#mantTab-seguridad');
   await page.locator('button[onclick="cargarErrorLogs()"]').click();
   await expect(page.locator('#errorLogsContenido')).toContainText('error inventado');
+  await page.click('#mantTab-copias');
+  await expect(page.locator('#btnBackupLigero')).toBeVisible();
+  await expect(page.locator('label[for="inputRestoreBackup"]')).toBeVisible();
+  await page.click('#mantTab-general');
   await page.fill('#inputWhatsappSoporte', '5491122222222');
   await page.click('#btnGuardarWhatsappSoporte');
   await expect.poll(() => taller.datos('configuracion/sistema/soporteWhatsapp')).toBe('5491122222222');
@@ -94,6 +99,25 @@ test('Mantenimiento: aviso, soporte, errores y bloqueo total', async ({ page, ta
   expect(await taller.datos('configuracion/sistema/bloqueoTotal')).toBe(true);
   await page.click('#btnToggleBloqueo');
   await expect(page.locator('#btnToggleBloqueo')).toHaveText('ACTIVAR BLOQUEO TOTAL');
+});
+
+test('Mantenimiento: restaurar pide dos confirmaciones y cancelar no toca nada', async ({ page, taller }) => {
+  await taller.datos(`stock_usuarios/${taller.wa}/art1`, 'PUT', { nombre: 'Original', cantidad: 5 });
+  await taller.ingresarAdmin();
+  await ir(page, 'mantenimiento');
+  await page.click('#mantTab-copias');
+  const avisos = [];
+  let aceptar = 0;
+  page.on('dialog', (d) => { avisos.push(d.message()); return aceptar-- > 0 ? d.accept() : d.dismiss(); });
+  const copia = { name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ stock_usuarios: { [taller.wa]: { art1: { nombre: 'De la copia', cantidad: 1 } } } })) };
+  await page.setInputFiles('#inputRestoreBackup', copia);
+  await expect.poll(() => avisos.length).toBe(1);
+  aceptar = 1;
+  await page.setInputFiles('#inputRestoreBackup', copia);
+  await expect.poll(() => avisos.length).toBe(3);
+  expect(avisos[2]).toContain('ÚLTIMA CONFIRMACIÓN');
+  await page.waitForTimeout(500);
+  expect(await taller.datos(`stock_usuarios/${taller.wa}/art1/nombre`)).toBe('Original');
 });
 
 test('Programas extras: muestra los del sitio y crea uno nuevo', async ({ page, taller }) => {

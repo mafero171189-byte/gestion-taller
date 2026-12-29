@@ -440,6 +440,25 @@
         th { background: var(--gray-50); text-align: left; padding: 12px 14px; font-size: 11px; color: var(--gray-600); transition: background-color 0.3s, color 0.3s, border-color 0.3s; font-family: 'Outfit', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 2px solid var(--gray-100); }
         td { padding: 12px 14px; border-bottom: 1px solid var(--gray-50); font-size: 14px; transition: background-color 0.3s, color 0.3s, border-color 0.3s; font-family: 'Outfit', sans-serif; }
         tr:hover td { background: var(--indigo-25); }
+        .ventas-tabs { display: flex; gap: 6px; padding: 5px; margin-bottom: 20px; background: var(--gray-100); border-radius: 14px; }
+        .ventas-tabs button { flex: 1; width: auto; margin: 0; padding: 11px 4px; border: none; border-radius: 10px; background: none; color: var(--gray-600); font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 14px; white-space: nowrap; cursor: pointer; }
+        .ventas-tabs button[aria-selected="true"] { background: linear-gradient(135deg,var(--purple-900),var(--purple-700)); color: #fff; box-shadow: 0 2px 8px rgba(142,68,173,0.35); }
+        body.dark-mode .ventas-tabs { background: rgba(255,255,255,0.06); }
+        body.dark-mode .ventas-tabs button { color: var(--slate-50); }
+        /* Ventas hechas: una burbuja chica por venta */
+        .ventas-total { display: flex; justify-content: space-between; margin: 0 4px 10px; font-size: 14px; color: var(--gray-600); }
+        .ventas-total b { color: var(--gray-900); }
+        .ventas-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
+        .venta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 10px 8px 10px 14px; background: white; border: 1px solid var(--gray-200); border-radius: 14px; font-family: 'Outfit', sans-serif; }
+        .venta-que { font-size: 14px; font-weight: 700; color: var(--gray-900); overflow-wrap: anywhere; }
+        .venta-total { padding-right: 6px; font-size: 15px; font-weight: 800; color: var(--gray-900); text-align: right; white-space: nowrap; }
+        .venta-datos { font-size: 12px; color: var(--gray-600); overflow-wrap: anywhere; }
+        .venta-btns { display: flex; justify-content: flex-end; }
+        .venta-btns button { width: 38px; height: 34px; padding: 0; border: none; border-radius: 8px; background: none; font-size: 15px; cursor: pointer; opacity: 0.75; }
+        .venta-btns button:hover { background: var(--gray-100); opacity: 1; }
+        body.dark-mode .venta { background: var(--navy-900); border-color: var(--navy-850); }
+        body.dark-mode .venta-que, body.dark-mode .venta-total, body.dark-mode .ventas-total b { color: var(--slate-50); }
+        body.dark-mode .venta-datos, body.dark-mode .ventas-total { color: var(--slate-200); }
         .action-btns { display: flex; gap: 4px; }
         .action-btns button { border: 1px solid var(--gray-200); background: white; padding: 8px; border-radius: 8px; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
         .action-btns button:hover { background: var(--indigo-25); border-color: var(--secondary); }
@@ -3949,15 +3968,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     <div id="page-ventas" class="page" style="display:none;">
 
       <!-- ── SUB-TABS VENTAS ── -->
-      <div style="display:flex;gap:0;margin-bottom:20px;background:var(--gray-100);border-radius:12px;padding:4px;">
-        <button id="ventasSubTab-nueva" onclick="switchVentasSubTab('nueva')"
-          style="flex:1;padding:10px 8px;border:none;border-radius:9px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:all 0.2s;background:linear-gradient(135deg,var(--purple-900),var(--purple-700));color:white;box-shadow:0 2px 8px rgba(142,68,173,0.35);">
-          🛒 Nueva Venta
-        </button>
-        <button id="ventasSubTab-historial" onclick="switchVentasSubTab('historial')"
-          style="flex:1;padding:10px 8px;border:none;border-radius:9px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:all 0.2s;background:transparent;color:var(--gray-600);">
-          📁 Historial de Reparaciones
-        </button>
+      <div class="ventas-tabs" role="tablist" aria-label="Secciones de Ventas y Reparaciones">
+        <button type="button" role="tab" id="ventasSubTab-nueva" aria-controls="ventasPanel-nueva" aria-selected="true" onclick="switchVentasSubTab('nueva')">🛒 Vender</button>
+        <button type="button" role="tab" id="ventasSubTab-hechas" aria-controls="ventasPanel-hechas" aria-selected="false" onclick="switchVentasSubTab('hechas')">🧾 Ventas</button>
+        <button type="button" role="tab" id="ventasSubTab-historial" aria-controls="ventasPanel-historial" aria-selected="false" onclick="switchVentasSubTab('historial')">📁 Reparaciones</button>
       </div>
 
       <!-- ── PANEL NUEVA VENTA ── -->
@@ -4067,17 +4081,17 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         </div>
       </div>
 
-      <!-- ── HISTORIAL ── -->
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-        <h3 style="margin:0;font-family:'Outfit',sans-serif;font-size:17px;font-weight:800;color:var(--gray-900);">📋 Historial de ventas</h3>
-      </div>
+      </div><!-- fin ventasPanel-nueva -->
+
+      <!-- ── VENTAS HECHAS ── -->
+      <div id="ventasPanel-hechas" role="tabpanel" style="display:none;">
       <div style="margin-bottom:12px;">
         <input type="text" id="search-ventas" placeholder="🔎 Buscar por N° venta, nombre o artículo..."
           oninput="_debounced('ventas', renderTablaVentas)"
           style="width:100%;padding:11px;border-radius:8px;border:1px solid var(--gray-200);box-sizing:border-box;font-size:14px;">
       </div>
       <div id="ventas-tabla-wrap"></div>
-      </div><!-- fin ventasPanel-nueva -->
+      </div><!-- fin ventasPanel-hechas -->
 
       <!-- ── PANEL HISTORIAL DE REPARACIONES ── -->
       <div id="ventasPanel-historial" style="display:none;">
@@ -11581,6 +11595,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             }, 4000);
         } else if (paso === 'stock') {
             showPage('stock');
+            if (window.nuevoStock) nuevoStock();
             // Scroll arriba para ver el formulario
             setTimeout(() => window.scrollTo({top: 0, behavior: 'smooth'}), 100);
         } else if (paso === 'orden') {
@@ -13151,35 +13166,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
     // ── SUB-TABS DE LA PESTAÑA VENTAS ────────────────────────────────────────
     function switchVentasSubTab(tab) {
-        var btnNueva = document.getElementById('ventasSubTab-nueva');
-        var btnHist  = document.getElementById('ventasSubTab-historial');
-        var panelNueva = document.getElementById('ventasPanel-nueva');
-        var panelHist  = document.getElementById('ventasPanel-historial');
-        if (!btnNueva || !btnHist || !panelNueva || !panelHist) return;
-
-        var activeStyle = 'linear-gradient(135deg,#4a1a6b,#8e44ad)';
-        var inactiveStyle = 'transparent';
-
-        if (tab === 'nueva') {
-            modoHistorialEnVentas = false;
-            panelNueva.style.display = 'block';
-            panelHist.style.display  = 'none';
-            btnNueva.style.background = activeStyle;
-            btnNueva.style.color = 'white';
-            btnNueva.style.boxShadow = '0 2px 8px rgba(142,68,173,0.35)';
-            btnHist.style.background  = inactiveStyle;
-            btnHist.style.color = '#6b7280';
-            btnHist.style.boxShadow = 'none';
-        } else {
-            modoHistorialEnVentas = true;
-            panelNueva.style.display = 'none';
-            panelHist.style.display  = 'block';
-            btnNueva.style.background = inactiveStyle;
-            btnNueva.style.color = '#6b7280';
-            btnNueva.style.boxShadow = 'none';
-            btnHist.style.background  = activeStyle;
-            btnHist.style.color = 'white';
-            btnHist.style.boxShadow = '0 2px 8px rgba(142,68,173,0.35)';
+        ['nueva', 'hechas', 'historial'].forEach(function(k) {
+            document.getElementById('ventasPanel-' + k).style.display = k === tab ? 'block' : 'none';
+            document.getElementById('ventasSubTab-' + k).setAttribute('aria-selected', k === tab ? 'true' : 'false');
+        });
+        modoHistorialEnVentas = tab === 'historial';
+        if (tab === 'historial') {
             // Cargar historial del mes actual en el panel de ventas
             historialMesOffsetVentas = 0;
             cargarHistorialMesEnVentas(0);
@@ -15045,72 +15037,24 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         // Totales
         const totalGeneral = filtradas.reduce((s, r) => s + (parseFloat(r.precio) || 0), 0);
 
-        let html = `
-        <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; font-family:'Outfit',sans-serif; font-size:13px;">
-          <thead>
-            <tr style="background:var(--gray-50); border-bottom:2px solid var(--gray-200);">
-              <th style="padding:10px 12px; text-align:left; color:var(--gray-600); font-weight:700; white-space:nowrap;">FECHA</th>
-              <th style="padding:10px 12px; text-align:left; color:var(--purple-700); font-weight:700; white-space:nowrap;">N° VENTA</th>
-              <th style="padding:10px 12px; text-align:left; color:var(--gray-600); font-weight:700;">CLIENTE</th>
-              <th style="padding:10px 12px; text-align:left; color:var(--gray-600); font-weight:700;">ARTÍCULOS</th>
-              <th style="padding:10px 12px; text-align:left; color:var(--gray-600); font-weight:700; white-space:nowrap;">MÉTODO</th>
-              <th style="padding:10px 12px; text-align:right; color:var(--green-600); font-weight:700; white-space:nowrap;">TOTAL</th>
-              <th style="padding:10px 12px; text-align:center; color:var(--gray-600); font-weight:700;">PDF</th>
-              <th style="padding:10px 12px; text-align:center; color:var(--gray-600); font-weight:700;">ACCIÓN</th>
-            </tr>
-          </thead>
-          <tbody>`;
-
-        filtradas.forEach(r => {
-            const cliente  = (r.cliente && r.cliente !== 'Venta de Mostrador') ? escaparHTML(r.cliente) : '<span style="color:var(--gray-500);">—</span>';
-            const metodo   = r.metodoPagoSena || 'Efectivo';
-            const total    = parseFloat(r.precio) || 0;
-            const fecha    = r.fecha || '—';
-
-            // Parsear artículos
-            let articulosHtml = '';
+        wrap.innerHTML = `<div class="ventas-total"><span>${filtradas.length} venta${filtradas.length !== 1 ? 's' : ''}</span><b>${fmt.format(totalGeneral)}</b></div>
+        <div class="ventas-lista">` + filtradas.map(r => {
             let items = [];
             if (r.itemsVenta) { try { items = JSON.parse(r.itemsVenta); } catch(e) {} }
             if (items.length === 0) items = [{ nombre: r.modelo, cantidad: parseInt(r.cantVendida) || 1 }];
-            articulosHtml = `<div style="display:flex;flex-direction:column;gap:3px;">` + items.map(it =>
-                `<span style="display:block; background:#f3e8ff; color:#6d28d9; border-radius:5px; padding:2px 7px; font-size:12px; font-weight:600;">${it.cantidad > 1 ? it.cantidad + 'x ' : ''}${escaparHTML(it.nombre)}</span>`
-            ).join('') + `</div>`;
-
-            const metodoColor = metodo === 'Efectivo' ? '#065f46' : metodo === 'Transferencia' ? '#1e40af' : '#92400e';
-            const metodoBg    = metodo === 'Efectivo' ? '#d1fae5' : metodo === 'Transferencia' ? '#dbeafe' : '#fef3c7';
-
-            html += `<tr class="tabla-contabilidad-row" style="border-bottom:1px solid var(--gray-100);">
-              <td style="padding:10px 12px; color:var(--gray-600); font-size:12px; white-space:nowrap;">${fecha.split(',')[0]}</td>
-              <td style="padding:10px 12px; font-weight:800; color:var(--purple-700); white-space:nowrap;">${escaparHTML(r.orden || '')}</td>
-              <td style="padding:10px 12px; font-weight:600; color:var(--gray-900);">${cliente}</td>
-              <td style="padding:10px 12px;">${articulosHtml}</td>
-              <td style="padding:10px 12px; white-space:nowrap;">
-                <span style="background:${metodoBg}; color:${metodoColor}; border-radius:6px; padding:3px 8px; font-size:12px; font-weight:700;">${metodo}</span>
-              </td>
-              <td style="padding:10px 12px; text-align:right; font-weight:800; color:var(--green-600); white-space:nowrap;">${fmt.format(total)}</td>
-              <td style="padding:10px 12px; text-align:center;">
-                <button onclick="abrirModalNombreRecibo('${r.id}')" title="Imprimir recibo"
-                  style="background:#f3e8ff; border:none; border-radius:8px; padding:6px 10px; cursor:pointer; font-size:16px;">📄</button>
-              </td>
-              <td style="padding:10px 12px; text-align:center;">
-                <button onclick="eliminarVenta('${r.id}')" title="Eliminar venta y reponer stock"
-                  style="background:var(--red-100); border:none; border-radius:8px; padding:6px 10px; cursor:pointer; font-size:16px;">🗑️</button>
-              </td>
-            </tr>`;
-        });
-
-        html += `</tbody>
-          <tfoot>
-            <tr style="background:var(--gray-50); border-top:2px solid var(--gray-200);">
-              <td colspan="5" style="padding:12px; font-family:'Outfit',sans-serif; font-weight:700; color:var(--gray-600); font-size:13px;">${filtradas.length} venta${filtradas.length !== 1 ? 's' : ''}</td>
-              <td style="padding:12px; text-align:right; font-weight:900; color:var(--green-600); font-size:15px;">${fmt.format(totalGeneral)}</td>
-              <td colspan="2"></td>
-            </tr>
-          </tfoot>
-        </table></div>`;
-
-        wrap.innerHTML = html;
+            const que = items.map(it => (it.cantidad > 1 ? it.cantidad + 'x ' : '') + it.nombre).join(', ');
+            const cliente = r.cliente && r.cliente !== 'Venta de Mostrador' ? r.cliente : '';
+            const datos = [r.orden, (r.fecha || '').split(',')[0], r.metodoPagoSena || 'Efectivo', cliente].filter(Boolean).join(' · ');
+            return `<div class="venta">
+              <div class="venta-que">${escaparHTML(que)}</div>
+              <div class="venta-total">${fmt.format(parseFloat(r.precio) || 0)}</div>
+              <div class="venta-datos">${escaparHTML(datos)}</div>
+              <div class="venta-btns">
+                <button type="button" onclick="abrirModalNombreRecibo('${r.id}')" title="Imprimir recibo" aria-label="Imprimir recibo">📄</button>
+                <button type="button" onclick="eliminarVenta('${r.id}')" title="Eliminar venta y reponer stock" aria-label="Eliminar venta y reponer stock">🗑️</button>
+              </div>
+            </div>`;
+        }).join('') + '</div>';
     }
 
     // ====== HISTORIAL DE CLIENTE (VISTA RÁPIDA) ======

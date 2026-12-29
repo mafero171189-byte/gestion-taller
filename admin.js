@@ -25,7 +25,7 @@
         body.dark-mode #page-extras .pex-tag.lic { background: #44321a; color: #fbbf24; }
         body.dark-mode #page-extras .pex-tag.off { background: var(--navy-850); color: var(--slate-200); }
         body.dark-mode #page-extras .card-form [style*="color:var(--blue-700)"] { color: var(--blue-300) !important; }
-#page-usuarios { max-width: 900px; }
+#page-usuarios, #page-mantenimiento { max-width: 900px; }
 .lic-tabs { display: flex; gap: 6px; padding: 5px; margin-bottom: 16px; background: var(--gray-100); border-radius: 14px; }
 .lic-tabs button { flex: 1; width: auto; margin: 0; padding: 11px 4px; border: none; border-radius: 10px; background: none; color: var(--gray-600); font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 14px; white-space: nowrap; cursor: pointer; }
 .lic-tabs button[aria-selected="true"], .lic-tabs button[aria-pressed="true"] { background: var(--secondary); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
@@ -224,16 +224,16 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
 
     const MANTENIMIENTO = `
      <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-      <h2 style="margin:0;">⚙️ Mantenimiento del Sistema</h2>
+      <h2 style="margin:0;">⚙️ Mantenimiento</h2>
      </div>
 
-     <!-- BLOQUEO Y MENSAJES GLOBAL -->
-     <div class="card-form" style="background: var(--red-25); padding: 20px; border-radius: 12px; border: 2px solid var(--red-500); margin-bottom: 20px;">
-      <label style="color:var(--red-700); font-weight:900; font-size:16px;">🚨 MODO MANTENIMIENTO ESTRICTO</label>
-      <p style="font-size:13px; color:#7f1d1d; margin:8px 0 15px 0;">Al activar el Bloqueo Total, todos los usuarios activos serán expulsados instantáneamente y nadie podrá iniciar sesión (excepto vos). Ideal para restaurar backups de forma segura.</p>
-<button id="btnToggleBloqueo" onclick="toggleBloqueoTotal()" class="btn" style="background:var(--red-500); color:white; width:100%; font-weight:bold; padding:15px; border-radius:8px; border:none; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);">ACTIVAR BLOQUEO TOTAL</button>
+     <div class="lic-tabs" role="tablist" aria-label="Secciones de Mantenimiento">
+      <button type="button" role="tab" id="mantTab-general" aria-controls="mantSec-general" aria-selected="true" onclick="verSeccionMant('general')">📢 General</button>
+      <button type="button" role="tab" id="mantTab-copias" aria-controls="mantSec-copias" aria-selected="false" onclick="verSeccionMant('copias')">💾 Copias</button>
+      <button type="button" role="tab" id="mantTab-seguridad" aria-controls="mantSec-seguridad" aria-selected="false" onclick="verSeccionMant('seguridad')">🛡️ Seguridad</button>
      </div>
 
+     <div id="mantSec-general" role="tabpanel" aria-labelledby="mantTab-general">
      <div class="card-form" style="background: var(--yellow-50); padding: 20px; border-radius: 12px; border: 1.5px solid #fde047; margin-bottom: 25px;">
       <label style="color:#a16207; font-weight:800;">📢 Avisos a Usuarios (Mensaje Global)</label>
       <p style="font-size:12px; color:#854d0e; margin:6px 0 10px 0;">Este mensaje aparecerá en la parte superior del sistema de todos los usuarios. Dejalo vacío para ocultarlo.</p>
@@ -243,7 +243,30 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
       </div>
      </div>
 
-     <!-- BACKUPS -->
+     <div class="card-form" style="background: var(--blue-50); padding: 20px; border-radius: 12px; border: 1.5px solid var(--blue-200); margin-bottom: 20px;">
+      <label style="color:var(--blue-700); font-weight:900; font-size:15px;">📲 WhatsApp de Soporte</label>
+      <p style="font-size:12px; color:var(--slate-600); margin:6px 0 12px 0;">El número que ven tus clientes en "Hablar con soporte" — landing, botón flotante, avisos de pago, y también en la página 404 del sitio. Un solo lugar para los dos.</p>
+      <div style="display:flex; align-items:center; gap:10px;">
+       <input type="text" id="inputWhatsappSoporte" value="5491135654094" style="flex:1; padding:10px 12px; border:1.5px solid var(--blue-200); border-radius:8px; font-size:15px; font-weight:700; font-family:'Outfit',sans-serif;">
+       <button id="btnGuardarWhatsappSoporte" onclick="guardarWhatsappSoporte()" class="btn" style="background:var(--blue-700); color:white; padding:10px 18px; font-weight:bold; border:none; border-radius:8px;">💾 GUARDAR</button>
+      </div>
+     </div>
+
+     <div class="card-form" style="background: var(--red-25); padding: 20px; border-radius: 12px; border: 2px solid var(--red-500); margin-bottom: 20px;">
+      <label style="color:var(--red-700); font-weight:900; font-size:16px;">🚨 MODO MANTENIMIENTO ESTRICTO</label>
+      <p style="font-size:13px; color:#7f1d1d; margin:8px 0 15px 0;">Al activar el Bloqueo Total, todos los usuarios activos serán expulsados instantáneamente y nadie podrá iniciar sesión (excepto vos). Ideal para restaurar backups de forma segura.</p>
+<button id="btnToggleBloqueo" onclick="toggleBloqueoTotal()" class="btn" style="background:var(--red-500); color:white; width:100%; font-weight:bold; padding:15px; border-radius:8px; border:none; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);">ACTIVAR BLOQUEO TOTAL</button>
+     </div>
+
+     <details class="card-form lic-plegable" style="background: var(--amber-50); padding: 20px; border-radius: 12px; border: 1.5px solid var(--amber-300); margin-bottom: 20px;">
+      <summary style="display:flex; align-items:center; color:var(--amber-800); font-weight:900; font-size:15px;">🔒 Migrar Perfiles Públicos (una sola vez)</summary>
+      <p style="font-size:12px; color:var(--amber-780); margin:6px 0 12px 0;">Copia nombre/logo/WhatsApp de contacto de cada cliente existente al nuevo espejo público, para que la página de seguimiento y presupuesto del cliente dejen de leer el registro completo. Usar una sola vez — es seguro tocarlo de nuevo, no rompe nada si ya se corrió.</p>
+      <button id="btnMigrarPerfilPublico" onclick="migrarPerfilesPublicos()" class="btn" style="background:var(--amber-600); color:white; padding:10px 18px; font-weight:bold; border:none; border-radius:8px; width:100%;">🔒 MIGRAR AHORA</button>
+      <div id="migrarPerfilPublicoStatus" style="font-size:12px; color:var(--gray-600); margin-top:8px; display:none;"></div>
+     </details>
+     </div>
+
+     <div id="mantSec-copias" role="tabpanel" aria-labelledby="mantTab-copias" hidden>
      <div style="width: 100%; display: flex; flex-direction: column; gap: 15px; margin-bottom: 25px; background: var(--gray-50); padding: 20px; border-radius: 12px; border: 1px solid var(--gray-200); box-sizing: border-box;">
       <h3 style="margin:0 0 10px 0; font-size:16px; color:var(--gray-900);">💾 Copias de Seguridad</h3>
       <button id="btnBackupGlobal" onclick="ejecutarBackup(true)" class="btn" style="background:#27ae60; color:white; font-size:13px; padding:15px; border:none; border-radius:8px; cursor:pointer; font-weight:bold; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%;">💾 BACKUP TOTAL (Recomendado para PC)</button>
@@ -255,19 +278,9 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
        <label for="inputRestoreBackup" style="display:block; width:100%; padding:15px; background:var(--danger); color:white; border-radius:8px; text-align:center; font-weight:bold; font-size:13px; cursor:pointer; box-sizing:border-box; box-shadow: 0 4px 10px rgba(229,62,62,0.3);"> 📂 RESTAURAR DESDE BACKUP (.json) </label> <input type="file" id="inputRestoreBackup" accept=".json" style="display:none;" onchange="restaurarBackup(this)">
       </div>
      </div>
-
-     <!-- VISOR DE ERRORES -->
-     <div style="width: 100%; background: var(--orange-50); padding: 20px; border-radius: 12px; border: 1.5px solid #fdba74; margin-bottom: 25px; box-sizing: border-box;">
-      <h3 style="margin:0 0 6px 0; font-size:16px; color:#9a3412;">🐞 Registro de Errores</h3>
-      <p style="font-size:12px; color:#9a3412; margin:0 0 12px 0;">Errores capturados en los dispositivos de los usuarios. Sirve para detectar fallas sin pedir capturas.</p>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-       <button onclick="cargarErrorLogs()" class="btn" style="flex:1; min-width:130px; background:#ea580c; color:white; padding:12px; font-weight:bold; border:none; border-radius:8px; cursor:pointer;">🔄 Ver / Actualizar</button>
-       <button onclick="borrarErrorLogs()" class="btn" style="flex:1; min-width:130px; background:var(--gray-600); color:white; padding:12px; font-weight:bold; border:none; border-radius:8px; cursor:pointer;">🗑️ Borrar todos</button>
-      </div>
-      <div id="errorLogsContenido" style="margin-top:15px;"></div>
      </div>
 
-     <!-- SEGURIDAD DE ACCESOS -->
+     <div id="mantSec-seguridad" role="tabpanel" aria-labelledby="mantTab-seguridad" hidden>
      <div id="segCard" style="width:100%; background:var(--gray-50); padding:20px; border-radius:12px; border:1.5px solid var(--gray-200); margin-bottom:25px; box-sizing:border-box;">
       <h3 style="margin:0 0 6px 0; font-size:16px; color:var(--gray-900);">🛡️ Seguridad de accesos</h3>
       <p style="font-size:12px; color:var(--gray-600); margin:0 0 12px 0;">Intentos fallidos de login de las últimas 24 h, IPs bloqueadas y últimos eventos. Los registra el Worker de seguridad.</p>
@@ -298,25 +311,16 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
       </div>
      </div>
 
-     <!-- WHATSAPP DE SOPORTE -->
-     <div class="card-form" style="background: var(--blue-50); padding: 20px; border-radius: 12px; border: 1.5px solid var(--blue-200); margin-bottom: 20px;">
-      <label style="color:var(--blue-700); font-weight:900; font-size:15px;">📲 WhatsApp de Soporte</label>
-      <p style="font-size:12px; color:var(--slate-600); margin:6px 0 12px 0;">El número que ven tus clientes en "Hablar con soporte" — landing, botón flotante, avisos de pago, y también en la página 404 del sitio. Un solo lugar para los dos.</p>
-      <div style="display:flex; align-items:center; gap:10px;">
-       <input type="text" id="inputWhatsappSoporte" value="5491135654094" style="flex:1; padding:10px 12px; border:1.5px solid var(--blue-200); border-radius:8px; font-size:15px; font-weight:700; font-family:'Outfit',sans-serif;">
-       <button id="btnGuardarWhatsappSoporte" onclick="guardarWhatsappSoporte()" class="btn" style="background:var(--blue-700); color:white; padding:10px 18px; font-weight:bold; border:none; border-radius:8px;">💾 GUARDAR</button>
+     <div style="width: 100%; background: var(--orange-50); padding: 20px; border-radius: 12px; border: 1.5px solid #fdba74; margin-bottom: 25px; box-sizing: border-box;">
+      <h3 style="margin:0 0 6px 0; font-size:16px; color:#9a3412;">🐞 Registro de Errores</h3>
+      <p style="font-size:12px; color:#9a3412; margin:0 0 12px 0;">Errores capturados en los dispositivos de los usuarios. Sirve para detectar fallas sin pedir capturas.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+       <button onclick="cargarErrorLogs()" class="btn" style="flex:1; min-width:130px; background:#ea580c; color:white; padding:12px; font-weight:bold; border:none; border-radius:8px; cursor:pointer;">🔄 Ver / Actualizar</button>
+       <button onclick="borrarErrorLogs()" class="btn" style="flex:1; min-width:130px; background:var(--gray-600); color:white; padding:12px; font-weight:bold; border:none; border-radius:8px; cursor:pointer;">🗑️ Borrar todos</button>
       </div>
+      <div id="errorLogsContenido" style="margin-top:15px;"></div>
      </div>
-
-     <!-- MIGRACIÓN PERFIL PÚBLICO (usar una vez) -->
-     <div class="card-form" style="background: var(--amber-50); padding: 20px; border-radius: 12px; border: 1.5px solid var(--amber-300); margin-bottom: 20px;">
-      <label style="color:var(--amber-800); font-weight:900; font-size:15px;">🔒 Migrar Perfiles Públicos</label>
-      <p style="font-size:12px; color:var(--amber-780); margin:6px 0 12px 0;">Copia nombre/logo/WhatsApp de contacto de cada cliente existente al nuevo espejo público, para que la página de seguimiento y presupuesto del cliente dejen de leer el registro completo. Usar una sola vez — es seguro tocarlo de nuevo, no rompe nada si ya se corrió.</p>
-      <button id="btnMigrarPerfilPublico" onclick="migrarPerfilesPublicos()" class="btn" style="background:var(--amber-600); color:white; padding:10px 18px; font-weight:bold; border:none; border-radius:8px; width:100%;">🔒 MIGRAR AHORA</button>
-      <div id="migrarPerfilPublicoStatus" style="font-size:12px; color:var(--gray-600); margin-top:8px; display:none;"></div>
      </div>
-
-
     `;
 
     const EXTRAS = `
@@ -1789,6 +1793,14 @@ function verSeccionLic(cual) {
         document.getElementById('licTab-' + k).setAttribute('aria-selected', k === cual ? 'true' : 'false');
     });
     if (cual === 'precios' && (!_preciosGuardados || (_preciosAuto && !(_dolarHoy && Date.now() - _dolarHoy.pedida < 3600000)))) cargarPreciosAdmin();
+}
+
+// Muestra una de las tres secciones de Mantenimiento.
+function verSeccionMant(cual) {
+    ['general', 'copias', 'seguridad'].forEach(k => {
+        document.getElementById('mantSec-' + k).hidden = k !== cual;
+        document.getElementById('mantTab-' + k).setAttribute('aria-selected', k === cual ? 'true' : 'false');
+    });
 }
 
 // Guarda juntos los límites de los tres planes. El listener de
