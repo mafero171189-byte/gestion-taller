@@ -6,3 +6,6 @@
 
 /importar.js
   Cache-Control: no-cache, must-revalidate
+
+/etiquetas.js
+  Cache-Control: no-cache, must-revalidate
