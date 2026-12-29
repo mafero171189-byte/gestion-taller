@@ -9552,6 +9552,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 _ocultadoDesde = 0;
             });
             window.addEventListener('online', () => _resyncOrdenes(true)); // recuperar conexión: siempre vale la pena
+            setTimeout(() => { if (currentUser) borrarFotosNube(); }, 8000); // lo que quedó pendiente de otra vez
         }
         // ─────────────────────────────────────────────────────────────────
 
@@ -9970,7 +9971,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             try { await db.ref(r).remove(); }
             catch (e) { fallaron.push(r.split('/')[0] + ' (' + ((e && (e.code || e.message)) || 'error') + ')'); }
         };
+        const fotos = await fotosDelTaller(wa);
         for (const r of principales) { await borrarRama(r); }
+        // Mientras la sesión todavía sirve. Si una rama no se pudo borrar, sus fotos siguen en uso.
+        if (!fallaron.length && !await borrarFotosNube(fotos)) fallaron.push('fotos');
         await Promise.all(secundarios.map(r => db.ref(r).remove().catch(() => {})));
         // IMPORTANTE: el registro del usuario y la solicitud de registro se borran AL FINAL y en
         // este orden. Las reglas de Firebase identifican al dueño con el email guardado en
@@ -13536,40 +13540,22 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const pathActivo   = fbPathActivo();
         const pathArchivado = fbPathArchivado();
         const pathFotos    = 'fotos_ordenes/' + currentUser + '/' + idParaBorrar;
-        const cloudName    = "dsbiva6k0";
 
         mostrarLoader("Eliminando orden...");
 
-        // 1. Intentar borrar fotos de Cloudinary
+        // 1. Anotar los links de sus fotos y borrarlos de Firebase
+        const orden = getRegistro(idParaBorrar) || {};
+        let fotos = [].concat(orden.fotos || []);
         try {
-            const snapFotos = await db.ref(pathFotos).once('value');
-            const fotoData  = snapFotos.val();
-            if (fotoData && fotoData.fotos && fotoData.fotos.length > 0) {
-                mostrarLoader("Eliminando fotos...");
-                await Promise.allSettled(fotoData.fotos.map(async url => {
-                    // Extraer public_id del link de Cloudinary
-                    const match = url.match(/\/upload\/(?:v\d+\/)?(.+)\.[a-z]+$/i);
-                    if (!match) return;
-                    const publicId = match[1];
-                    // Cloudinary unsigned delete requiere un preset habilitado para ello;
-                    // lo intentamos y si falla seguimos igual.
-                    await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ public_id: publicId, invalidate: true })
-                    }).catch(() => {});
-                }));
-            }
-        } catch(e) { /* silencioso — la orden se borra igual */ }
+            fotos = fotos.concat(((await db.ref(pathFotos).once('value')).val() || {}).fotos || []);
+            await db.ref(pathFotos).remove();
+        } catch(e) { fotos = []; /* la orden se borra igual */ }
 
-        // 2. Borrar nodo de fotos en Firebase
-        await db.ref(pathFotos).remove().catch(() => {});
-
-        // 3. Borrar orden e índice
+        // 2. Borrar orden e índice
         await Promise.all([
             db.ref(pathActivo).child(idParaBorrar).remove(),
             db.ref(pathArchivado).child(idParaBorrar).remove()
-        ]).catch(() => {});
+        ]).then(() => borrarFotosNube(fotos)).catch(() => {});
         borrarIndice(idParaBorrar);
         
         registrosArchivados = registrosArchivados.filter(x => x.id !== idParaBorrar); 
@@ -13886,6 +13872,44 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             }
         }
         return null; // Todos los intentos fallaron
+    }
+
+    // Elimina de Cloudinary fotos que ya se sacaron de la app (functions/fotos.js tiene la clave).
+    // Quedan anotadas en este equipo hasta que el servidor confirma: si falla, se reintenta al volver a entrar.
+    // Devuelve true si no quedó ninguna pendiente.
+    let _borradoFotos = Promise.resolve(true);
+    function borrarFotosNube(links) {
+        const usuario = isUserAdmin ? 'Admin' : currentUser, clave = 'mtw_fotos_borrar_' + usuario;
+        const leer = () => { try { return JSON.parse(localStorage.getItem(clave)) || []; } catch (e) { return []; } };
+        const guardar = (ids) => { try { ids.length ? localStorage.setItem(clave, JSON.stringify(ids)) : localStorage.removeItem(clave); } catch (e) {} };
+        const nuevas = (links || []).map(l => (/^https:\/\/res\.cloudinary\.com\/dsbiva6k0\/image\/upload\/(?:v\d+\/)?(.+)\.\w+$/.exec(l) || [])[1]).filter(Boolean);
+        if (nuevas.length) guardar([...new Set(leer().concat(nuevas))]);
+        // De a una tanda por vez, para no mandar dos veces lo mismo.
+        _borradoFotos = _borradoFotos.then(async () => {
+            let faltan = leer();
+            while (faltan.length) {
+                const tanda = faltan.slice(0, 20);
+                const sesion = await firebase.auth().currentUser.getIdToken();
+                const r = await fetch('/fotos', {
+                    method: 'POST',
+                    headers: { 'content-type': 'application/json', 'Authorization': 'Bearer ' + sesion },
+                    body: JSON.stringify({ usuario, fotos: tanda })
+                });
+                if (!r.ok) return false;
+                const { pendientes } = await r.json();
+                faltan = leer().filter(id => !tanda.includes(id) || pendientes.includes(id));
+                guardar(faltan);
+                if (pendientes.length) return false;
+            }
+            return true;
+        }).catch(() => false);
+        return _borradoFotos;
+    }
+    // Links de todas las fotos de un taller, para cuando se elimina la cuenta.
+    async function fotosDelTaller(wa) {
+        const ramas = ['fotos_ordenes', 'reparaciones_usuarios', 'reparaciones_archivadas_usuarios', 'stock_usuarios'];
+        const datos = await Promise.all(ramas.map(r => db.ref(r + '/' + wa).once('value').then(s => s.val() || {}).catch(() => ({}))));
+        return datos.flatMap(d => Object.values(d)).flatMap(x => [].concat((x && x.fotos) || [], (x && x.foto) || []));
     }
 
     // --- FUNCIÓN ACTUALIZADA PARA GUARDAR LA ORDEN ---
@@ -14440,29 +14464,16 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         if(!confirm("¿Seguro que querés eliminar esta foto?")) return;
 
         const refFotos = db.ref('fotos_ordenes/' + currentUser).child(idParaFotos);
-        const cloudName = "dsbiva6k0";
         mostrarLoader("Eliminando foto...");
 
-        // Intentar borrar la imagen de Cloudinary también (no solo el link
-        // en Firebase) — si falla (ej: el preset no tiene unsigned delete
-        // habilitado, o es una foto vieja que nunca pasó por Cloudinary),
-        // seguimos igual: lo importante es que desaparezca de la orden.
-        const match = urlFoto.match(/\/upload\/(?:v\d+\/)?(.+)\.[a-z]+$/i);
-        const borradoCloudinary = match
-            ? fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ public_id: match[1], invalidate: true })
-              }).catch(() => {})
-            : Promise.resolve();
-
-        borradoCloudinary.then(() => refFotos.once('value')).then(snap => {
-            let fotosActuales = (snap.val() || {}).fotos || [];
+        refFotos.once('value').then(snap => {
+            const guardadas = (snap.val() || {}).fotos || [];
             // Borrar por URL para evitar desincronía de índices entre sesiones
-            fotosActuales = fotosActuales.filter(f => f !== urlFoto);
+            const fotosActuales = guardadas.filter(f => f !== urlFoto);
             return refFotos.update({fotos: fotosActuales}).then(() => {
                 renderGaleria(fotosActuales);
                 ocultarLoader();
+                if (guardadas.includes(urlFoto)) borrarFotosNube([urlFoto]);
             });
         }).catch(() => {
             ocultarLoader();
