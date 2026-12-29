@@ -1,0 +1,45 @@
+# Antes de publicar: compila la app y revisa que se pueda entrar, cargar una orden, imprimir,
+# cobrar y facturar. Si algo falla, el cambio no se puede sumar a main (que es lo que se publica).
+name: Pruebas
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    name: Pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: pruebas/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Compilar la app
+        run: npm install --no-audit --no-fund && npm run build
+      - name: Preparar las pruebas
+        working-directory: pruebas
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Probar
+        working-directory: pruebas
+        run: npm test
+      - name: Guardar las capturas si algo falló
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pruebas-que-fallaron
+          path: pruebas/resultados/
+          retention-days: 7

@@ -6348,6 +6348,14 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         archivadosConta = archivadosConta.filter(x => x.id !== id);
     }
 
+    // Una orden que se archiva sale de `registros`. Si la caja ya estaba cargada hay que
+    // sumarla acá, o lo cobrado no aparece hasta recargar la página.
+    function contaAgregarACache(id, orden) {
+        const r = { ...orden, id: id, archivado: true };
+        if (contaDescargado) archivadosConta = archivadosConta.filter(x => x.id !== id).concat(r);
+        if (_archivoCompletoCache) _archivoCompletoCache = _archivoCompletoCache.filter(x => x.id !== id).concat(r);
+    }
+
     // Devuelve [activos + archivados de todos los meses], sin duplicados.
     function getOrdenesParaContabilidad() {
         const idsActivos = new Set(registros.map(r => r.id));
@@ -12612,6 +12620,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 }).then(() => {
                     clearTimeout(loaderTimeoutDeuda);
                     escribirIndice(idParaEstado, copia, true);
+                    contaAgregarACache(idParaEstado, copia);
                     registros = registros.filter(x => x.id !== idParaEstado);
                     if (historialDescargado) {
                         registrosArchivados = registrosArchivados.filter(x => x.id !== idParaEstado);
@@ -12768,6 +12777,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             });
         }).then(() => {
             escribirIndice(idParaEstado, r, true);
+            contaAgregarACache(idParaEstado, r);
             registros = registros.filter(x => x.id !== idParaEstado);
             if (historialDescargado) {
                 registrosArchivados = registrosArchivados.filter(x => x.id !== idParaEstado);
@@ -13444,6 +13454,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             }).then(() => {
                 clearTimeout(loaderTimeout);
                 escribirIndice(idParaEstado, copia, true);
+                contaAgregarACache(idParaEstado, copia);
                 // Aplicar cambios locales SOLO después de confirmar Firebase
                 Object.assign(r, updates);
                 registros = registros.filter(x => x.id !== idParaEstado);
@@ -14896,6 +14907,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             db.ref(pathArchivado).child(id).set(copia).then(() => {
                 db.ref(pathActivo).child(id).remove();
                 escribirIndice(id, copia, true);
+                contaAgregarACache(id, copia);
                 registros = registros.filter(x => x.id !== id);
                 if (historialDescargado) { registrosArchivados = registrosArchivados.filter(x => x.id !== id); registrosArchivados.push({id: id, ...copia}); }
                 renderTable();

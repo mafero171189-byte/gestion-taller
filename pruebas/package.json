@@ -1,0 +1,15 @@
+{
+  "name": "pruebas-mi-taller-web",
+  "private": true,
+  "scripts": {
+    "test": "firebase emulators:exec --only auth,database --project demo-taller \"playwright test\""
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "firebase": "10.7.1",
+    "firebase-tools": "15.22.0",
+    "jspdf": "2.5.1",
+    "pdfjs-dist": "3.11.174",
+    "qrcodejs": "1.0.0"
+  }
+}
