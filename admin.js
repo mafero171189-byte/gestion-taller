@@ -1777,7 +1777,7 @@ function guardarDiasPrueba() {
         window.DIAS_PRUEBA = val;
         const d = val;
         const faqDias = document.getElementById('faq-texto-dias-prueba');
-        if (faqDias) faqDias.innerHTML = `Al vencer los <b>${d} días</b> de prueba, el sistema se bloquea pero tus datos no se pierden. Podés activar la licencia permanente en cualquier momento y seguir desde donde dejaste.`;
+        if (faqDias) faqDias.innerHTML = `Al vencer los <b>${d} días</b> de prueba, el sistema se bloquea pero tus datos no se pierden. Podés elegir un plan en cualquier momento y seguir desde donde dejaste.`;
         const planPeriod = document.getElementById('landing-plan-period');
         if (planPeriod) planPeriod.textContent = `${d} días con acceso a todo`;
         const ctaSub = document.getElementById('landing-cta-sub');
