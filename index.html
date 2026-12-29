@@ -4966,6 +4966,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <b>C. Acciones por Orden</b>
         <ul>
          <li><b>📄 PDF / Ticket:</b> Genera un ticket profesional en <b>dos copias</b> (taller y cliente) con logo, datos del equipo, precios, términos y condiciones, la <b>clave/patrón de desbloqueo</b> y un <b>código QR en cada copia</b>: el de la copia del taller abre la orden en el sistema, el de la copia del cliente muestra el seguimiento en vivo. Podés verlo, imprimirlo o compartirlo por WhatsApp directamente desde el botón.</li>
+         <li><b>🏷️ Etiqueta para el equipo:</b> También desde 📄. Es un papelito con QR para pegar en el celular del cliente, pensado para impresoras térmicas (ver Sección 7).</li>
          <li><b>💬 WhatsApp:</b> Abre un mensaje prediseñado con el estado actual y un link para que el cliente vea su seguimiento online. Hay un mensaje distinto según el estado (Pendiente, Reparado, Entregado, No reparado y otros) y <b>podés cambiar el texto de cada uno desde 👤 Mi Perfil → 💬 Mensajes de WhatsApp</b>. Si la orden tiene precio, el mensaje incluye total, lo abonado y el saldo.</li>
          <li><b>🕒 Historial:</b> Muestra todos los cambios de estado con fecha, hora y nota de reparación si la hay.</li>
          <li><b>✏️ Editar precio:</b> Actualizá el precio final si el presupuesto cambió durante la reparación.</li>
@@ -5174,6 +5175,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
          <li><b>🔑 Licencia:</b> Tu estado, los días restantes y el botón para renovar.</li>
          <li><b>🏪 Datos del taller:</b> Logo (JPG o PNG), nombre, subtítulo, el <b>WhatsApp en ticket</b> (el número que aparece en el pie del ticket para que el cliente te contacte) y el <b>País / Moneda</b> para el formato de moneda, fechas y números de WhatsApp.</li>
          <li><b>📄 Documentos:</b> Los <b>términos y condiciones</b> (garantía o condiciones generales) que aparecen al pie de cada PDF.</li>
+         <li><b>🖨️ Impresión de órdenes:</b> Elegí si usás hoja A4, etiqueta con QR o las dos, y la medida de tus etiquetas.</li>
          <li><b>💬 Mensajes de WhatsApp:</b> Los textos que se envían a tus clientes, ya listos para usar y editables (ver abajo).</li>
          <li><b>⚙️ Configuración:</b> Email de recuperación, <b>Nueva Clave</b>, <b>Cerrar sesión</b> y, en la zona de peligro, <b>Eliminar mi cuenta</b> (borra todo, sin vuelta atrás).</li>
         </ul>
@@ -5204,6 +5206,15 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
          <li>El ticket PDF se imprime en <b>dos copias</b>: COPIA TALLER y COPIA CLIENTE, cada una con su propio <b>código QR</b>.</li>
          <li><b>QR de la copia del taller:</b> al escanearlo, la orden se abre automáticamente en el sistema, lista para editar, cambiar el estado o consultar sin buscarla a mano. Ideal para dejar esa copia junto al equipo en el estante.</li>
          <li><b>QR de la copia del cliente:</b> el cliente lo escanea y accede en tiempo real al estado de su reparación, sin necesidad de link adicional ni WhatsApp.</li>
+        </ul>
+        <b>🏷️ Etiqueta con QR para el equipo</b>
+        <ul>
+         <li>Si tenés una <b>impresora térmica</b>, podés imprimir una etiqueta chica y pegarla en el equipo. Trae el número de orden, el cliente, el modelo, la falla, la fecha y un código QR.</li>
+         <li><b>Para imprimirla:</b> tocá 📄 en la orden y elegí <b>🏷️ Etiqueta para el equipo</b>. Al imprimir, seleccioná tu impresora térmica, el mismo tamaño de papel y escala 100%.</li>
+         <li><b>El QR:</b> escanealo con la cámara del celular y se abre esa orden en el sistema, sin buscarla a mano. Tenés que haber ingresado con tu cuenta en ese celular.</li>
+         <li><b>La medida:</b> elegila en <b>👤 Mi Perfil → 🖨️ Impresión de órdenes</b>. Están las más comunes, los rollos de 58 y 80 mm y <b>Otra medida</b>. Ahí mismo elegís si usás hoja A4, etiqueta o las dos.</li>
+         <li><b>Si tu impresora se maneja con su propia app:</b> tocá <b>🖼️ Enviar imagen</b> y abrí la etiqueta desde esa app.</li>
+         <li><b>La clave del equipo no aparece</b> en la etiqueta, porque queda pegada a la vista de todos.</li>
         </ul>
         <b>📡 Modo Offline</b>
         <ul>
@@ -5260,7 +5271,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <div class="faq-content">
         <p><b>¿Cómo genero el ticket de una reparación?</b><br>Presioná el botón 📄 en la fila de la orden. Se genera un PDF en <b>dos copias</b> (taller y cliente), con el logo de tu taller, los datos de la reparación, el desglose de pagos, tus términos y condiciones, la clave/patrón de desbloqueo y un <b>código QR en cada copia</b>. Desde el modal podés verlo/imprimirlo en una pestaña nueva o compartirlo directamente por WhatsApp u otras apps.</p>
         <p><b>¿Puedo imprimir una etiqueta chica para pegar en el equipo?</b><br>Sí, con una impresora térmica. Presioná 📄 en la orden y elegí <b>🏷️ Etiqueta para el equipo</b>: trae el número de orden, el cliente, el equipo, la falla y un QR que abre la orden en el sistema. En <b>👤 Mi Perfil</b>, sección <b>🖨️ Impresión de órdenes</b>, elegís la medida de tus etiquetas y si querés usar la hoja A4, la etiqueta o las dos.</p>
-        <p><b>¿Cómo lo imprimo desde el celular?</b><br>Con el PDF abierto, tocá el ícono de compartir y seleccioná tu impresora. Si tenés una impresora térmica por Bluetooth o Wi-Fi, también aparece como opción.</p>
+        <p><b>¿Cómo lo imprimo desde el celular?</b><br>Con el PDF abierto, tocá el ícono de compartir y seleccioná tu impresora. Para una impresora térmica usá la <b>🏷️ Etiqueta para el equipo</b>: si la impresora no aparece en la lista, tocá <b>🖼️ Enviar imagen</b> y abrila desde la app de la impresora.</p>
         <p><b>¿Para qué sirven los QR que aparecen en el ticket?</b><br>Son dos. El de la <b>copia del cliente</b> es de seguimiento: al escanearlo, el cliente accede en tiempo real al estado de su reparación sin necesidad de guardar ningún link ni contactarte. El de la <b>copia del taller</b> abre la orden directamente en el sistema para editarla o cambiarle el estado sin buscarla a mano.</p>
         <p><b>Mi logo no aparece en el PDF.</b><br>Verificá en <b>👤 Mi Perfil</b> que hayas cargado la imagen con "📷 CARGAR LOGO" y presionado "GUARDAR". El logo debe ser JPG o PNG.</p>
         <p><b>¿Puedo personalizar el ticket?</b><br>Sí. El nombre, subtítulo, WhatsApp del taller y los términos y condiciones configurados en Mi Perfil aparecen en todos los tickets.</p>
