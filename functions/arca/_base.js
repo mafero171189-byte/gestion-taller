@@ -8,7 +8,7 @@ export class Aviso extends Error {
 // Facturas reales: solo en el sitio publicado y con ABIERTA en true. Las versiones de prueba de
 // cada rama (otra dirección) nunca pueden hacer una. Va junto con ARCA_PARA_TODOS de index.html.
 // Para frenar todo sin tocar el código: variable ARCA_MODO = prueba en Cloudflare.
-const ABIERTA = false;
+const ABIERTA = true;
 const SITIO = "mitallerweb.pages.dev";
 export const ambienteDe = (url, env) => (ABIERTA && new URL(url).hostname === SITIO && env.ARCA_MODO !== "prueba" ? "real" : "prueba");
 
