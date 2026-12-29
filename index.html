@@ -6360,7 +6360,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     // (ahí se marca el campo "arca" del perfil, que hace aparecer el botón).
     // Con false está en prueba y la ve solo el administrador. Va junto con ABIERTA de
     // functions/arca/_base.js: si no, el servidor rechaza a los talleres.
-    const ARCA_PARA_TODOS = false;
+    const ARCA_PARA_TODOS = true;
     function _arcaDisponible(pais) {
         return (isUserAdmin || ARCA_PARA_TODOS) && currentUser !== 'demo' && !/github\.io$/.test(location.hostname) && (pais || _paisDeCuenta(currentUser)) === 'AR';
     }
