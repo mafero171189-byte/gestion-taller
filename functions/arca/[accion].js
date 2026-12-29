@@ -1,6 +1,6 @@
 // POST /arca/<accion> — facturación electrónica con ARCA. Todo pide la sesión de Mi Taller Web.
 // Cada taller factura con su CUIT y su propio certificado de ARCA.
-// Acciones: panel, pedido, certificado, datos, probar, orden, facturar, anular.
+// Acciones: panel, pedido, certificado, datos, probar, quitar, orden, facturar, anular.
 // En modo prueba solo entra el administrador, para que ningún taller haga facturas sin validez.
 import { crearPedido, leerCertificado } from "./_firma.js";
 import { ErrorArca, consultar, estadoServidor, pedirAcceso, solicitarCAE, ultimoNumero } from "./_arca.js";
@@ -99,7 +99,7 @@ const publico = (f) => f && {
 
 async function datosCompletos(env, amb, usuario) {
   const t = await datosDe(env, amb, usuario);
-  if (!t) throw new Aviso("Primero completá los datos de tu taller en Configuración > Facturación ARCA.", 409);
+  if (!t) throw new Aviso("Primero completá los datos de tu taller en Mi Perfil > Facturación ARCA.", 409);
   return t;
 }
 const facturaVigente = (env, amb, usuario, orden) =>
@@ -176,9 +176,10 @@ function ordenDe(q) {
 
 Object.assign(TALLER, {
   async panel(env, amb, usuario) {
-    const [c, t] = await Promise.all([certDe(env, amb, usuario), datosDe(env, amb, usuario)]);
+    const [c, t, algo] = await Promise.all([certDe(env, amb, usuario), datosDe(env, amb, usuario),
+      env.DB.prepare("SELECT 1 FROM arca_certs WHERE usuario = ? LIMIT 1").bind(usuario).first()]);
     return {
-      ambiente: amb, cuit: (c && (c.cuit_nuevo || c.cuit)) || null, vence: (c && c.cert && c.vence) || null, pedido: (c && c.csr_nuevo) || null,
+      cargado: !!algo, ambiente: amb, cuit: (c && (c.cuit_nuevo || c.cuit)) || null, vence: (c && c.cert && c.vence) || null, pedido: (c && c.csr_nuevo) || null,
       datos: t && { pto: t.pto, condicion: t.condicion, razon: t.razon, domicilio: t.domicilio, iibb: t.iibb, inicio: t.inicio },
     };
   },
@@ -222,6 +223,12 @@ Object.assign(TALLER, {
       "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) ON CONFLICT(ambiente, usuario) DO UPDATE SET cuit = ?3, pto = ?4, condicion = ?5, " +
       "razon = ?6, domicilio = ?7, iibb = ?8, inicio = ?9")
       .bind(amb, usuario, c.cuit, pto, q.condicion, razon, domicilio, texto(q.iibb, 30), texto(q.inicio, 10)).run();
+    return { ok: true };
+  },
+
+  // Borra el CUIT, el certificado (también el de prueba) y los datos. Las facturas hechas quedan guardadas.
+  async quitar(env, amb, usuario) {
+    await env.DB.batch(["arca_certs", "arca_talleres"].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE usuario = ?`).bind(usuario)));
     return { ok: true };
   },
 
