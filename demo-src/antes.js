@@ -132,13 +132,23 @@
             publico[id] = p;
         });
 
+        // Fotos de muestra de algunos artículos, dibujadas.
+        var dibujo = function (fondo, d) {
+            return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 40 40"><rect width="40" height="40" fill="' + fondo + '"/>' + d + '</svg>');
+        };
+        var fotosStock = {
+            'Batería iPhone 12': dibujo('#e2e8f0', '<rect x="13" y="7" width="14" height="27" rx="2" fill="#1e293b"/><rect x="17" y="4" width="6" height="4" fill="#d97706"/><rect x="16" y="13" width="8" height="2" fill="#fff"/>'),
+            'Funda silicona': dibujo('#fce7f3', '<rect x="12" y="5" width="16" height="30" rx="3.5" fill="#db2777"/><rect x="14" y="7" width="6" height="7" rx="2" fill="#831843"/>'),
+            'Auriculares Bluetooth': dibujo('#dbeafe', '<path d="M10 23v-3a10 10 0 0 1 20 0v3" fill="none" stroke="#1e293b" stroke-width="2.5"/><rect x="7" y="21" width="6" height="10" rx="2.5" fill="#1e293b"/><rect x="27" y="21" width="6" height="10" rx="2.5" fill="#1e293b"/>')
+        };
         // [nombre, cantidad, costo, venta, mínimo]
         var stock = {};
         [['Módulo Samsung A54', 3, 32, 65, 2], ['Módulo iPhone 11', 2, 42, 85, 2], ['Módulo Redmi Note 12', 4, 28, 60, 2], ['Batería iPhone 12', 5, 22, 55, 2],
             ['Batería Samsung S22', 1, 18, 50, 2], ['Pin de carga tipo C', 14, 3, 12, 5], ['Funda silicona', 26, 1.5, 6, 8], ['Vidrio templado', 38, 0.8, 5, 10],
             ['Cargador 20W', 9, 6, 15, 4], ['Cable USB-C', 3, 2, 7, 5], ['Auriculares Bluetooth', 6, 9, 22, 3]
         ].forEach(function (s, i) {
-            stock['-0stock' + dos(i + 1)] = { nombre: s[0], cantidad: s[1], costo: $(s[2]), precioVenta: $(s[3]), stockMinimo: s[4], codigo: '' };
+            stock['-0stock' + dos(i + 1)] = { nombre: s[0], cantidad: s[1], costo: $(s[2]), precioVenta: $(s[3]), stockMinimo: s[4], codigo: i % 3 ? '20000000000' + dos(i + 10) : '' };
+            if (fotosStock[s[0]]) stock['-0stock' + dos(i + 1)].foto = fotosStock[s[0]];
         });
 
         [[11, 'Funda silicona', 1], [6, 'Cargador 20W', 1], [3, 'Vidrio templado', 2], [0, 'Auriculares Bluetooth', 1]].forEach(function (v, i) {

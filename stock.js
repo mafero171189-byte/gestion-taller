@@ -33,7 +33,17 @@
         .stock-nombre { align-self: end; font-size: 15px; font-weight: 700; line-height: 1.25; color: var(--gray-900); overflow-wrap: anywhere; }
         .stock-datos { align-self: start; font-size: 13px; color: var(--gray-600); overflow-wrap: anywhere; }
         .stock-datos b { color: var(--gray-900); }
-        .stock-mas { grid-column: 3; grid-row: 1 / 3; width: 40px; height: 44px; padding: 0; border: none; border-radius: 8px; background: none; font-size: 22px; color: var(--gray-600); cursor: pointer; }
+        .stock-datos span { display: inline-block; }
+        .stock-codigo { margin-top: 1px; font-size: 11px; }
+        .stock-item.con-foto { column-gap: 8px; grid-template-columns: auto 50px minmax(0, 1fr) 40px; }
+        .stock-foto { grid-row: 1 / 3; width: 50px; height: 50px; padding: 0; border: none; border-radius: 12px; overflow: hidden; background: var(--gray-100); cursor: pointer; }
+        .stock-foto img, #stockFotoVista { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .stock-foto-carga { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .stock-foto-carga button { min-height: 40px; padding: 0 12px; border: 1px solid var(--gray-200); border-radius: 8px; background: white; font: 700 13px 'Outfit', sans-serif; color: var(--gray-900); cursor: pointer; }
+        .stock-foto-carga #stockFotoVista { width: 56px; height: 56px; border-radius: 10px; }
+        .stock-foto-carga [hidden] { display: none; }
+        body.dark-mode .stock-foto-carga button { background: var(--navy-850); border-color: var(--navy-850); color: var(--slate-50); }
+        .stock-mas { grid-column: -2 / -1; grid-row: 1 / 3; width: 40px; height: 44px; padding: 0; border: none; border-radius: 8px; background: none; font-size: 22px; color: var(--gray-600); cursor: pointer; }
         .stock-mas:hover { background: var(--gray-100); }
         .stock-menu { position: absolute; right: 8px; top: calc(50% + 24px); z-index: 20; min-width: 200px; padding: 6px; background: white; border: 1px solid var(--gray-200); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
         .stock-menu.arriba { top: auto; bottom: calc(50% + 24px); }
@@ -108,6 +118,17 @@
       <div class="stock-field-half">
        <label>Precio Venta $</label><input type="text" id="stockPrecio" inputmode="decimal" placeholder="0" oninput="formatInput(this)">
       </div>
+      <div class="stock-field-full">
+       <label>Foto (opcional)</label>
+       <div class="stock-foto-carga">
+        <img id="stockFotoVista" alt="Foto del artículo" hidden>
+        <button type="button" onclick="document.getElementById('stockFotoCam').click()">📷 Cámara</button>
+        <button type="button" onclick="document.getElementById('stockFotoGal').click()">🖼️ Galería</button>
+        <button type="button" id="btnQuitarFotoStock" onclick="ponerFotoStock('')" hidden>Quitar foto</button>
+        <input type="file" id="stockFotoCam" accept="image/*" capture="environment" style="display:none" onchange="elegirFotoStock(this)">
+        <input type="file" id="stockFotoGal" accept="image/*" style="display:none" onchange="elegirFotoStock(this)">
+       </div>
+      </div>
       <div class="full" style="display: flex; gap:10px;">
        <button type="button" id="btnGuardarStock" class="btn btn-main" onclick="guardarStock()">GUARDAR ARTÍCULO</button>
        <button type="button" id="btnLimpiarStock" class="btn" onclick="cerrarFormStock()" style="background:var(--slate-400); color:white;">CERRAR</button>
@@ -147,7 +168,28 @@
     let ordenStock = 'nombre';
     let soloPocoStock = false;
 
-    function guardarStock() {
+    // Foto del formulario: '' (sin foto), el link de la ya guardada o la recién elegida (data:), que se sube al guardar.
+    let fotoStock = '';
+    const esFotoValida = (f) => /^(https:\/\/|data:image\/)/.test(f || '');
+    function ponerFotoStock(foto) {
+        fotoStock = foto;
+        const vista = document.getElementById('stockFotoVista');
+        vista.hidden = !foto;
+        if (foto) vista.src = foto; else vista.removeAttribute('src');
+        document.getElementById('btnQuitarFotoStock').hidden = !foto;
+    }
+    // Se achica a 500 px: alcanza para reconocer el artículo y gasta poca cuota de fotos.
+    function elegirFotoStock(input) {
+        const archivo = input.files[0];
+        input.value = '';
+        if (archivo) comprimirImagen(archivo, 500, 0.7, ponerFotoStock);
+    }
+    function verFotoStock(id) {
+        const item = stockData.find(x => x.id === id);
+        if (item && esFotoValida(item.foto)) openViewer(item.foto);
+    }
+
+    async function guardarStock() {
         if(isClientMode) return;
         const id = document.getElementById('stockId').value;
         const n = document.getElementById('stockNombre').value.trim();
@@ -159,7 +201,19 @@
 
         if(!n || isNaN(c)) { showToast("Nombre y cantidad requeridos", "#dc2626"); return; }
 
-        const data = { nombre: n, cantidad: c, costo: costo, precioVenta: precio, stockMinimo: minimo, codigo: codigo };
+        let foto = fotoStock, avisoFoto = '';
+        if (foto.startsWith('data:')) {
+            mostrarLoader("Subiendo foto...");
+            foto = window.estaOnline === false ? null : await subirACloudinary(foto);
+            if (!foto) {
+                // El artículo se guarda igual, con la foto que ya tenía.
+                foto = (stockData.find(x => x.id === id) || {}).foto || '';
+                avisoFoto = "Artículo guardado, pero la foto no se pudo subir. Agregala cuando tengas internet.";
+            }
+        }
+        const avisar = (msg) => avisoFoto ? showToast(avisoFoto, "#f59e0b", 6000) : showToast(msg, "#059669");
+
+        const data = { nombre: n, cantidad: c, costo: costo, precioVenta: precio, stockMinimo: minimo, codigo: codigo, foto: foto || null };
         const pathStock = fbPathStock();
         
         mostrarLoader("Guardando stock...");
@@ -169,7 +223,7 @@
                 if(index !== -1) stockData[index] = { id: id, ...data };
                 cerrarFormStock();
                 ocultarLoader(); 
-                showToast("STOCK ACTUALIZADO", "#059669"); 
+                avisar("STOCK ACTUALIZADO"); 
                 renderStock();
             }).catch(err => {
                 ocultarLoader();
@@ -185,7 +239,7 @@
                 soloPocoStock = false; // para que se vea el artículo nuevo
                 limpiarStock(); 
                 ocultarLoader(); 
-                showToast("ARTÍCULO CREADO", "#059669"); if (typeof actualizarOnboarding === "function") actualizarOnboarding();
+                avisar("ARTÍCULO CREADO"); if (typeof actualizarOnboarding === "function") actualizarOnboarding();
                 renderStock();
             }).catch(err => {
                 ocultarLoader();
@@ -203,6 +257,7 @@
         document.getElementById('stockMinimo').value = "";
         document.getElementById('stockCodigo').value = "";
         document.getElementById('search-stock').value = "";
+        ponerFotoStock('');
         
         // Resetear botón de Guardar
         const btnGuardar = document.getElementById('btnGuardarStock');
@@ -236,6 +291,7 @@
         document.getElementById('stockPrecio').value = item.precioVenta ? mostrarMonto(item.precioVenta) : "";
         document.getElementById('stockMinimo').value = item.stockMinimo || "";
         document.getElementById('stockCodigo').value = item.codigo || "";
+        ponerFotoStock(esFotoValida(item.foto) ? item.foto : '');
         
         // Cambiar a modo Actualizar
         const btnGuardar = document.getElementById('btnGuardarStock');
@@ -280,7 +336,9 @@
     function verPocoStock() { soloPocoStock = !soloPocoStock; renderStock(); }
 
     // Menú ⋮ de cada artículo: uno solo abierto a la vez.
+    let menuStockDe = null; // artículo con el menú abierto
     function cerrarMenuStock() {
+        menuStockDe = null;
         const menu = document.querySelector('.stock-menu');
         if (!menu) return;
         menu.parentElement.style.zIndex = '';
@@ -296,6 +354,7 @@
             <button type="button" onclick="abrirConfigStockMinimo('${id}')">🔔 Alerta de poco stock</button>
             <button type="button" class="borrar" onclick="confirmarBorrarStock('${id}')">🗑️ Borrar</button>
         </div>`);
+        menuStockDe = id;
         boton.setAttribute('aria-expanded', 'true');
         boton.parentElement.style.zIndex = 30;
         const menu = boton.nextElementSibling;
@@ -337,21 +396,30 @@
             body.innerHTML = `<p class="stock-vacio">${!stockData.length ? 'Todavía no hay artículos cargados.' : soloPocoStock ? 'Ningún artículo con poco stock coincide con la búsqueda.' : 'No se encontró ningún artículo.'}</p>`;
             return;
         }
+        const menuDe = menuStockDe;
         body.innerHTML = filtrados.map(i => {
             const datos = [
                 `<b>${i.precioVenta ? fmt.format(i.precioVenta) : 'Sin precio'}</b>`,
                 i.costo ? 'Costo ' + fmt.format(i.costo) : 'Sin costo'
             ];
-            if (i.stockMinimo > 0) datos.push('mín: ' + i.stockMinimo);
-            if (i.codigo) datos.push('Cód.&nbsp;' + escaparHTML(i.codigo));
+            const chico = [];
+            if (i.stockMinimo > 0) chico.push('Mín. ' + i.stockMinimo);
+            if (i.codigo) chico.push('Cód. ' + escaparHTML(i.codigo));
+            const partes = (lista) => lista.map(t => `<span>${t}</span>`).join(' · ');
+            const conFoto = esFotoValida(i.foto);
             return `
-                <div class="stock-item">
+                <div class="stock-item${conFoto ? ' con-foto' : ''}">
                     <div class="stock-cant${esStockBajo(i) ? ' bajo' : ''}">${i.cantidad}<small>stock</small></div>
+                    ${conFoto ? `<button type="button" class="stock-foto" onclick="verFotoStock('${i.id}')" aria-label="Ver foto de ${escaparHTML(i.nombre)}"><img src="${escaparHTML(i.foto)}" alt="" loading="lazy"></button>` : ''}
                     <div class="stock-nombre">${escaparHTML(i.nombre)}</div>
-                    <div class="stock-datos">${datos.join(' · ')}</div>
-                    <button type="button" class="stock-mas" onclick="menuStock(this, '${i.id}')" aria-label="Opciones de ${escaparHTML(i.nombre)}" aria-expanded="false">⋮</button>
+                    <div class="stock-datos">${partes(datos)}${chico.length ? `<div class="stock-codigo">${partes(chico)}</div>` : ''}</div>
+                    <button type="button" class="stock-mas" data-id="${i.id}" onclick="menuStock(this, '${i.id}')" aria-label="Opciones de ${escaparHTML(i.nombre)}" aria-expanded="false">⋮</button>
                 </div>`;
         }).join('');
+        // La lista se redibuja sola al llegar cambios: si había un menú abierto, sigue abierto.
+        menuStockDe = null;
+        const botonMenu = menuDe && [...body.querySelectorAll('.stock-mas')].find(b => b.dataset.id === menuDe);
+        if (botonMenu) menuStock(botonMenu, menuDe);
     }
 
     // ====== MODAL CONFIGURAR STOCK MÍNIMO GLOBAL ======
@@ -511,7 +579,7 @@
     // Lo que usan los botones de la pantalla, el escáner e index.html.
     Object.assign(window, {
         guardarStock, limpiarStock, nuevoStock, cerrarFormStock, editarStock, confirmarBorrarStock, ejecutarBorradoStock,
-        ordenarStock, verPocoStock, menuStock,
+        ordenarStock, verPocoStock, menuStock, ponerFotoStock, elegirFotoStock, verFotoStock,
         renderStock, abrirConfigStockMinimoGlobal, abrirConfigStockMinimo, cargarStockMinimoGlobal
     });
 

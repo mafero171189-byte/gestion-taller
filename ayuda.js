@@ -283,6 +283,7 @@
         <li><b>Agregar un artículo:</b> tocá <b>➕ AGREGAR ARTÍCULO</b> y cargá nombre, cantidad, costo y precio de venta. El código de barras es opcional.</li>
         <li><b>Importar desde Excel:</b> tocá <b>📥 Importar Excel</b>. Antes de guardar ves qué se va a sumar, y lo que ya tenías no se toca.</li>
         <li><b>Cambiar cantidad o precio:</b> tocá <b>⋮</b> en el artículo y elegí <b>✏️ Editar</b>. Es mejor corregirlo que cargarlo otra vez.</li>
+        <li><b>Poner una foto:</b> al agregar o editar un artículo, tocá <b>📷 Cámara</b> o <b>🖼️ Galería</b> y guardá. Es opcional, una por artículo, y necesita internet. Tocá la foto en la lista para verla grande.</li>
         <li><b>Aviso de poco stock:</b> tocá la 🔔 de arriba para poner una cantidad mínima para todos, o <b>⋮</b> y <b>🔔 Alerta de poco stock</b> para un solo artículo. Lo que falta se ve en rojo.</li>
         <li><b>Ver solo lo que falta:</b> tocá <b>⚠️ Poco stock</b>, arriba de la lista. Tocalo de nuevo para ver todo.</li>
         <li><b>Ordenar la lista:</b> tocá <b>Ordenar</b> y elegí por nombre, cantidad, precio o costo.</li>
