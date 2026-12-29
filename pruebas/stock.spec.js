@@ -83,6 +83,12 @@ test('Stock: foto opcional, se conserva al editar y se puede quitar', async ({ p
   await page.keyboard.press('Escape');
   await expect(page.locator('.stock-menu')).toHaveCount(0);
 
+  // Sin foto, el formulario no muestra una imagen rota.
+  await opcionStock(page, 'Batería A54', 'Editar');
+  await expect(page.locator('#stockNombre')).toBeVisible();
+  await expect(page.locator('#stockFotoVista')).toBeHidden();
+  await page.click('#btnLimpiarStock');
+
   // Si no se puede subir, el resto del artículo se guarda igual.
   falla = true;
   await opcionStock(page, 'Batería A54', 'Editar');
@@ -116,6 +122,35 @@ test('Stock: foto opcional, se conserva al editar y se puede quitar', async ({ p
   await page.click('#btnGuardarStock');
   await expect.poll(guardada).toBeNull();
   await expect(page.locator('.stock-foto')).toHaveCount(0);
+});
+
+test('Stock: tocar un artículo abre su ficha y ahí se le pone la foto', async ({ page, taller }) => {
+  const LINK = 'https://res.cloudinary.com/prueba/image/upload/v1/ficha.jpg';
+  const PUNTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  await page.route('https://api.cloudinary.com/**', (r) => r.fulfill({ json: { secure_url: LINK } }));
+  await page.route(LINK, (r) => r.fulfill({ contentType: 'image/png', body: PUNTO }));
+  await conArticulo(taller);
+  await page.evaluate(() => showPage('stock'));
+  const ficha = page.locator('#fichaStockModal');
+  await filaStock(page, 'Batería A54').locator('.stock-nombre').click();
+  await expect(ficha).toContainText('no tiene foto');
+  await expect(ficha).toContainText('20.000');
+  await page.setInputFiles('#fichaFotoGal', { name: 'foto.png', mimeType: 'image/png', buffer: PUNTO });
+  await expect(ficha.locator('.ficha-foto img')).toHaveAttribute('src', LINK);
+  expect(await taller.datos(`stock_usuarios/${taller.wa}/art1`)).toEqual({ nombre: 'Batería A54', cantidad: 5, costo: 8000, precioVenta: 20000, stockMinimo: 0, codigo: '', foto: LINK });
+
+  await page.keyboard.press('Escape');
+  await expect(ficha).toBeHidden();
+  await expect(filaStock(page, 'Batería A54').locator('.stock-foto img')).toBeVisible();
+  // El botón ⋮ no abre la ficha, y desde la ficha se puede editar.
+  await filaStock(page, 'Batería A54').getByRole('button', { name: 'Opciones de' }).click();
+  await expect(ficha).toBeHidden();
+  await page.keyboard.press('Escape');
+  await filaStock(page, 'Batería A54').locator('.stock-foto').click();
+  await ficha.getByRole('button', { name: 'Editar' }).click();
+  await expect(ficha).toBeHidden();
+  await expect(page.locator('#stockNombre')).toHaveValue('Batería A54');
+  await expect(page.locator('#stockFotoVista')).toBeVisible();
 });
 
 test('Stock: el mínimo de alerta se guarda y se respeta al volver', async ({ page, taller }) => {
