@@ -368,6 +368,11 @@
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(8,12,24,0.75); display: none; align-items: center; justify-content: center; z-index: 4000; backdrop-filter: blur(4px); }
         .btn-importar { width:auto; margin:0; padding:9px 14px; border-radius:8px; border:1.5px solid var(--gray-200); background:white; color:var(--secondary); font-size:13px; font-weight:700; cursor:pointer; }
         body.dark-mode .btn-importar { background:var(--gray-900); border-color:var(--gray-600); color:var(--gray-100); }
+        .tel-fila { display:flex; gap:8px; align-items:stretch; }
+        .tel-fila > input { flex:1; min-width:0; }
+        .btn-agenda { flex:0 0 auto; width:auto; margin:0; padding:0 14px; border-radius:8px; border:1.5px solid var(--gray-200); background:white; color:var(--secondary); font-size:14px; font-weight:700; font-family:'Outfit',sans-serif; cursor:pointer; white-space:nowrap; }
+        .btn-agenda[hidden] { display:none; }
+        body.dark-mode .btn-agenda { background:var(--gray-900); border-color:var(--gray-600); color:var(--gray-100); }
         .modal-box { background: white; padding: 28px; border-radius: 18px; width: 320px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); transition: background-color 0.3s, border-color 0.3s; }
         /* El modal de cobro/entrega puede ser alto: scroll interno para que entre en pantalla (PC y mobile) */
         #modalCobroEntregado .modal-box { max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -4042,7 +4047,11 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
           </div>
          </div>
          <div class="full">
-          <label>WhatsApp</label><input type="text" id="tel" required placeholder="549..." oninput="saveDraft()" inputmode="tel">
+          <label for="tel">WhatsApp</label>
+          <div class="tel-fila">
+           <input type="text" id="tel" required placeholder="549..." oninput="saveDraft()" inputmode="tel">
+           <button type="button" id="btnAgenda" class="btn-agenda" onclick="elegirDeAgenda()" hidden>📇 Agenda</button>
+          </div>
          </div>
         </div>
        </div>
@@ -4986,6 +4995,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <ul>
         <li><b>Cliente:</b> al escribir el nombre aparecen los clientes que ya tenés.</li>
         <li><b>WhatsApp:</b> escribilo como lo usás en tu país (el que elegiste en Mi Perfil). Si el cliente es de otro país, ponelo completo con el código, por ejemplo <b>5491145678900</b>.</li>
+        <li><b>Desde la agenda:</b> en celulares Android con Chrome, tocá <b>📇 Agenda</b> y elegí el contacto: se cargan el número y, si está vacío, el nombre. En iPhone y en la computadora el botón no aparece y el número se escribe a mano.</li>
         <li><b>Equipo, marca y modelo:</b> elegí el equipo y la marca de la lista y escribí el modelo.</li>
         <li><b>IMEI/Serie:</b> es opcional, pero te ayuda a evitar confusiones y reclamos.</li>
         <li><b>Clave/PIN:</b> escribila o dibujá el patrón con el botón de los puntos.</li>
@@ -13768,6 +13778,52 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             }
         }, 600);
     }
+
+    // ====== ELEGIR CLIENTE DE LA AGENDA DEL CELULAR ======
+    // Solo existe en navegadores de Android como Chrome. En iPhone y en la computadora
+    // el botón no aparece. La app recibe únicamente el contacto que la persona elige.
+    let _nombreDeAgenda = '';
+    if (navigator.contacts && navigator.contacts.select && window.top === window.self) {
+        document.getElementById('btnAgenda').hidden = false;
+    }
+
+    async function elegirDeAgenda() {
+        let elegidos;
+        try {
+            elegidos = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+        } catch (e) {
+            if (e.name !== 'InvalidStateError') showToast('No se pudo abrir la agenda. Escribí el número a mano.', 'var(--danger)', 3500);
+            return;
+        }
+        if (!elegidos || !elegidos.length) return; // cerró la agenda sin elegir
+        const limpiar = t => String(t || '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim();
+        const nombre = (elegidos[0].name || []).map(limpiar).find(Boolean) || '';
+        // La agenda suele repetir el mismo número escrito de dos formas.
+        const numeros = new Map();
+        (elegidos[0].tel || []).map(limpiar).filter(t => /\d/.test(t)).forEach(t => {
+            const clave = numeroWhatsApp(t);
+            if (!numeros.has(clave)) numeros.set(clave, t);
+        });
+        const lista = [...numeros.values()];
+        if (!lista.length) { showToast('Ese contacto no tiene número de teléfono.', 'var(--danger)', 3500); return; }
+        if (lista.length === 1) { _ponerContacto(nombre, lista[0]); return; }
+        showPresPickerModal('¿Qué número usamos?', lista.map(t => ({ value: t, label: escaparHTML(t) })), null,
+            t => _ponerContacto(nombre, t), document.getElementById('btnAgenda'));
+    }
+
+    function _ponerContacto(nombre, tel) {
+        const campo = document.getElementById('cliente');
+        // Un nombre escrito a mano no se pisa; uno que vino de la agenda, sí.
+        if (nombre && (!campo.value.trim() || (!idEditando && campo.value === _nombreDeAgenda))) {
+            campo.value = _nombreDeAgenda = nombre;
+        }
+        document.getElementById('tel').value = tel;
+        autoOrden(); saveDraft();
+        if (!normalizarWhatsApp(tel, window._paisActual).valido) {
+            showToast('Revisá el número: no parece un celular con WhatsApp.', 'var(--warning)', 4000);
+        }
+    }
+    window.elegirDeAgenda = elegirDeAgenda;
 
     // ====== AUTOCOMPLETE DE CLIENTE ======
     // Estrategia: memoria primero → si hay pocos resultados, complementa con
