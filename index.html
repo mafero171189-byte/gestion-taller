@@ -3620,6 +3620,16 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        </div>
       </div>
 
+      <!-- FACTURACIÓN ARCA (talleres de Argentina) -->
+      <div class="pf-card" id="pfArcaCard" style="display:none;">
+       <div class="pf-card-title">🧾 Facturación ARCA (Argentina)</div>
+       <p class="pf-note" id="pfArcaEstado" style="margin-top:0; font-weight:800;"></p>
+       <p class="pf-note" style="margin-top:0;">Hacé facturas oficiales desde tus órdenes, con tu CUIT. Por ahora, solo para <b>monotributistas</b> (factura C).</p>
+       <p style="margin:0 0 10px;"><a href="guia-arca.html" target="_blank" rel="noopener" style="color:#1d4ed8; font-weight:800; font-size:13.5px;">📖 Ver la guía paso a paso</a></p>
+       <button type="button" class="cf-btn-save" onclick="abrirPanelArca()">ABRIR</button>
+       <button type="button" id="pfArcaApagar" onclick="desactivarArca()" style="display:none; width:100%; margin-top:8px; padding:11px; border:1.5px solid var(--gray-300); border-radius:10px; background:none; color:var(--gray-700); font-weight:800; font-size:13px; cursor:pointer;">⏸️ DESACTIVAR</button>
+      </div>
+
       <!-- MENSAJES DE WHATSAPP -->
       <div class="pf-card">
        <div class="pf-card-title">💬 Mensajes de WhatsApp</div>
@@ -3652,14 +3662,6 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <button type="button" class="cf-btn-save" onclick="guardarCuentaSeguridad()">💾 GUARDAR CAMBIOS</button>
       </div>
 
-      <!-- FACTURACIÓN ARCA (talleres de Argentina) -->
-      <div class="pf-card" id="cfArcaCard" style="display:none;">
-       <div class="pf-card-title">🧾 Facturación ARCA (Argentina)</div>
-       <p class="pf-note" style="margin-top:0;">Hacé facturas oficiales desde tus órdenes, con tu CUIT. Por ahora, solo para <b>monotributistas</b> (factura C).</p>
-       <p style="margin:0 0 10px;"><a href="guia-arca.html" target="_blank" rel="noopener" style="color:#1d4ed8; font-weight:800; font-size:13.5px;">📖 Ver la guía paso a paso</a></p>
-       <button type="button" class="cf-btn-save" onclick="abrirPanelArca()">ABRIR</button>
-      </div>
-
       <!-- ACCESO VIRUS KILLER (solo admin) -->
       <div class="pf-card" id="cfVkCard" style="display:none;">
        <div class="pf-card-title cf-collapse-head" id="cfVkHead" role="button" tabindex="0" aria-expanded="false" aria-controls="cfVkBody" onclick="toggleVkCard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleVkCard();}">🛡️ Acceso Virus Killer <small>solo admin</small><span class="cf-chev" aria-hidden="true">▾</span></div>
@@ -3685,16 +3687,6 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <button type="button" onclick="toggleVkClave('vkPassRepetir', this)" aria-label="Mostrar clave" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); width:auto; margin:0; padding:4px 8px; background:none; border:none; font-size:16px; cursor:pointer;">👁</button>
        </div>
        <button type="button" class="cf-btn-save" onclick="guardarCredencialesVK()">💾 CAMBIAR ACCESO</button>
-       </div>
-      </div>
-
-      <!-- IMPORTAR DESDE EXCEL -->
-      <div class="pf-card">
-       <div class="pf-card-title">📥 Importar desde Excel</div>
-       <p class="pf-note" style="margin-top:0;">Subí tu stock o tus clientes de una vez. Lo que ya tenés cargado no se toca.</p>
-       <div style="display:flex; flex-wrap:wrap; gap:8px;">
-        <button type="button" class="btn-importar" onclick="abrirImportador('stock')">📦 Stock</button>
-        <button type="button" class="btn-importar" onclick="abrirImportador('clientes')">👤 Clientes</button>
        </div>
       </div>
 
@@ -5000,7 +4992,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <ol>
         <li><b>Completá los datos de tu taller</b> en <b>👤 Mi Perfil</b>: nombre, logo, WhatsApp y país. Salen en los tickets y en los mensajes.</li>
         <li><b>Cargá un email de recuperación</b> en <b>⚙️ Configuración</b>. Es lo que te permite entrar si te olvidás la clave.</li>
-        <li><b>Cargá tu stock.</b> Si lo tenés en una planilla, usá <b>📥 Importar stock desde Excel</b>. Tus clientes se importan desde <b>⚙️ Configuración</b>.</li>
+        <li><b>Cargá tu stock.</b> Si lo tenés en una planilla, usá <b>📥 Importar stock desde Excel</b>. Para traer también tus clientes: <button type="button" class="btn-importar" onclick="abrirImportador('clientes')" style="margin-top:6px;">📥 Importar clientes desde Excel</button></li>
         <li><b>Registrá tu primera orden</b> en <b>Gestión</b> y tocá 📄 para ver el ticket.</li>
         </ol>
         <h4>Dónde está cada cosa</h4>
@@ -5273,12 +5265,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <li><b>Datos del taller:</b> logo, nombre, descripción, WhatsApp y país. El país define la moneda, las fechas y los números de WhatsApp.</li>
         <li><b>Documentos:</b> los términos y condiciones que salen en los PDF.</li>
         <li><b>Impresión de órdenes:</b> hoja A4, etiqueta o las dos.</li>
+        <li><b>Facturación ARCA:</b> solo en Argentina, para hacer facturas oficiales.</li>
         <li><b>Mensajes de WhatsApp:</b> los textos que mandás a tus clientes.</li>
         </ul>
         <h4>⚙️ Configuración: tu cuenta</h4>
         <ul>
         <li><b>Cuenta y seguridad:</b> email de recuperación y nueva clave.</li>
-        <li><b>Importar desde Excel:</b> stock y clientes.</li>
         <li><b>Cerrar sesión</b> en este dispositivo.</li>
         <li><b>Eliminar mi cuenta:</b> borra todo tu taller para siempre. No se puede deshacer.</li>
         </ul>
@@ -5292,7 +5284,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <p>Hacé la factura oficial desde la orden, con tu CUIT. Por ahora es solo para <b>monotributistas</b> (factura C).</p>
         <h4>Prepararla, una sola vez</h4>
         <ul>
-        <li>Entrá a <b>⚙️ Configuración</b> &gt; <b>🧾 Facturación ARCA</b>, cargá tu certificado y completá tus datos.</li>
+        <li>Entrá a <b>👤 Mi Perfil</b> &gt; <b>🧾 Facturación ARCA</b>, cargá tu certificado y completá tus datos.</li>
         <li><a href="guia-arca.html" target="_blank" rel="noopener"><b>📖 Abrí la guía paso a paso</b></a>. También se la podés pasar a tu contador.</li>
         </ul>
         <h4>Hacer una factura</h4>
@@ -5301,6 +5293,11 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <li>Revisá el importe. El DNI del cliente es opcional si es consumidor final y la factura es de menos de $10.000.000.</li>
         <li><b>Si te equivocaste:</b> una factura no se borra. Tocá <b>Anular esta factura</b> y se hace la nota de crédito.</li>
         <li><b>Si se cortó internet:</b> esperá dos minutos y tocá de nuevo. No se duplica.</li>
+        </ul>
+        <h4>Dejar de usarla</h4>
+        <ul>
+        <li><b>Desactivar:</b> en <b>👤 Mi Perfil</b>. Se esconde el botón y tus datos quedan guardados por si volvés.</li>
+        <li><b>Quitar mi CUIT:</b> tocá <b>ABRIR</b> y bajá hasta el final. Se borran tu CUIT, tu certificado y tus datos. Las facturas que ya hiciste siguen valiendo en ARCA.</li>
         </ul>
         </div>
        </details>
@@ -6356,7 +6353,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     }
 
     // Factura electrónica de ARCA: el código está en facturar.js. Cada taller de
-    // Argentina la activa solo, con su propio certificado, en Configuración > Facturación ARCA
+    // Argentina la activa solo, con su propio certificado, en Mi Perfil > Facturación ARCA
     // (ahí se marca el campo "arca" del perfil, que hace aparecer el botón).
     // Con false está en prueba y la ve solo el administrador. Va junto con ABIERTA de
     // functions/arca/_base.js: si no, el servidor rechaza a los talleres.
@@ -6371,6 +6368,25 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function abrirPanelArca() {
         _cargarScriptExterno('facturar.js').then(() => window._abrirPanelArca())
             .catch(() => showToast('No se pudo abrir. Revisá tu internet.', '#dc2626', 3000));
+    }
+
+    // Tarjeta de Mi Perfil: si está activada y el botón para apagarla.
+    function _verTarjetaArca(d) {
+        const activa = d.arca === true;
+        document.getElementById('pfArcaCard').style.display = _arcaDisponible(d.pais) ? 'block' : 'none';
+        document.getElementById('pfArcaApagar').style.display = activa ? 'block' : 'none';
+        const est = document.getElementById('pfArcaEstado');
+        est.textContent = activa ? '✅ Activada: el botón "Factura ARCA" aparece en tus órdenes.' : 'Desactivada: no aparece en tus órdenes.';
+        est.style.color = activa ? '#059669' : 'var(--gray-600)';
+    }
+    // El campo "arca" del perfil muestra u oculta el botón. No borra el certificado ni las facturas.
+    function activarArca(si) {
+        return db.ref(fbPathPerfil() + '/arca').set(si)
+            .then(() => db.ref(fbPathPerfil()).once('value')).then(s => _verTarjetaArca(s.val() || {}));
+    }
+    function desactivarArca() {
+        activarArca(false).then(() => showToast('Facturación desactivada. Tus datos quedan guardados.', '#059669', 3500))
+            .catch(() => showToast('No se pudo desactivar. Probá de nuevo.', '#dc2626', 3000));
     }
 
     // Mi Perfil: muestra solo los campos de impresión que hacen falta.
@@ -11090,6 +11106,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             document.getElementById('confImpAncho').value = imp.ancho;
             document.getElementById('confImpAlto').value = imp.alto;
             _verCamposImpresion();
+            _verTarjetaArca(d);
             
             logoTemporalBase64 = d.logo || null;
             const prev = document.getElementById('logoPreview');
@@ -11158,11 +11175,6 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function abrirConfiguracion() {
         const cardVk = document.getElementById('cfVkCard');
         if (cardVk) cardVk.style.display = (typeof isUserAdmin !== 'undefined' && isUserAdmin) ? 'block' : 'none';
-        const cardArca = document.getElementById('cfArcaCard');
-        cardArca.style.display = 'none';
-        if (isUserAdmin || ARCA_PARA_TODOS) db.ref(fbPathPerfil() + '/pais').once('value', snap => {
-            cardArca.style.display = _arcaDisponible(snap.val()) ? 'block' : 'none';
-        });
         toggleVkCard(false);
         const inputEmail = document.getElementById('confEmailRecuperacion');
         const notaEmail = document.getElementById('notaEmailRecuperacion');

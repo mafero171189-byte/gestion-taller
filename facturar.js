@@ -1,5 +1,5 @@
 // facturar.js — Factura electrónica con ARCA (Argentina).
-// index.html lo carga recién cuando alguien toca "Factura ARCA" o abre Configuración > Facturación ARCA.
+// index.html lo carga recién cuando alguien toca "Factura ARCA" o abre Mi Perfil > Facturación ARCA.
 // Usa las funciones y datos globales de index.html (firebase, db, showToast, jsPDF, _qrDataUrl…).
 // El pedido a ARCA lo hace el servidor (functions/arca/). Acá no hay ningún dato secreto.
 (function () {
@@ -290,10 +290,11 @@
         catch (e) { caja.replaceChildren(nota('⚠️ ' + e.message, '#dc2626')); }
     }
     async function recargar(caja) {
-        pintarPanel(caja, await pedir('panel', {}));
+        const [p, activa] = await Promise.all([pedir('panel', {}), db.ref(fbPathPerfil() + '/arca').once('value')]);
+        pintarPanel(caja, p, activa.val() === true);
     }
 
-    function pintarPanel(caja, p) {
+    function pintarPanel(caja, p, activa) {
         const area = 'width:100%; height:110px; font-family:monospace; font-size:11px; margin-bottom:8px;';
         const btnPedido = boton(p.pedido ? 'Crear un pedido nuevo' : p.vence ? 'Cambiar el certificado' : '1. Crear el pedido de certificado', p.pedido || p.vence ? 'var(--gray-600)' : '#0f766e', () => {
             if (p.pedido && !confirm('El pedido anterior deja de servir. ¿Crear uno nuevo?')) return;
@@ -311,7 +312,7 @@
             ['pto', 'condicion', 'razon', 'domicilio', 'iibb', 'inicio'].forEach(k => { datos[k] = v('arcaT_' + k); });
             await pedir('datos', datos);
             // Desde acá le aparece el botón "Factura ARCA" junto al ticket.
-            await db.ref(fbPathPerfil() + '/arca').set(true);
+            await activarArca(true);
             showToast('Datos guardados ✅', '#059669');
             await recargar(caja);
         }), 'arcaGuardarDatos');
@@ -320,6 +321,20 @@
             const ok = nota('✅ ARCA aceptó la conexión. Última factura de ese punto de venta: ' + r.ultima + '.', '#059669');
             ok.id = 'arcaError'; btnProbar.before(ok);
         }), 'arcaProbar');
+        const btnActivar = boton(activa ? '⏸️ Desactivar la facturación' : '▶️ Activar la facturación', activa ? 'var(--gray-600)' : '#0f766e', () => conEspera(btnActivar, 'Guardando…', async () => {
+            await activarArca(!activa);
+            showToast(activa ? 'Facturación desactivada. Tus datos quedan guardados.' : 'Facturación activada ✅', '#059669', 3500);
+            await recargar(caja);
+        }), 'arcaActivar');
+        const btnQuitar = boton('🗑️ Quitar mi CUIT y mis datos', '#b91c1c', () => {
+            if (!confirm('Se borran de la app tu CUIT, tu certificado y los datos de tu taller para facturar.\n\nLas facturas que ya hiciste siguen valiendo en ARCA, pero no vas a poder verlas ni anularlas desde la app. Para volver a facturar vas a tener que sacar otro certificado.\n\n¿Quitar todo?')) return;
+            conEspera(btnQuitar, 'Quitando…', async () => {
+                await pedir('quitar', {});
+                await activarArca(false);
+                showToast('Listo, se quitó tu CUIT ✅', '#059669', 3500);
+                await recargar(caja);
+            });
+        }, 'arcaQuitar');
         const d = p.datos || {};
         const soloMono = p.ambiente === 'real';
 
@@ -354,6 +369,12 @@
                 campo('Ingresos Brutos', 'arcaT_iibb', { maxLength: 30, value: d.iibb || '' }),
                 campo('Inicio de actividades', 'arcaT_inicio', { placeholder: 'dd/mm/aaaa', maxLength: 10, value: d.inicio || '' }),
                 btnDatos, p.datos ? btnProbar : null
+            ] : []),
+            ...(p.cargado || activa ? [
+                titulo('Dejar de usarla'),
+                nota('Desactivar esconde el botón de tus órdenes y guarda todo. Quitar borra tu CUIT y tu certificado.'),
+                activa || p.datos ? btnActivar : null,
+                p.cargado ? btnQuitar : null
             ] : [])
         ].filter(Boolean));
         if (p.vence && soloMono) document.querySelectorAll('#arcaT_condicion option').forEach(o => {
