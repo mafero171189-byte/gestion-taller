@@ -10,6 +10,9 @@
 /etiquetas.js
   Cache-Control: no-cache, must-revalidate
 
+/stock.js
+  Cache-Control: no-cache, must-revalidate
+
 /ayuda.js
   Cache-Control: no-cache, must-revalidate
 
