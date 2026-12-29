@@ -54,8 +54,13 @@ test('Licencias: planes y precios muestran lo guardado y guardan los cambios', a
   await expect(page.locator('#inputDiasPrueba')).toHaveValue('12');
   await expect(page.locator('#chkPlanVisibleAnual')).not.toBeChecked();
   await page.fill('#inputFotosMensual', '7');
+  // Sin nada guardado, fotos de stock muestra los valores de fábrica.
+  await expect(page.locator('#inputFotosStockPrueba')).toHaveValue('20');
+  await expect(page.locator('#inputFotosStockAnual')).toHaveValue('500');
+  await page.fill('#inputFotosStockMensual', '150');
   await page.click('#btnGuardarLimites');
   await expect.poll(() => taller.datos('configuracion/limites/fotos/mensual')).toBe(7);
+  expect(await taller.datos('configuracion/limites/fotosStock')).toEqual({ prueba: 20, mensual: 150, anual: 500 });
   await page.fill('#inputDiasPrueba', '20');
   await page.click('#btnGuardarDiasPrueba');
   await expect.poll(() => taller.datos('configuracion/sistema/diasPrueba')).toBe(20);

@@ -22,6 +22,7 @@ test('la Ayuda se abre y se puede buscar', async ({ page, taller }) => {
 
   // Los números de cada plan salen de la configuración.
   await expect(page.locator('#faq-texto-fotos')).toContainText('15 con licencia anual');
+  await expect(page.locator('#faq-texto-fotos-stock')).toContainText('100 con licencia mensual');
 });
 
 test('si falla el archivo de la Ayuda, el resto sigue andando', async ({ page, taller }) => {

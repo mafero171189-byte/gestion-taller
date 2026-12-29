@@ -153,6 +153,66 @@ test('Stock: tocar un artículo abre su ficha y ahí se le pone la foto', async 
   await expect(page.locator('#stockFotoVista')).toBeVisible();
 });
 
+test.describe('límite de fotos', () => {
+  test.use({ aparte: true });
+  test('Stock: las fotos tienen tope según el plan, los artículos no', async ({ page, taller }) => {
+    const LINK = 'https://res.cloudinary.com/prueba/image/upload/v1/tope.jpg', OTRO = LINK.replace('tope', 'otra');
+    const PUNTO = { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') };
+    let subidas = 0;
+    await page.route('https://api.cloudinary.com/**', (r) => { subidas++; return r.fulfill({ json: { secure_url: OTRO } }); });
+    await page.route('https://res.cloudinary.com/**', (r) => r.fulfill({ contentType: 'image/png', body: PUNTO.buffer }));
+    await taller.datos('configuracion/limites', 'PUT', { fotosStock: { prueba: 1, mensual: 2, anual: 9 } });
+    await taller.datos('usuarios_registrados/' + taller.wa, 'PATCH', { tipoLicencia: 'prueba', planTipo: null });
+    await taller.datos(`stock_usuarios/${taller.wa}/art2`, 'PUT', { ...BATERIA, nombre: 'Funda con foto', foto: LINK });
+    await conArticulo(taller);
+    await page.evaluate(() => showPage('stock'));
+    const ficha = page.locator('#fichaStockModal'), aviso = page.locator('#toast-alert');
+
+    // Sin lugar: avisa en vez de abrir la galería.
+    await filaStock(page, 'Batería A54').locator('.stock-nombre').click();
+    await expect(ficha).toContainText('1 de 1 artículos con foto');
+    await ficha.getByRole('button', { name: 'Galería' }).click();
+    await expect(aviso).toContainText('Tu plan permite 1 artículo con foto');
+    await expect(aviso).toContainText('Con el plan Anual son 9');
+    await page.keyboard.press('Escape');
+
+    // El artículo se carga igual, y si la foto ya no entra se guarda sin ella.
+    await page.click('#btnNuevoStock');
+    await expect(page.locator('#stockFotoCupo')).toHaveText('· 1 de 1 artículos con foto');
+    await page.fill('#stockNombre', 'Cargador');
+    await page.fill('#stockCantidad', '4');
+    await page.setInputFiles('#stockFotoGal', PUNTO);
+    await expect(page.locator('#stockFotoVista')).toBeVisible();
+    await page.click('#btnGuardarStock');
+    await expect(filaStock(page, 'Cargador')).toBeVisible();
+    await expect(aviso).toContainText('guardado sin la foto');
+    expect(subidas).toBe(0);
+    await page.click('#btnLimpiarStock');
+
+    // El que ya tenía foto la puede cambiar.
+    await opcionStock(page, 'Funda con foto', 'Editar');
+    const [galeria] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#stock-form-grid').getByRole('button', { name: 'Galería' }).click()]);
+    await galeria.setFiles(PUNTO);
+    await page.click('#btnGuardarStock');
+    await expect.poll(() => taller.datos(`stock_usuarios/${taller.wa}/art2/foto`)).toBe(OTRO);
+
+    // Si el admin sube el límite, se nota sin volver a entrar.
+    await taller.datos('configuracion/limites/fotosStock/prueba', 'PUT', 3);
+    await filaStock(page, 'Batería A54').locator('.stock-nombre').click();
+    await expect(ficha).toContainText('1 de 3 artículos con foto');
+    await page.setInputFiles('#fichaFotoGal', PUNTO);
+    await expect.poll(() => taller.datos(`stock_usuarios/${taller.wa}/art1/foto`)).toBe(OTRO);
+  });
+
+  test('Portada: los planes muestran cuántos artículos pueden tener foto', async ({ page, taller }) => {
+    await taller.datos('configuracion/limites', 'PUT', { fotosStock: { prueba: 1, mensual: 120 } });
+    await page.goto('https://mitallerweb.pages.dev/');
+    await expect(page.locator('#landing-li-fotosstock-prueba')).toHaveText('Hasta 1 artículo del stock con foto');
+    await expect(page.locator('#landing-li-fotosstock-mensual')).toHaveText('Hasta 120 artículos del stock con foto');
+    await expect(page.locator('#landing-li-fotosstock-anual')).toHaveText('Hasta 500 artículos del stock con foto');
+  });
+});
+
 test('Stock: el mínimo de alerta se guarda y se respeta al volver', async ({ page, taller }) => {
   await conArticulo(taller);
   await page.evaluate(() => showPage('stock'));
