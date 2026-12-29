@@ -160,3 +160,30 @@ test('si falla el archivo del panel, el admin sigue cargando órdenes y se arreg
   await expect(filaTaller(page, taller)).toContainText('PERMANENTE · Anual');
   await expect(page.locator('#inputDiasPrueba')).toHaveValue('12');
 });
+
+test('Extras: la captura quitada se elimina de la nube recién al guardar', async ({ page, taller }) => {
+  const nube = await (await import('./fotos-falsa.mjs')).conNube(page, taller, ['uno', 'dos', 'ajena']);
+  await taller.datos('extras_catalogo/prog', 'PUT', { nombre: 'Programa', capturas: [nube.link('uno'), nube.link('dos')], creado: 1 });
+  await taller.ingresarAdmin();
+  await ir(page, 'extras');
+  const indice = () => page.evaluate(() => _EX.progs.findIndex((p) => p.id === 'prog'));
+  await expect.poll(indice).toBeGreaterThan(-1);
+  const i = await indice();
+  await page.evaluate((n) => exQuitarImg(n, 0), i);
+  expect(nube.llamadas).toBe(0);
+  await page.evaluate((n) => exGuardar(n), i);
+  await expect.poll(nube.quedan).toEqual(['ajena', 'dos']);
+  page.on('dialog', (d) => d.accept());
+  await page.evaluate((n) => exEliminar(n), i);
+  await expect.poll(nube.quedan).toEqual(['ajena']);
+});
+
+test('Licencias: borrar un taller elimina sus fotos de la nube', async ({ page, taller }) => {
+  const nube = await (await import('./fotos-falsa.mjs')).conNube(page, taller, ['a', 'ajena']);
+  await taller.datos(`fotos_ordenes/${taller.wa}/ord1`, 'PUT', { fotos: [nube.link('a')] });
+  await taller.ingresarAdmin();
+  await ir(page, 'usuarios');
+  await filaTaller(page, taller).getByTitle('Borrar').click();
+  await page.click('#confirmDeleteLicenseBtn');
+  await expect.poll(nube.quedan).toEqual(['ajena']);
+});

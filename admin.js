@@ -1423,7 +1423,10 @@ function _borrarDatosUsuarioAdmin(wa) {
         'sync_ts/' + wa,
         'solicitudes_reset/' + wa
     ];
-    return Promise.all(principales.map(r => db.ref(r).remove()))
+    let fotos = [];
+    return fotosDelTaller(wa).then(f => { fotos = f; })
+        .then(() => Promise.all(principales.map(r => db.ref(r).remove())))
+        .then(() => { borrarFotosNube(fotos); })
         .then(() => Promise.all(auxiliares.map(r => db.ref(r).remove().catch(() => {}))))
         .then(() => db.ref('usuarios_registrados/' + wa).remove())
         .then(() => db.ref('solicitudes_registro/' + wa).remove());
@@ -1955,7 +1958,8 @@ function exRenderImgs(i) {
 }
 
 function exQuitarImg(i, n) {
-    _EX.progs[i].capturas.splice(n, 1);
+    const p = _EX.progs[i];
+    p._quitadas = (p._quitadas || []).concat(p.capturas.splice(n, 1)); // se eliminan de la nube al guardar
     exRenderImgs(i);
 }
 function exPortada(i, n) {
@@ -2046,6 +2050,7 @@ function exGuardar(i) {
     const btn = document.getElementById('exGuardar' + i);
     if (btn) { btn.disabled = true; btn.textContent = '⏳ Guardando…'; }
     db.ref().update(up).then(() => {
+        borrarFotosNube(p._quitadas); p._quitadas = [];
         p.creado = cat.creado;
         Object.assign(p, cat, { capturas: p.capturas, funciones: lineas('funciones').filter(Boolean), pasos: lineas('pasos').filter(Boolean), requisitos: lineas('requisitos').filter(Boolean), _precios: pr, _nuevo: false });
         p.dias_prueba = cat.dias_prueba;
@@ -2064,7 +2069,7 @@ function exEliminar(i) {
     if (!p.id) { _EX.progs.splice(i, 1); exRender(); return; }
     const up = {};
     up['extras_catalogo/' + p.id] = null; up['configuracion/sistema/extrasPrecios/' + p.id] = null;
-    db.ref().update(up).then(() => { _EX.progs.splice(i, 1); exRender(); showToast('Programa eliminado', '#059669'); })
+    db.ref().update(up).then(() => { borrarFotosNube(p.capturas.concat(p._quitadas || [])); _EX.progs.splice(i, 1); exRender(); showToast('Programa eliminado', '#059669'); })
         .catch(() => showToast('No se pudo eliminar', '#dc2626'));
 }
 

@@ -65,7 +65,7 @@ export async function descifrar(env, amb, guardado) {
 // ── Quién pide ──
 // Se le pregunta a Firebase con la sesión de quien llama: solo contesta si esa cuenta es la del taller.
 const FIREBASE = "https://github-c3e96-default-rtdb.firebaseio.com";
-const leer = async (ruta, sesion) => {
+export const leer = async (ruta, sesion) => {
   const r = await fetch(`${FIREBASE}/${ruta}.json${sesion ? "?auth=" + sesion : ""}`, { signal: AbortSignal.timeout(10000) });
   if (!r.ok) throw new Error("Firebase " + r.status);
   return r.json();
@@ -88,7 +88,7 @@ export async function topeDelPlan(request, usuario) {
   } catch { throw new Aviso("No se pudo comprobar tu plan. Probá de nuevo.", 503); }
 }
 
-export async function controlarSesion(request, env, usuario) {
+export async function controlarSesion(request, env, usuario, aceptaSuspendida = false) {
   const m = /^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/.exec(request.headers.get("Authorization") || "");
   if (!m) throw new Aviso("Iniciá sesión de nuevo.", 401);
   const admin = usuario === "Admin";
@@ -100,7 +100,7 @@ export async function controlarSesion(request, env, usuario) {
   if (r.status === 401 || r.status === 403) throw new Aviso("No tenés permiso para esto.", 403);
   if (!r.ok) throw new Aviso("No se pudo comprobar la sesión. Probá de nuevo.", 503);
   const v = await r.json();
-  if (!admin && v === "suspendido") throw new Aviso("La licencia del taller está suspendida.", 403);
+  if (!admin && !aceptaSuspendida && v === "suspendido") throw new Aviso("La licencia del taller está suspendida.", 403);
 }
 
 export function cuitValido(c) {

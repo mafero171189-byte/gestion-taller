@@ -215,6 +215,12 @@
 
         const data = { nombre: n, cantidad: c, costo: costo, precioVenta: precio, stockMinimo: minimo, codigo: codigo, foto: foto || null };
         const pathStock = fbPathStock();
+        const anterior = (stockData.find(x => x.id === id) || {}).foto;
+        const noGuardado = (err) => {
+            if (foto && foto !== anterior) borrarFotosNube([foto]);
+            ocultarLoader();
+            showToast(mensajeFirebaseAmigable(err), '#dc2626');
+        };
         
         mostrarLoader("Guardando stock...");
         if(id) {
@@ -225,10 +231,8 @@
                 ocultarLoader(); 
                 avisar("STOCK ACTUALIZADO"); 
                 renderStock();
-            }).catch(err => {
-                ocultarLoader();
-                showToast(mensajeFirebaseAmigable(err), '#dc2626');
-            });
+                if (anterior && anterior !== foto) borrarFotosNube([anterior]);
+            }, noGuardado);
         } else {
             const nuevaRef = db.ref(pathStock).push();
             nuevaRef.set(data).then(() => { 
@@ -241,10 +245,7 @@
                 ocultarLoader(); 
                 avisar("ARTÍCULO CREADO"); if (typeof actualizarOnboarding === "function") actualizarOnboarding();
                 renderStock();
-            }).catch(err => {
-                ocultarLoader();
-                showToast(mensajeFirebaseAmigable(err), '#dc2626');
-            });
+            }, noGuardado);
         }
     }
 
@@ -318,8 +319,10 @@
         if(!idStockParaBorrar) return;
         const pathStock = fbPathStock();
         
+        const { foto } = stockData.find(item => item.id === idStockParaBorrar) || {};
         mostrarLoader("Eliminando...");
         db.ref(pathStock).child(idStockParaBorrar).remove().then(() => {
+            if (foto) borrarFotosNube([foto]);
             stockData = stockData.filter(item => item.id !== idStockParaBorrar);
             idStockParaBorrar = null;
             document.getElementById('deleteStockModal').style.display = 'none';
