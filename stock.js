@@ -469,4 +469,5 @@
     document.getElementById('page-stock').innerHTML = CONTENIDO;
     document.body.insertAdjacentHTML('beforeend', MODAL_BORRAR);
     cargarStockMinimoGlobal();
+    if (document.getElementById('page-stock').dataset.fallo) window.cargarStockData();
 })();
