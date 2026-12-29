@@ -12,7 +12,24 @@
         }
         body.dark-mode #modalStockMinGlobal > div { background: var(--gray-900) !important; }
         body.dark-mode #modalConfigStockMin > div  { background: var(--gray-900) !important; }
+        .stock-barra { display: flex; gap: 8px; margin-bottom: 15px; }
+        .stock-barra .btn-main { flex: 1; margin: 0; }
+        .stock-barra .btn-importar { flex-shrink: 0; margin: 0; }
+        @media (min-width: 600px) { .stock-barra .btn-main { flex: 0 1 260px; } }
+        #stock-form-grid[hidden] { display: none !important; }
         @media (max-width: 599px) {
+            /* Lista: cada artículo es una ficha, sin deslizar al costado */
+            #tablaStock { display: block; min-width: 0 !important; }
+            #tablaStock tbody { display: block; }
+            #tablaStock thead { display: block; }
+            #tablaStock thead tr { display: flex; justify-content: space-between; gap: 4px; background: var(--gray-50); border-radius: 8px; }
+            #tablaStock th { padding: 10px 5px; letter-spacing: 0; background: none; }
+            #tablaStock th.solo-pc, #tablaStock td.solo-pc { display: none; }
+            #tablaStock tbody tr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 8px; padding: 12px 6px; }
+            #tablaStock tbody td { padding: 0; border: none; background: none !important; }
+            #tablaStock td:nth-child(1) { grid-column: 1 / 3; font-size: 15px; }
+            #tablaStock td.action-btns { grid-column: 3; grid-row: 1; justify-content: flex-end; }
+            #tablaStock td[data-t]::before { content: attr(data-t); display: block; font-size: 11px; font-weight: 700; color: var(--gray-600); }
             /* Stock: mantener padding y gap propios */
             #stock-form-grid {
                 padding: 16px !important;
@@ -45,8 +62,11 @@
       <input type="text" id="search-stock" placeholder="🔎 Buscar repuesto en inventario..." onkeyup="renderStock()" style="flex:1; padding:12px; border-radius:8px; border:1px solid var(--gray-200); box-sizing: border-box; font-size:15px;">
       <button type="button" class="btn-scan-inline" onclick="abrirScanner('stock-buscar')" title="Escanear código de barras">📷 Scan</button>
      </div>
-     <button type="button" onclick="abrirImportador('stock')" class="btn-importar" style="margin-bottom:15px;">📥 Importar stock desde Excel</button>
-     <div class="form-grid" id="stock-form-grid">
+     <div class="stock-barra">
+      <button type="button" id="btnNuevoStock" class="btn btn-main" onclick="nuevoStock()">➕ AGREGAR ARTÍCULO</button>
+      <button type="button" onclick="abrirImportador('stock')" class="btn-importar">📥 Importar Excel</button>
+     </div>
+     <div class="form-grid" id="stock-form-grid" hidden>
       <input type="hidden" id="stockId">
       <input type="hidden" id="stockMinimo">
       <div class="stock-field-full">
@@ -70,19 +90,19 @@
       </div>
       <div class="full" style="display: flex; gap:10px;">
        <button type="button" id="btnGuardarStock" class="btn btn-main" onclick="guardarStock()">GUARDAR ARTÍCULO</button>
-       <button type="button" id="btnLimpiarStock" class="btn" onclick="limpiarStock()" style="background:var(--slate-400); color:white;">LIMPIAR</button>
+       <button type="button" id="btnLimpiarStock" class="btn" onclick="cerrarFormStock()" style="background:var(--slate-400); color:white;">CERRAR</button>
       </div>
      </div>
      <div class="table-wrapper" style="overflow-x:auto;">
-      <table style="width: 100%; min-width:600px;">
+      <table id="tablaStock" style="width: 100%; min-width:600px;">
        <thead>
         <tr>
          <th style="cursor:pointer; white-space:nowrap;" onclick="ordenarStock('nombre')">Artículo <span id="stockOrdenIcono-nombre" style="font-size:11px;">⬆️</span></th>
-         <th>Cód. Barras</th>
-         <th style="cursor:pointer; white-space:nowrap;" onclick="ordenarStock('cantidad')">Stock Actual <span id="stockOrdenIcono-cantidad" style="font-size:11px;">↕️</span></th>
+         <th class="solo-pc">Cód. Barras</th>
+         <th style="cursor:pointer; white-space:nowrap;" onclick="ordenarStock('cantidad')">Stock <span id="stockOrdenIcono-cantidad" style="font-size:11px;">↕️</span></th>
          <th style="cursor:pointer; white-space:nowrap;" onclick="ordenarStock('costo')">Costo <span id="stockOrdenIcono-costo" style="font-size:11px;">↕️</span></th>
-         <th style="cursor:pointer; white-space:nowrap;" onclick="ordenarStock('precioVenta')">Precio Venta <span id="stockOrdenIcono-precioVenta" style="font-size:11px;">↕️</span></th>
-         <th>Acciones</th>
+         <th style="cursor:pointer; white-space:nowrap;" onclick="ordenarStock('precioVenta')">Venta <span id="stockOrdenIcono-precioVenta" style="font-size:11px;">↕️</span></th>
+         <th class="solo-pc">Acciones</th>
         </tr>
        </thead>
        <tbody id="bodyStock"></tbody>
@@ -130,7 +150,7 @@
             db.ref(pathStock).child(id).update(data).then(() => { 
                 const index = stockData.findIndex(x => x.id === id);
                 if(index !== -1) stockData[index] = { id: id, ...data };
-                limpiarStock(); 
+                cerrarFormStock();
                 ocultarLoader(); 
                 showToast("STOCK ACTUALIZADO", "#059669"); 
                 renderStock();
@@ -175,13 +195,22 @@
         // Resetear botón de Limpiar/Cancelar
         const btnLimpiar = document.getElementById('btnLimpiarStock');
         if (btnLimpiar) {
-            btnLimpiar.innerText = "LIMPIAR";
+            btnLimpiar.innerText = "CERRAR";
         }
         document.getElementById('stockNombre').focus();
     }
 
+    // El formulario está cerrado hasta que se toca Agregar o ✏️.
+    function verFormStock(ver) {
+        document.getElementById('stock-form-grid').hidden = !ver;
+        document.getElementById('btnNuevoStock').style.display = ver ? 'none' : '';
+    }
+    function nuevoStock() { verFormStock(true); document.getElementById('stockNombre').focus(); }
+    function cerrarFormStock() { limpiarStock(); verFormStock(false); renderStock(); }
+
     function editarStock(id) {
         const item = stockData.find(x => x.id === id); if(!item) return;
+        verFormStock(true);
         document.getElementById('stockId').value = item.id;
         document.getElementById('stockNombre').value = item.nombre;
         document.getElementById('stockCantidad').value = item.cantidad;
@@ -288,10 +317,10 @@
             filas += `
                 <tr style="border-bottom:2px solid #cbd5e1;${esBajo ? 'background:rgba(220,38,38,0.04);' : ''}">
                     <td><b>${escaparHTML(i.nombre)}</b>${badgeBajo}</td>
-                    <td style="font-size:11px; color:var(--gray-600); font-family:monospace; letter-spacing:0.5px;">${i.codigo ? escaparHTML(i.codigo) : '<span style="color:var(--gray-300);">—</span>'}</td>
-                    <td style="${colorCant}">${i.cantidad}${minimoTexto}</td>
-                    <td>${fmt.format(i.costo || 0)}</td>
-                    <td><b>${fmt.format(i.precioVenta || 0)}</b></td>
+                    <td class="solo-pc" style="font-size:11px; color:var(--gray-600); font-family:monospace; letter-spacing:0.5px;">${i.codigo ? escaparHTML(i.codigo) : '<span style="color:var(--gray-300);">—</span>'}</td>
+                    <td data-t="Stock" style="${colorCant}">${i.cantidad}${minimoTexto}</td>
+                    <td data-t="Costo">${fmt.format(i.costo || 0)}</td>
+                    <td data-t="Venta"><b>${fmt.format(i.precioVenta || 0)}</b></td>
                     <td class="action-btns">
                         <button onclick="abrirConfigStockMinimo('${i.id}')" title="Configurar stock mínimo de alerta" style="color:var(--warning);">🔔</button>
                         <button onclick="editarStock('${i.id}')" style="color:var(--secondary);">✏️</button>
@@ -459,7 +488,7 @@
 
     // Lo que usan los botones de la pantalla, el escáner e index.html.
     Object.assign(window, {
-        guardarStock, limpiarStock, editarStock, confirmarBorrarStock, ejecutarBorradoStock, ordenarStock,
+        guardarStock, limpiarStock, nuevoStock, cerrarFormStock, editarStock, confirmarBorrarStock, ejecutarBorradoStock, ordenarStock,
         renderStock, abrirConfigStockMinimoGlobal, abrirConfigStockMinimo, cargarStockMinimoGlobal
     });
 

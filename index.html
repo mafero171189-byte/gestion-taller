@@ -440,6 +440,27 @@
         th { background: var(--gray-50); text-align: left; padding: 12px 14px; font-size: 11px; color: var(--gray-600); transition: background-color 0.3s, color 0.3s, border-color 0.3s; font-family: 'Outfit', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 2px solid var(--gray-100); }
         td { padding: 12px 14px; border-bottom: 1px solid var(--gray-50); font-size: 14px; transition: background-color 0.3s, color 0.3s, border-color 0.3s; font-family: 'Outfit', sans-serif; }
         tr:hover td { background: var(--indigo-25); }
+        .ventas-tabs { display: flex; gap: 6px; padding: 5px; margin-bottom: 20px; background: var(--gray-100); border-radius: 14px; }
+        .ventas-tabs button { flex: 1; width: auto; margin: 0; padding: 11px 4px; border: none; border-radius: 10px; background: none; color: var(--gray-600); font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 14px; white-space: nowrap; cursor: pointer; }
+        .ventas-tabs button[aria-selected="true"] { background: linear-gradient(135deg,var(--purple-900),var(--purple-700)); color: #fff; box-shadow: 0 2px 8px rgba(142,68,173,0.35); }
+        body.dark-mode .ventas-tabs { background: rgba(255,255,255,0.06); }
+        body.dark-mode .ventas-tabs button { color: var(--slate-50); }
+        @media (max-width: 599px) {
+            /* Ventas hechas: cada venta es una ficha, sin deslizar al costado */
+            #tablaVentas, #tablaVentas tbody, #tablaVentas tfoot { display: block; min-width: 0; }
+            #tablaVentas thead { display: none; }
+            #tablaVentas tbody tr { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; align-items: center; padding: 12px 4px; }
+            #tablaVentas tbody td { padding: 0 !important; border: none; }
+            #tablaVentas tbody td:nth-child(1) { grid-area: 1 / 2; }
+            #tablaVentas tbody td:nth-child(2) { grid-area: 1 / 1; font-size: 15px; }
+            #tablaVentas tbody td:nth-child(3) { grid-area: 3 / 1; }
+            #tablaVentas tbody td:nth-child(4) { grid-area: 2 / 1 / 3 / 5; }
+            #tablaVentas tbody td:nth-child(5) { grid-area: 3 / 2; }
+            #tablaVentas tbody td:nth-child(6) { grid-area: 1 / 3 / 2 / 5; font-size: 16px; }
+            #tablaVentas tbody td:nth-child(7) { grid-area: 3 / 3; }
+            #tablaVentas tbody td:nth-child(8) { grid-area: 3 / 4; }
+            #tablaVentas tfoot tr { display: flex; justify-content: space-between; }
+        }
         .action-btns { display: flex; gap: 4px; }
         .action-btns button { border: 1px solid var(--gray-200); background: white; padding: 8px; border-radius: 8px; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
         .action-btns button:hover { background: var(--indigo-25); border-color: var(--secondary); }
@@ -3949,15 +3970,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     <div id="page-ventas" class="page" style="display:none;">
 
       <!-- ── SUB-TABS VENTAS ── -->
-      <div style="display:flex;gap:0;margin-bottom:20px;background:var(--gray-100);border-radius:12px;padding:4px;">
-        <button id="ventasSubTab-nueva" onclick="switchVentasSubTab('nueva')"
-          style="flex:1;padding:10px 8px;border:none;border-radius:9px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:all 0.2s;background:linear-gradient(135deg,var(--purple-900),var(--purple-700));color:white;box-shadow:0 2px 8px rgba(142,68,173,0.35);">
-          🛒 Nueva Venta
-        </button>
-        <button id="ventasSubTab-historial" onclick="switchVentasSubTab('historial')"
-          style="flex:1;padding:10px 8px;border:none;border-radius:9px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:all 0.2s;background:transparent;color:var(--gray-600);">
-          📁 Historial de Reparaciones
-        </button>
+      <div class="ventas-tabs" role="tablist" aria-label="Secciones de Ventas y Reparaciones">
+        <button type="button" role="tab" id="ventasSubTab-nueva" aria-controls="ventasPanel-nueva" aria-selected="true" onclick="switchVentasSubTab('nueva')">🛒 Vender</button>
+        <button type="button" role="tab" id="ventasSubTab-hechas" aria-controls="ventasPanel-hechas" aria-selected="false" onclick="switchVentasSubTab('hechas')">🧾 Ventas</button>
+        <button type="button" role="tab" id="ventasSubTab-historial" aria-controls="ventasPanel-historial" aria-selected="false" onclick="switchVentasSubTab('historial')">📁 Reparaciones</button>
       </div>
 
       <!-- ── PANEL NUEVA VENTA ── -->
@@ -4067,7 +4083,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         </div>
       </div>
 
-      <!-- ── HISTORIAL ── -->
+      </div><!-- fin ventasPanel-nueva -->
+
+      <!-- ── VENTAS HECHAS ── -->
+      <div id="ventasPanel-hechas" role="tabpanel" style="display:none;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
         <h3 style="margin:0;font-family:'Outfit',sans-serif;font-size:17px;font-weight:800;color:var(--gray-900);">📋 Historial de ventas</h3>
       </div>
@@ -4077,7 +4096,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
           style="width:100%;padding:11px;border-radius:8px;border:1px solid var(--gray-200);box-sizing:border-box;font-size:14px;">
       </div>
       <div id="ventas-tabla-wrap"></div>
-      </div><!-- fin ventasPanel-nueva -->
+      </div><!-- fin ventasPanel-hechas -->
 
       <!-- ── PANEL HISTORIAL DE REPARACIONES ── -->
       <div id="ventasPanel-historial" style="display:none;">
@@ -11581,6 +11600,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             }, 4000);
         } else if (paso === 'stock') {
             showPage('stock');
+            if (window.nuevoStock) nuevoStock();
             // Scroll arriba para ver el formulario
             setTimeout(() => window.scrollTo({top: 0, behavior: 'smooth'}), 100);
         } else if (paso === 'orden') {
@@ -13151,35 +13171,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
     // ── SUB-TABS DE LA PESTAÑA VENTAS ────────────────────────────────────────
     function switchVentasSubTab(tab) {
-        var btnNueva = document.getElementById('ventasSubTab-nueva');
-        var btnHist  = document.getElementById('ventasSubTab-historial');
-        var panelNueva = document.getElementById('ventasPanel-nueva');
-        var panelHist  = document.getElementById('ventasPanel-historial');
-        if (!btnNueva || !btnHist || !panelNueva || !panelHist) return;
-
-        var activeStyle = 'linear-gradient(135deg,#4a1a6b,#8e44ad)';
-        var inactiveStyle = 'transparent';
-
-        if (tab === 'nueva') {
-            modoHistorialEnVentas = false;
-            panelNueva.style.display = 'block';
-            panelHist.style.display  = 'none';
-            btnNueva.style.background = activeStyle;
-            btnNueva.style.color = 'white';
-            btnNueva.style.boxShadow = '0 2px 8px rgba(142,68,173,0.35)';
-            btnHist.style.background  = inactiveStyle;
-            btnHist.style.color = '#6b7280';
-            btnHist.style.boxShadow = 'none';
-        } else {
-            modoHistorialEnVentas = true;
-            panelNueva.style.display = 'none';
-            panelHist.style.display  = 'block';
-            btnNueva.style.background = inactiveStyle;
-            btnNueva.style.color = '#6b7280';
-            btnNueva.style.boxShadow = 'none';
-            btnHist.style.background  = activeStyle;
-            btnHist.style.color = 'white';
-            btnHist.style.boxShadow = '0 2px 8px rgba(142,68,173,0.35)';
+        ['nueva', 'hechas', 'historial'].forEach(function(k) {
+            document.getElementById('ventasPanel-' + k).style.display = k === tab ? 'block' : 'none';
+            document.getElementById('ventasSubTab-' + k).setAttribute('aria-selected', k === tab ? 'true' : 'false');
+        });
+        modoHistorialEnVentas = tab === 'historial';
+        if (tab === 'historial') {
             // Cargar historial del mes actual en el panel de ventas
             historialMesOffsetVentas = 0;
             cargarHistorialMesEnVentas(0);
@@ -15047,7 +15044,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
         let html = `
         <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; font-family:'Outfit',sans-serif; font-size:13px;">
+        <table id="tablaVentas" style="width:100%; border-collapse:collapse; font-family:'Outfit',sans-serif; font-size:13px;">
           <thead>
             <tr style="background:var(--gray-50); border-bottom:2px solid var(--gray-200);">
               <th style="padding:10px 12px; text-align:left; color:var(--gray-600); font-weight:700; white-space:nowrap;">FECHA</th>
