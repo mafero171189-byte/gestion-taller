@@ -32,9 +32,11 @@ export function prepararTablas(env) {
 }
 
 // ── Cifrado de la llave privada y del permiso de acceso ──
-// Lo que queda en la base no sirve sin el secreto que está en Cloudflare.
+// En modo real, lo que queda en la base no sirve sin el secreto que está en Cloudflare.
 async function claveCifrado(env) {
-  const secreto = env.ARCA_CLAVE || env.PRIVATE_KEY;
+  // El certificado de prueba no sirve para facturar: no pide secreto, así anda también en
+  // las versiones de prueba del sitio. El real sí lo pide siempre.
+  const secreto = ambienteDe(env) === "prueba" ? "certificado-de-prueba-sin-valor" : env.ARCA_CLAVE || env.PRIVATE_KEY;
   if (!secreto) throw new Aviso("Falta el secreto ARCA_CLAVE en Cloudflare.", 503);
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(secreto), "HKDF", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: new TextEncoder().encode("arca-v1") },
