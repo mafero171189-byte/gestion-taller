@@ -277,7 +277,7 @@
             'En la página de ARCA abrí "Administración de Certificados Digitales". Si no la ves, agregala desde "Administrador de Relaciones".',
             'Tocá "Agregar alias", escribí mitallerweb y subí el archivo del pedido.',
             'Entrá en "Ver" al lado del alias, descargá el certificado y cargalo acá abajo.',
-            'En "Administrador de Relaciones" tocá "Nueva Relación", elegí ARCA, WebServices, "Facturación Electrónica" y como representante el computador fiscal mitallerweb.',
+            'En "Administrador de Relaciones" tocá "Nueva Relación", elegí ARCA, WebServices, "Facturación Electrónica" y en representante elegí el certificado mitallerweb.',
             'En "Administración de puntos de venta y domicilios" creá un punto de venta para Web Services. El que usás en la página de ARCA no sirve.'
         ]
     };
@@ -321,9 +321,12 @@
             ok.id = 'arcaError'; btnProbar.before(ok);
         }), 'arcaProbar');
         const d = p.datos || {};
+        const soloMono = p.ambiente === 'real';
 
         caja.replaceChildren(...[
             p.ambiente === 'real' ? nota('Las facturas salen con tu CUIT, valen y quedan registradas en ARCA.', '#b91c1c') : avisoPrueba('prueba'),
+            el('a', { id: 'arcaGuia', href: 'guia-arca.html', target: '_blank', rel: 'noopener', textContent: '📖 Ver la guía paso a paso', style: 'display:block; text-align:center; padding:11px; margin-bottom:10px; border:1.5px solid #1d4ed8; border-radius:10px; color:#1d4ed8; background:#eff6ff; font-weight:800; font-size:14px; text-decoration:none;' }),
+            soloMono ? nota('Por ahora es solo para monotributistas (factura C). Responsables inscriptos: próximamente.', '#92400e') : null,
             titulo('Tu certificado de ARCA'),
             p.vence ? nota('✅ Cargado. Vence el ' + new Date(p.vence).toLocaleDateString('es-AR') + '.', '#059669') : null,
             campo('Tu CUIT', 'arcaMiCuit', { value: p.cuit || '', inputMode: 'numeric', maxLength: 13 }),
@@ -353,6 +356,9 @@
                 btnDatos, p.datos ? btnProbar : null
             ] : [])
         ].filter(Boolean));
+        if (p.vence && soloMono) document.querySelectorAll('#arcaT_condicion option').forEach(o => {
+            if (o.value !== 'monotributo') { o.disabled = true; o.textContent += ' - próximamente'; }
+        });
         if (p.vence && d.condicion) document.getElementById('arcaT_condicion').value = d.condicion;
     }
 

@@ -12,3 +12,6 @@
 
 /facturar.js
   Cache-Control: no-cache, must-revalidate
+
+/guia-arca.html
+  Cache-Control: no-cache, must-revalidate

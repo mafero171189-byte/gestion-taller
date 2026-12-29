@@ -5,8 +5,12 @@ export class Aviso extends Error {
   constructor(mensaje, status) { super(mensaje); this.status = status || 400; }
 }
 
-// Las facturas reales solo salen si en Cloudflare está la variable ARCA_REAL = si.
-export const ambienteDe = (env) => (env.ARCA_REAL === "si" ? "real" : "prueba");
+// Facturas reales: solo en el sitio publicado y con ABIERTA en true. Las versiones de prueba de
+// cada rama (otra dirección) nunca pueden hacer una. Va junto con ARCA_PARA_TODOS de index.html.
+// Para frenar todo sin tocar el código: variable ARCA_MODO = prueba en Cloudflare.
+const ABIERTA = false;
+const SITIO = "mitallerweb.pages.dev";
+export const ambienteDe = (url, env) => (ABIERTA && new URL(url).hostname === SITIO && env.ARCA_MODO !== "prueba" ? "real" : "prueba");
 
 const TABLAS = [
   `CREATE TABLE IF NOT EXISTS arca_certs (ambiente TEXT NOT NULL, usuario TEXT NOT NULL, cuit TEXT, llave TEXT, cert TEXT, vence INTEGER,
@@ -34,23 +38,23 @@ export function prepararTablas(env) {
 
 // ── Cifrado de la llave privada y del permiso de acceso ──
 // En modo real, lo que queda en la base no sirve sin el secreto que está en Cloudflare.
-async function claveCifrado(env) {
+async function claveCifrado(env, amb) {
   // El certificado de prueba no sirve para facturar: no pide secreto, así anda también en
   // las versiones de prueba del sitio. El real sí lo pide siempre.
-  const secreto = ambienteDe(env) === "prueba" ? "certificado-de-prueba-sin-valor" : env.ARCA_CLAVE || env.PRIVATE_KEY;
+  const secreto = amb === "prueba" ? "certificado-de-prueba-sin-valor" : env.ARCA_CLAVE || env.PRIVATE_KEY;
   if (!secreto) throw new Aviso("Falta el secreto ARCA_CLAVE en Cloudflare.", 503);
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(secreto), "HKDF", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: new TextEncoder().encode("arca-v1") },
     base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
-export async function cifrar(env, texto) {
+export async function cifrar(env, amb, texto) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const c = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await claveCifrado(env), new TextEncoder().encode(texto));
+  const c = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await claveCifrado(env, amb), new TextEncoder().encode(texto));
   return aB64(iv) + "." + aB64(new Uint8Array(c));
 }
-export async function descifrar(env, guardado) {
+export async function descifrar(env, amb, guardado) {
   const [iv, c] = String(guardado).split(".");
-  const clave = await claveCifrado(env);
+  const clave = await claveCifrado(env, amb);
   try {
     return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64(iv) }, clave, deB64(c)));
   } catch { throw new Aviso("No se puede leer el certificado guardado: cambió el secreto de Cloudflare. Hay que sacar uno nuevo.", 503); }

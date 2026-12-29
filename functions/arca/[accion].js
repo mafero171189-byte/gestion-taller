@@ -25,18 +25,18 @@ async function accesoArca(env, amb, usuario) {
   const c = await certDe(env, amb, usuario);
   if (!c || !c.cert) throw new Aviso("Todavía no está cargado el certificado de ARCA.", 409);
   if (c.vence < Date.now()) throw new Aviso("El certificado de ARCA está vencido. Hay que sacar uno nuevo.", 409);
-  if (c.acceso && c.acceso_vence > Date.now() + 300000) return { ...JSON.parse(await descifrar(env, c.acceso)), cuit: c.cuit };
+  if (c.acceso && c.acceso_vence > Date.now() + 300000) return { ...JSON.parse(await descifrar(env, amb, c.acceso)), cuit: c.cuit };
   let a;
-  try { a = await pedirAcceso(amb, await descifrar(env, c.llave), c.cert); }
+  try { a = await pedirAcceso(amb, await descifrar(env, amb, c.llave), c.cert); }
   catch (e) {
     if (!/ya posee un TA/i.test(e.falla || "")) throw e;
     // Otro pedido lo sacó recién: se usa ese.
     const otro = await certDe(env, amb, usuario);
-    if (otro.acceso && otro.acceso_vence > Date.now()) return { ...JSON.parse(await descifrar(env, otro.acceso)), cuit: c.cuit };
+    if (otro.acceso && otro.acceso_vence > Date.now()) return { ...JSON.parse(await descifrar(env, amb, otro.acceso)), cuit: c.cuit };
     throw new Aviso("ARCA pide esperar unos 10 minutos antes de volver a conectarse.", 503);
   }
   await env.DB.prepare("UPDATE arca_certs SET acceso = ?, acceso_vence = ? WHERE ambiente = ? AND usuario = ?")
-    .bind(await cifrar(env, JSON.stringify({ token: a.token, sign: a.sign })), a.vence, amb, usuario).run();
+    .bind(await cifrar(env, amb, JSON.stringify({ token: a.token, sign: a.sign })), a.vence, amb, usuario).run();
   return { ...a, cuit: c.cuit };
 }
 
@@ -190,7 +190,7 @@ Object.assign(TALLER, {
     // El certificado en uso, si hay, sigue andando hasta que se cargue el nuevo.
     await env.DB.prepare("INSERT INTO arca_certs (ambiente, usuario, cuit_nuevo, llave_nueva, publica_nueva, csr_nuevo) VALUES (?1, ?2, ?3, ?4, ?5, ?6) " +
       "ON CONFLICT(ambiente, usuario) DO UPDATE SET cuit_nuevo = ?3, llave_nueva = ?4, publica_nueva = ?5, csr_nuevo = ?6")
-      .bind(amb, usuario, cuit, await cifrar(env, p.llave), p.publica, p.csr).run();
+      .bind(amb, usuario, cuit, await cifrar(env, amb, p.llave), p.publica, p.csr).run();
     return { pedido: p.csr };
   },
 
@@ -214,6 +214,8 @@ Object.assign(TALLER, {
     const pto = Number(q.pto);
     if (!Number.isInteger(pto) || pto < 1 || pto > 99998) throw new Aviso("El punto de venta no es válido.");
     if (!["monotributo", "inscripto", "exento"].includes(q.condicion)) throw new Aviso("Elegí la condición del taller.");
+    // Las facturas A y B todavía no se probaron contra ARCA.
+    if (amb === "real" && q.condicion !== "monotributo") throw new Aviso("Por ahora la facturación es solo para monotributistas.");
     const razon = texto(q.razon, 120), domicilio = texto(q.domicilio, 160);
     if (!razon || !domicilio) throw new Aviso("Completá el nombre y el domicilio del taller.");
     await env.DB.prepare("INSERT INTO arca_talleres (ambiente, usuario, cuit, pto, condicion, razon, domicilio, iibb, inicio) " +
@@ -242,7 +244,7 @@ export async function onRequestPost({ request, env, params }) {
     if (!q || typeof q !== "object") return json({ error: "Datos inválidos." }, 400);
     const usuario = String(q.usuario || "");
     await controlarSesion(request, env, usuario);
-    const amb = ambienteDe(env);
+    const amb = ambienteDe(request.url, env);
     if (amb === "prueba" && usuario !== "Admin") throw new Aviso("La facturación todavía está en prueba.", 403);
     await prepararTablas(env);
     return json(await TALLER[accion](env, amb, usuario, q));

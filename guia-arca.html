@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo hacer facturas de ARCA con Mi Taller Web</title>
+<meta name="description" content="Guía paso a paso para que un taller monotributista de Argentina haga facturas electrónicas desde Mi Taller Web.">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f4f6fa; color:#1e293b; font:16px/1.6 system-ui, "Segoe UI", Arial, sans-serif; }
+  header { background:#0b1a36; color:#fff; padding:26px 18px; }
+  header div, main { max-width:720px; margin:0 auto; }
+  header a { color:#9fc2e8; font-size:14px; font-weight:600; text-decoration:none; }
+  h1 { font-size:27px; line-height:1.25; margin:10px 0 6px; }
+  header p { margin:0; color:#cbd8ea; }
+  main { padding:18px; }
+  section { background:#fff; border:1px solid #dde4ee; border-radius:14px; padding:18px; margin-bottom:16px; }
+  h2 { font-size:20px; margin:0 0 8px; line-height:1.3; }
+  h2 b { display:inline-block; min-width:30px; height:30px; line-height:30px; margin-right:8px; border-radius:50%; background:#0f766e; color:#fff; text-align:center; font-size:16px; }
+  .donde { display:inline-block; margin:0 0 8px; padding:2px 11px; border-radius:20px; font-size:13px; font-weight:700; }
+  .app { background:#d9f3ee; color:#0b5a53; } .arca { background:#dbe7ff; color:#1e429f; }
+  ol, ul { margin:6px 0; padding-left:22px; } li { margin:6px 0; }
+  p { margin:8px 0; }
+  .ojo { background:#fff7e0; border-left:4px solid #e0a100; border-radius:6px; padding:9px 12px; font-size:15px; }
+  img { display:block; width:100%; max-width:330px; height:auto; margin:14px auto 4px; border:1px solid #dde4ee; border-radius:14px; }
+  figure { margin:0; } figcaption { text-align:center; font-size:13px; color:#5b6b82; }
+  code { background:#eef1f6; padding:1px 6px; border-radius:5px; font-size:15px; overflow-wrap:anywhere; }
+  a { color:#1d4ed8; }
+  dt { font-weight:700; margin-top:12px; } dd { margin:2px 0 0; }
+  footer { text-align:center; color:#5b6b82; font-size:13px; padding:6px 18px 34px; }
+</style>
+</head>
+<body>
+<header><div>
+  <a href="./">← Mi Taller Web</a>
+  <h1>Cómo hacer facturas de ARCA desde tus órdenes</h1>
+  <p>Se prepara una sola vez. Después, cada factura sale con un botón.</p>
+</div></header>
+<main>
+
+<section>
+  <h2>Antes de empezar</h2>
+  <ul>
+    <li>Por ahora es <b>solo para monotributistas de Argentina</b> (factura C). Responsables inscriptos: próximamente.</li>
+    <li>Necesitás tu <b>CUIT</b> y tu <b>clave fiscal de nivel 3</b>.</li>
+    <li>Las facturas salen con <b>tu CUIT</b> y quedan registradas en ARCA a tu nombre.</li>
+    <li>Es más cómodo desde una computadora, porque hay que subir y bajar archivos. También se puede desde el celular.</li>
+  </ul>
+  <p class="ojo"><b>Nunca le des tu clave fiscal a nadie.</b> Mi Taller Web no te la pide. Si preferís, pasale esta guía a tu contador.</p>
+</section>
+
+<section>
+  <h2><b>1</b>Crear el pedido</h2>
+  <span class="donde app">En Mi Taller Web</span>
+  <ol>
+    <li>Entrá a <b>⚙️ Configuración</b> y buscá <b>🧾 Facturación ARCA</b>. Tocá <b>ABRIR</b>.</li>
+    <li>Escribí tu CUIT y tocá <b>Crear el pedido de certificado</b>.</li>
+    <li>Tocá <b>Descargar el pedido</b>. Se baja un archivo que se llama <code>mitallerweb.csr</code>. No hace falta abrirlo.</li>
+  </ol>
+  <figure><img src="img/arca-pedido.webp" alt="Pantalla de Facturación ARCA con el pedido de certificado creado" loading="lazy" width="660" height="2000"><figcaption>El pedido, listo para descargar</figcaption></figure>
+</section>
+
+<section>
+  <h2><b>2</b>Sacar el certificado</h2>
+  <span class="donde arca">En la página de ARCA</span>
+  <ol>
+    <li>Entrá a <a href="https://www.arca.gob.ar" target="_blank" rel="noopener">arca.gob.ar</a> con tu CUIT y tu clave fiscal.</li>
+    <li>Abrí el servicio <b>Administración de Certificados Digitales</b>.</li>
+    <li>Tocá <b>Agregar alias</b>. En el nombre escribí <code>mitallerweb</code>, subí el archivo del paso 1 y tocá <b>Agregar alias</b>.</li>
+    <li>Al lado de <code>mitallerweb</code> tocá <b>Ver</b> y descargá el certificado.</li>
+  </ol>
+  <p class="ojo"><b>¿No te aparece ese servicio?</b> Abrí <b>Administrador de Relaciones de Clave Fiscal</b>, tocá <b>Nueva Relación</b>, después <b>Buscar</b>, y elegí "Administración de Certificados Digitales". Como representante poné tu propio CUIT y confirmá. Salí, volvé a entrar y ya tiene que estar.</p>
+</section>
+
+<section>
+  <h2><b>3</b>Autorizar el certificado</h2>
+  <span class="donde arca">En la página de ARCA</span>
+  <p>Con esto le decís a ARCA que ese certificado puede hacer facturas.</p>
+  <ol>
+    <li>Abrí <b>Administrador de Relaciones de Clave Fiscal</b> y tocá <b>Nueva Relación</b>.</li>
+    <li>Tocá <b>Buscar</b>, abrí <b>ARCA</b>, después <b>WebServices</b>, y elegí <b>Facturación Electrónica</b>.</li>
+    <li>Tocá el segundo botón <b>Buscar</b>, el del representante, y elegí el certificado <code>mitallerweb</code>.</li>
+    <li>Tocá <b>Confirmar</b>, y otra vez <b>Confirmar</b>.</li>
+  </ol>
+</section>
+
+<section>
+  <h2><b>4</b>Crear el punto de venta</h2>
+  <span class="donde arca">En la página de ARCA</span>
+  <ol>
+    <li>Abrí <b>Administración de Puntos de Venta y Domicilios</b> y entrá a <b>A/B/M de puntos de venta</b>.</li>
+    <li>Tocá <b>Agregar</b> y poné un número que no uses. Por ejemplo, si ya tenés el 1, poné el 2.</li>
+    <li>En <b>Sistema</b> elegí <b>Factura electrónica – Monotributo – Web Services</b>.</li>
+    <li>Elegí tu domicilio, guardá y <b>anotá el número</b>: lo vas a necesitar en el paso 5.</li>
+  </ol>
+  <p class="ojo">El punto de venta que usás para facturar desde la página de ARCA <b>no sirve</b> acá. Tiene que ser uno nuevo. Los dos pueden convivir.</p>
+</section>
+
+<section>
+  <h2><b>5</b>Cargar todo</h2>
+  <span class="donde app">En Mi Taller Web</span>
+  <ol>
+    <li>Volvé a <b>Configuración → Facturación ARCA</b>.</li>
+    <li>Cargá el archivo del certificado que bajaste en el paso 2 y tocá <b>Guardar el certificado</b>.</li>
+    <li>Completá los datos de tu taller, con el número de punto de venta del paso 4, y tocá <b>Guardar mis datos</b>.</li>
+    <li>Tocá <b>Probar la conexión</b>. Si dice "ARCA aceptó la conexión", ya está.</li>
+  </ol>
+  <figure><img src="img/arca-datos.webp" alt="Datos del taller cargados y el mensaje ARCA aceptó la conexión" loading="lazy" width="660" height="1770"><figcaption>Todo listo para facturar</figcaption></figure>
+</section>
+
+<section>
+  <h2>Hacer una factura</h2>
+  <ol>
+    <li>En la orden, tocá el botón del ticket PDF y después <b>🧾 Factura ARCA</b>.</li>
+    <li>Revisá el importe y qué se factura. Si es consumidor final, el DNI es opcional hasta $10.000.000.</li>
+    <li>Tocá <b>Hacer la factura</b>. La podés imprimir, descargar o mandar al cliente.</li>
+  </ol>
+  <figure><img src="img/arca-boton.webp" alt="Botón Factura ARCA junto a las opciones del ticket" loading="lazy" width="660" height="716"><figcaption>El botón Factura ARCA</figcaption></figure>
+  <figure><img src="img/arca-factura.webp" alt="Formulario de la factura con importe, detalle y cliente" loading="lazy" width="660" height="839"><figcaption>Los datos vienen cargados desde la orden</figcaption></figure>
+</section>
+
+<section>
+  <h2>Si algo no sale</h2>
+  <dl>
+    <dt>"Falta autorizarlo para facturar"</dt><dd>Repasá el paso 3. Si lo acabás de hacer, esperá unos minutos.</dd>
+    <dt>"No encuentra el punto de venta"</dt><dd>Repasá el paso 4: tiene que ser de tipo Web Services y el número tiene que ser el mismo en la app.</dd>
+    <dt>"No corresponde al último pedido"</dt><dd>Creaste otro pedido después de sacar el certificado. Subí a ARCA el pedido nuevo y descargá el certificado otra vez.</dd>
+    <dt>Me equivoqué en una factura</dt><dd>Una factura no se borra. Abrila desde la orden y tocá <b>Anular esta factura</b>: se hace una nota de crédito por el total.</dd>
+    <dt>Se cortó internet mientras facturaba</dt><dd>Esperá dos minutos y tocá de nuevo. La app se fija si ya salió, así que no se duplica.</dd>
+    <dt>No sé cuánto facturar o en qué categoría estoy</dt><dd>Eso preguntáselo a tu contador.</dd>
+  </dl>
+</section>
+</main>
+<footer>Los menús de ARCA pueden cambiar de nombre. Mi Taller Web no es parte de ARCA.</footer>
+</body>
+</html>

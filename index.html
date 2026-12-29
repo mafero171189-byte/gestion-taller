@@ -3654,8 +3654,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
       <!-- FACTURACIÓN ARCA (talleres de Argentina) -->
       <div class="pf-card" id="cfArcaCard" style="display:none;">
-       <div class="pf-card-title">🧾 Facturación ARCA</div>
-       <p class="pf-note" style="margin-top:0;">Cargá tu certificado de ARCA y los datos que salen en tus facturas.</p>
+       <div class="pf-card-title">🧾 Facturación ARCA (Argentina)</div>
+       <p class="pf-note" style="margin-top:0;">Hacé facturas oficiales desde tus órdenes, con tu CUIT. Por ahora, solo para <b>monotributistas</b> (factura C).</p>
+       <p style="margin:0 0 10px;"><a href="guia-arca.html" target="_blank" rel="noopener" style="color:#1d4ed8; font-weight:800; font-size:13.5px;">📖 Ver la guía paso a paso</a></p>
        <button type="button" class="cf-btn-save" onclick="abrirPanelArca()">ABRIR</button>
       </div>
 
@@ -5286,6 +5287,26 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
       </div>
       <div class="faq-accordion">
        <details>
+        <summary class="faq-summary" data-claves="arca afip factura facturar electronica cae cuit certificado monotributo punto de venta nota de credito anular">🧾 Factura ARCA (solo Argentina) <span>+</span></summary>
+        <div class="faq-content">
+        <p>Hacé la factura oficial desde la orden, con tu CUIT. Por ahora es solo para <b>monotributistas</b> (factura C).</p>
+        <h4>Prepararla, una sola vez</h4>
+        <ul>
+        <li>Entrá a <b>⚙️ Configuración</b> &gt; <b>🧾 Facturación ARCA</b>, cargá tu certificado y completá tus datos.</li>
+        <li><a href="guia-arca.html" target="_blank" rel="noopener"><b>📖 Abrí la guía paso a paso</b></a>. También se la podés pasar a tu contador.</li>
+        </ul>
+        <h4>Hacer una factura</h4>
+        <ul>
+        <li>En la orden, tocá el botón del ticket PDF y después <b>🧾 Factura ARCA</b>.</li>
+        <li>Revisá el importe. El DNI del cliente es opcional si es consumidor final y la factura es de menos de $10.000.000.</li>
+        <li><b>Si te equivocaste:</b> una factura no se borra. Tocá <b>Anular esta factura</b> y se hace la nota de crédito.</li>
+        <li><b>Si se cortó internet:</b> esperá dos minutos y tocá de nuevo. No se duplica.</li>
+        </ul>
+        </div>
+       </details>
+      </div>
+      <div class="faq-accordion">
+       <details>
         <summary class="faq-summary" data-claves="licencia plan precio vencida pago mercadopago">💳 Suscripción: pagar y renovar <span>+</span></summary>
         <div class="faq-content">
         <ul>
@@ -6337,11 +6358,11 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     // Factura electrónica de ARCA: el código está en facturar.js. Cada taller de
     // Argentina la activa solo, con su propio certificado, en Configuración > Facturación ARCA
     // (ahí se marca el campo "arca" del perfil, que hace aparecer el botón).
-    // Con false está en prueba y la ve solo el administrador. Pasar a true recién cuando
-    // Cloudflare tenga ARCA_REAL = si: antes, el servidor rechaza a los talleres.
+    // Con false está en prueba y la ve solo el administrador. Va junto con ABIERTA de
+    // functions/arca/_base.js: si no, el servidor rechaza a los talleres.
     const ARCA_PARA_TODOS = false;
     function _arcaDisponible(pais) {
-        return (isUserAdmin || ARCA_PARA_TODOS) && (pais || _paisDeCuenta(currentUser)) === 'AR';
+        return (isUserAdmin || ARCA_PARA_TODOS) && currentUser !== 'demo' && !/github\.io$/.test(location.hostname) && (pais || _paisDeCuenta(currentUser)) === 'AR';
     }
     function abrirFacturar(r, conf) {
         _cargarScriptExterno('facturar.js').then(() => window._abrirFacturar(r, conf))

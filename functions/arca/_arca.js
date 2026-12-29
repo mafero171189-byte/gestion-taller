@@ -38,7 +38,7 @@ async function soap(url, accion, cuerpo, espera) {
     throw new ErrorArca("ARCA no está contestando. Probá de nuevo en unos minutos.", { dudoso: true });
   }
   const falla = deXml(dato(texto, "faultstring"));
-  if (falla || !r.ok) throw new ErrorArca(falla ? "ARCA contestó: " + falla.slice(0, 300) : "ARCA tuvo un problema (error " + r.status + ").", { falla, dudoso: true });
+  if (falla || !r.ok) throw new ErrorArca(falla ? explicar(falla) : "ARCA tuvo un problema (error " + r.status + ").", { falla, dudoso: true });
   return texto;
 }
 
@@ -65,6 +65,13 @@ async function facturas(ambiente, operacion, acceso, cuit, cuerpo, espera) {
   if (!r) throw new ErrorArca("ARCA contestó algo que no se entiende.", { dudoso: true });
   return r;
 }
+// Los errores más comunes al configurar, explicados.
+function explicar(falla) {
+  if (/no autorizado a acceder/i.test(falla)) return "ARCA reconoce tu certificado, pero falta autorizarlo para facturar. Es el paso \"Autorizar el certificado\" de la guía.";
+  if (/untrusted|no emitido por AC de confianza/i.test(falla)) return "Ese certificado no es de la página de certificados reales de ARCA. Sacá uno nuevo siguiendo la guía.";
+  if (/expired|expirado/i.test(falla)) return "El certificado está vencido. Sacá uno nuevo siguiendo la guía.";
+  return "ARCA contestó: " + falla.slice(0, 300);
+}
 const errores = (r) => lista(dato(r, "Errors"), "Err");
 const juntar = (l) => l.map((e) => `${e.texto} (código ${e.codigo})`).join(" · ");
 
@@ -76,6 +83,9 @@ export async function estadoServidor(ambiente) {
 export async function ultimoNumero(ambiente, acceso, c) {
   const r = await facturas(ambiente, "FECompUltimoAutorizado", acceso, c.cuit, `<PtoVta>${c.pto}</PtoVta><CbteTipo>${c.tipo}</CbteTipo>`);
   const e = errores(r);
+  if (e.some((x) => /punto de venta/i.test(x.texto))) {
+    throw new ErrorArca(`ARCA no encuentra el punto de venta ${c.pto} para Web Services. Fijate que sea del tipo que dice la guía. Si lo creaste recién, esperá un rato.`, { status: 409 });
+  }
   if (e.length) throw new ErrorArca("ARCA contestó: " + juntar(e));
   const n = dato(r, "CbteNro");
   if (!/^\d+$/.test(n)) throw new ErrorArca("ARCA no dijo cuál fue el último número.");
