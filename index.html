@@ -3652,7 +3652,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <button type="button" class="cf-btn-save" onclick="guardarCuentaSeguridad()">💾 GUARDAR CAMBIOS</button>
       </div>
 
-      <!-- FACTURACIÓN ARCA (admin y talleres habilitados) -->
+      <!-- FACTURACIÓN ARCA (talleres de Argentina) -->
       <div class="pf-card" id="cfArcaCard" style="display:none;">
        <div class="pf-card-title">🧾 Facturación ARCA</div>
        <p class="pf-note" style="margin-top:0;">Cargá tu certificado de ARCA y los datos que salen en tus facturas.</p>
@@ -6334,8 +6334,15 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             .catch(() => showToast('No se pudo abrir la etiqueta. Revisá tu internet.', '#dc2626', 3000));
     }
 
-    // Factura electrónica de ARCA: el código está en facturar.js. Solo la ven los talleres
-    // de Argentina que el administrador habilitó (campo "arca" del perfil). Cada uno usa su certificado.
+    // Factura electrónica de ARCA: el código está en facturar.js. Cada taller de
+    // Argentina la activa solo, con su propio certificado, en Configuración > Facturación ARCA
+    // (ahí se marca el campo "arca" del perfil, que hace aparecer el botón).
+    // Con false está en prueba y la ve solo el administrador. Pasar a true recién cuando
+    // Cloudflare tenga ARCA_REAL = si: antes, el servidor rechaza a los talleres.
+    const ARCA_PARA_TODOS = false;
+    function _arcaDisponible(pais) {
+        return (isUserAdmin || ARCA_PARA_TODOS) && (pais || _paisDeCuenta(currentUser)) === 'AR';
+    }
     function abrirFacturar(r, conf) {
         _cargarScriptExterno('facturar.js').then(() => window._abrirFacturar(r, conf))
             .catch(() => showToast('No se pudo abrir la factura. Revisá tu internet.', '#dc2626', 3000));
@@ -7988,7 +7995,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     };
 
                     const btnFactura = document.getElementById('btnPDFFactura');
-                    btnFactura.style.display = conf.arca === true && (conf.pais || _paisDeCuenta(currentUser)) === 'AR' ? 'block' : 'none';
+                    btnFactura.style.display = conf.arca === true && _arcaDisponible(conf.pais) ? 'block' : 'none';
                     btnFactura.onclick = () => {
                         modal.style.display = 'none';
                         abrirFacturar(r, conf);
@@ -11131,9 +11138,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const cardVk = document.getElementById('cfVkCard');
         if (cardVk) cardVk.style.display = (typeof isUserAdmin !== 'undefined' && isUserAdmin) ? 'block' : 'none';
         const cardArca = document.getElementById('cfArcaCard');
-        cardArca.style.display = isUserAdmin ? 'block' : 'none';
-        if (!isUserAdmin) db.ref(fbPathPerfil() + '/arca').once('value', snap => {
-            cardArca.style.display = snap.val() === true ? 'block' : 'none';
+        cardArca.style.display = 'none';
+        if (isUserAdmin || ARCA_PARA_TODOS) db.ref(fbPathPerfil() + '/pais').once('value', snap => {
+            cardArca.style.display = _arcaDisponible(snap.val()) ? 'block' : 'none';
         });
         toggleVkCard(false);
         const inputEmail = document.getElementById('confEmailRecuperacion');

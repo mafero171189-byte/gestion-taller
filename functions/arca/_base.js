@@ -12,8 +12,6 @@ const TABLAS = [
   `CREATE TABLE IF NOT EXISTS arca_certs (ambiente TEXT NOT NULL, usuario TEXT NOT NULL, cuit TEXT, llave TEXT, cert TEXT, vence INTEGER,
     cuit_nuevo TEXT, llave_nueva TEXT, publica_nueva TEXT, csr_nuevo TEXT, acceso TEXT, acceso_vence INTEGER,
     PRIMARY KEY (ambiente, usuario))`,
-  // Talleres a los que el administrador les habilitó la facturación.
-  `CREATE TABLE IF NOT EXISTS arca_habilitados (usuario TEXT PRIMARY KEY)`,
   `CREATE TABLE IF NOT EXISTS arca_talleres (ambiente TEXT NOT NULL, usuario TEXT NOT NULL, cuit TEXT NOT NULL, pto INTEGER NOT NULL,
     condicion TEXT NOT NULL, razon TEXT NOT NULL, domicilio TEXT NOT NULL, iibb TEXT NOT NULL, inicio TEXT NOT NULL,
     PRIMARY KEY (ambiente, usuario))`,
@@ -61,10 +59,10 @@ export async function descifrar(env, guardado) {
 // ── Quién pide ──
 // Se le pregunta a Firebase con la sesión de quien llama: solo contesta si esa cuenta es la del taller.
 const FIREBASE = "https://github-c3e96-default-rtdb.firebaseio.com";
-export async function controlarSesion(request, env, usuario, soloAdmin) {
+export async function controlarSesion(request, env, usuario) {
   const m = /^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/.exec(request.headers.get("Authorization") || "");
   if (!m) throw new Aviso("Iniciá sesión de nuevo.", 401);
-  const admin = soloAdmin || usuario === "Admin";
+  const admin = usuario === "Admin";
   if (!admin && !/^\d{6,20}$/.test(usuario)) throw new Aviso("Taller inválido.", 400);
   const ruta = admin ? "configuracion/admin/pais" : `usuarios_registrados/${usuario}/estado`;
   let r;

@@ -1,7 +1,7 @@
 // POST /arca/<accion> — facturación electrónica con ARCA. Todo pide la sesión de Mi Taller Web.
 // Cada taller factura con su CUIT y su propio certificado de ARCA.
-// Acciones del administrador: habilitados, habilitar.
-// Acciones del taller habilitado: panel, pedido, certificado, datos, probar, orden, facturar, anular.
+// Acciones: panel, pedido, certificado, datos, probar, orden, facturar, anular.
+// En modo prueba solo entra el administrador, para que ningún taller haga facturas sin validez.
 import { crearPedido, leerCertificado } from "./_firma.js";
 import { ErrorArca, consultar, estadoServidor, pedirAcceso, solicitarCAE, ultimoNumero } from "./_arca.js";
 import { Aviso, ambienteDe, cifrar, controlarSesion, cuitValido, descifrar, prepararTablas } from "./_base.js";
@@ -97,11 +97,6 @@ const publico = (f) => f && {
   anulada: !!f.anulada, nota: !!f.asociada, asociada: f.asociada,
 };
 
-async function controlarHabilitado(env, usuario) {
-  if (usuario === "Admin") return;
-  const h = await env.DB.prepare("SELECT 1 AS si FROM arca_habilitados WHERE usuario = ?").bind(usuario).first();
-  if (!h) throw new Aviso("La facturación no está habilitada en este taller.", 403);
-}
 async function datosCompletos(env, amb, usuario) {
   const t = await datosDe(env, amb, usuario);
   if (!t) throw new Aviso("Primero completá los datos de tu taller en Configuración > Facturación ARCA.", 409);
@@ -238,35 +233,19 @@ Object.assign(TALLER, {
   },
 });
 
-// El administrador solo decide a quién le aparece. No ve ni toca los datos fiscales de los talleres.
-const ADMIN = {
-  async habilitados(env) {
-    const { results } = await env.DB.prepare("SELECT usuario FROM arca_habilitados ORDER BY usuario").all();
-    return { talleres: results.map((t) => t.usuario) };
-  },
-  async habilitar(env, amb, q) {
-    const taller = String(q.taller || "");
-    if (!/^\d{6,20}$/.test(taller)) throw new Aviso("El taller se identifica con su número de WhatsApp de ingreso.");
-    await env.DB.prepare(q.activo ? "INSERT OR IGNORE INTO arca_habilitados (usuario) VALUES (?)" : "DELETE FROM arca_habilitados WHERE usuario = ?")
-      .bind(taller).run();
-    return { ok: true };
-  },
-};
-
 export async function onRequestPost({ request, env, params }) {
   try {
     const accion = params.accion;
-    const admin = Object.hasOwn(ADMIN, accion);
-    if (!admin && !Object.hasOwn(TALLER, accion)) return json({ error: "No existe." }, 404);
+    if (!Object.hasOwn(TALLER, accion)) return json({ error: "No existe." }, 404);
     let q;
     try { q = await request.json(); } catch { q = null; }
     if (!q || typeof q !== "object") return json({ error: "Datos inválidos." }, 400);
     const usuario = String(q.usuario || "");
-    await controlarSesion(request, env, usuario, admin);
-    await prepararTablas(env);
-    if (!admin) await controlarHabilitado(env, usuario);
+    await controlarSesion(request, env, usuario);
     const amb = ambienteDe(env);
-    return json(await (admin ? ADMIN[accion](env, amb, q) : TALLER[accion](env, amb, usuario, q)));
+    if (amb === "prueba" && usuario !== "Admin") throw new Aviso("La facturación todavía está en prueba.", 403);
+    await prepararTablas(env);
+    return json(await TALLER[accion](env, amb, usuario, q));
   } catch (e) {
     if (e instanceof Aviso || e instanceof ErrorArca) return json({ error: e.message }, e.status);
     console.error("arca:", e && e.stack);
