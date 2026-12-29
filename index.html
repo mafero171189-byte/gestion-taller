@@ -474,6 +474,30 @@
         .dark-mode .dropdown-filtro-item.active-historial { background: var(--slate-800); color: var(--slate-200); }
 
         .thumb-container { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
+        /* Estado al ingresar y firma del cliente */
+        .ing-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .ing-chips button { width: auto; margin: 0; padding: 7px 9px; border-radius: 16px; border: 1px solid var(--gray-300); background: white; color: var(--gray-600); font-family: inherit; font-size: 12px; line-height: 1.2; font-weight: 700; cursor: pointer; }
+        .ing-chips button[aria-pressed="true"] { background: var(--secondary); border-color: var(--secondary); color: white; }
+        .ing-chips button:disabled { cursor: default; }
+        .ing-chips button:disabled[aria-pressed="false"] { opacity: 0.45; }
+        .ing-fila { display: flex; gap: 8px; margin-top: 8px; }
+        .ing-fila input { flex: 1; min-width: 0; margin: 0; }
+        #btnFirmar { flex: 0 0 auto; width: auto; margin: 0; padding: 0 12px; border: none; border-radius: 8px; background: var(--green-750); color: white; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+        #firmaPuesta { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+        #firmaPuesta .firma-img { width: 84px; flex: none; }
+        #firmaPuesta button { width: auto; margin: 0; padding: 7px 10px; border-radius: 8px; border: 1.5px solid var(--gray-300); background: none; color: var(--danger); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+        #firmaPuesta[hidden] { display: none; }
+        .firma-img { display: block; width: 160px; max-width: 100%; background: #fff; border: 1px solid var(--gray-300); border-radius: 8px; }
+        .ing-nota { margin: 6px 0 0; font-size: 12px; color: var(--gray-600); }
+        #firmaModal .modal-box { width: min(560px, 94vw); box-sizing: border-box; padding: 18px; max-height: 94vh; overflow-y: auto; }
+        #firmaResumen { text-align: left; font-size: 14px; line-height: 1.5; margin: 0 0 10px; overflow-wrap: anywhere; }
+        #firmaCanvas { display: block; width: 100%; aspect-ratio: 2 / 1; box-sizing: border-box; background: #fff; border: 2px dashed #94a3b8; border-radius: 12px; touch-action: none; cursor: crosshair; }
+        #firmaModal .firma-btns { display: flex; gap: 10px; margin-top: 12px; }
+        #firmaModal .firma-btns button { flex: 1; margin: 0; padding: 13px 6px; border: none; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+        body.dark-mode .ing-chips button { background: var(--navy-880); border-color: var(--slate-800); color: var(--slate-200); }
+        body.dark-mode .ing-chips button[aria-pressed="true"] { background: var(--secondary); border-color: var(--blue-300); color: white; }
+        body.dark-mode .ing-nota { color: var(--slate-400); }
+        body.dark-mode #firmaPuesta button { color: var(--red-300); border-color: var(--slate-800); }
         .thumb-preview { width: 50px; height: 50px; border-radius: 5px; object-fit: cover; border: 1px solid #ddd; }
 
         #viewerModal { background: rgba(0,0,0,0.95); z-index: 5000; overflow: hidden; touch-action: none; display: none; flex-direction: column; position: fixed; top:0; left:0; width:100%; height:100%; }
@@ -1051,6 +1075,7 @@
                 display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
             }
             .mobile-section-body .full { grid-column: 1 / -1; }
+            #ingresoLabel { display: none; } /* ya lo dice el título de la sección */
 
             /* Inputs más grandes y táctiles */
             .mobile-section-body input,
@@ -1517,7 +1542,8 @@
             }
 
             /* Nota Interna → ancho completo */
-            .mobile-section-body > div:has(#notaInterna) {
+            .mobile-section-body > div:has(#notaInterna),
+            .mobile-section-body > div:has(#ingresoChips) {
                 grid-column: 1 / -1 !important;
             }
 
@@ -3500,6 +3526,19 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
      </div>
     </div>
    </div>
+   <div id="firmaModal" class="modal-overlay" style="z-index: 6000;" role="dialog" aria-modal="true" aria-labelledby="firmaTitulo">
+    <div class="modal-box">
+     <p id="firmaTitulo" style="margin:0 0 10px; color:var(--gray-900); font-size:17px;"><b>✍️ Firma del cliente</b></p>
+     <div id="firmaResumen"></div>
+     <p style="margin:0 0 10px; font-size:13px; text-align:left; color:var(--gray-600);">Con mi firma confirmo que dejo el equipo en el estado detallado acá arriba.</p>
+     <canvas id="firmaCanvas" aria-label="Firmá acá con el dedo"></canvas>
+     <div class="firma-btns">
+      <button type="button" onclick="cerrarFirma()" style="color:var(--gray-600); background:var(--gray-100);">CANCELAR</button>
+      <button type="button" onclick="borrarFirma()" style="background:var(--slate-500); color:white;">BORRAR</button>
+      <button type="button" onclick="aceptarFirma()" style="background:var(--green-750); color:white;">LISTO</button>
+     </div>
+    </div>
+   </div>
    <div id="passModal" class="modal-overlay">
     <div class="modal-box">
      <div class="pf-head">
@@ -4117,12 +4156,18 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         </div>
        </div>
 
-       <!-- SECCIÓN OBSERVACIONES -->
+       <!-- SECCIÓN ESTADO AL INGRESAR Y FIRMA -->
        <div class="mobile-section full">
-        <div class="mobile-section-header">📝 Observaciones</div>
+        <div class="mobile-section-header">📋 Estado y observaciones (opcional)</div>
         <div class="mobile-section-body">
          <div class="full">
-          <label>Observaciones</label><input type="text" id="obs" oninput="saveDraft()">
+          <label id="ingresoLabel">Estado al ingresar y observaciones <span style="font-weight:normal; text-transform:none;">(opcional)</span></label>
+          <div id="ingresoChips" class="ing-chips"></div>
+          <div class="ing-fila">
+           <input type="text" id="obs" oninput="saveDraft()" autocomplete="off" aria-label="Observaciones" placeholder="Observaciones">
+           <button type="button" id="btnFirmar" onclick="abrirFirma()">✍️ Firma cliente</button>
+          </div>
+          <div id="firmaPuesta" hidden></div>
          </div>
         </div>
        </div>
@@ -4980,7 +5025,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
       <h3 class="ay-grupo-t">El día a día</h3>
       <div class="faq-accordion">
        <details>
-        <summary class="faq-summary" data-claves="ingresar equipo nueva reparacion camara imagen patron">📥 Cargar una orden <span>+</span></summary>
+        <summary class="faq-summary" data-claves="ingresar equipo nueva reparacion camara imagen patron firma firmar rayado golpeado mojado reclamo">📥 Cargar una orden <span>+</span></summary>
         <div class="faq-content">
         <p>En <b>Gestión</b>, completá el formulario y tocá <b>REGISTRAR</b>.</p>
         <ul>
@@ -4995,6 +5040,17 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <li><b>Costo de repuesto 🔒:</b> tocá el candado, al lado de PAGO TOTAL. Es privado y se usa para calcular tu ganancia.</li>
         </ul>
         <p>El <b>descuento</b> no se carga acá: se aplica al entregar el equipo.</p>
+        <h4>Estado al ingresar y firma del cliente</h4>
+        <ul>
+        <li><b>Para qué sirve:</b> evita el clásico "eso no estaba roto cuando lo dejé". Las dos cosas son opcionales: podés registrar la orden sin completarlas.</li>
+        <li><b>Estado:</b> tocá lo que corresponda (Rayado, Mojado, No enciende…).</li>
+        <li><b>Observaciones:</b> escribí ahí cualquier otro detalle. El cliente las ve en su ticket.</li>
+        <li><b>Firma:</b> tocá <b>✍️ Firma cliente</b> y pasale el celular. Ve los datos del equipo y firma con el dedo. En la computadora se firma con el mouse.</li>
+        <li><b>Después de firmar,</b> lo firmado no cambia, aunque edites las observaciones. Si te equivocaste, quitá la firma, corregí y pedile que firme de nuevo.</li>
+        <li><b>Si no firmó en el momento,</b> abrí la orden con ✏️ y hacelo firmar después.</li>
+        <li><b>Dónde se ve:</b> en 🕒 y en el ticket. En el link de seguimiento, el cliente ve el estado anotado al abrir su ticket, pero no la firma.</li>
+        <li><b>Sin internet</b> también funciona: la firma se guarda junto con la orden.</li>
+        </ul>
         <h4>Fotos del equipo</h4>
         <ul>
         <li>Sacá fotos al recibirlo, como prueba del estado en que llegó.</li>
@@ -6619,6 +6675,153 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     }
     // ====== FIN LÓGICA DEL PATRÓN ======
 
+    // ====== ESTADO AL INGRESAR Y FIRMA DEL CLIENTE ======
+    // Se guarda en la orden: ingreso = { estado: [..], detalle, firma, firmaFecha }.
+    // detalle = copia de las observaciones tal como estaban al firmar. Después se pueden
+    // seguir editando las observaciones sin que cambie lo que el cliente firmó.
+    // La firma son trazos ("M10 20L11 22…" sobre un lienzo de 600x300), no una foto: pesa
+    // muy poco, se guarda sin internet junto con la orden y se imprime nítida.
+    const ESTADOS_INGRESO = ['Rayado', 'Golpeado', 'Mojado', 'Sin probar', 'Pantalla rota', 'No enciende', 'Faltan piezas']; // en este orden entran en dos renglones en el celular
+    const FIRMA_ANCHO = 600, FIRMA_ALTO = 300, FIRMA_MAX_PUNTOS = 2500;
+    let ingresoForm = { estado: [], detalle: '', firma: '', firmaFecha: '' };
+    let firmaTrazos = [], firmaDedo = null;
+
+    // Lo que llega de la base se dibuja solo si son trazos.
+    function firmaValida(f) { return typeof f === 'string' && /^(M\d+ \d+(L\d+ \d+)+)+$/.test(f) ? f : ''; }
+    function firmaSVG(f) {
+        return `<svg class="firma-img" viewBox="0 0 ${FIRMA_ANCHO} ${FIRMA_ALTO}" role="img" aria-label="Firma del cliente"><path d="${firmaValida(f)}" fill="none" stroke="#111827" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+    // Texto para el ticket y el historial. Vacío si no se anotó ni se firmó nada.
+    function textoIngreso(ing) {
+        if (!ing) return '';
+        const t = Object.values(ing.estado || {}).concat(ing.detalle || []).join(', ');
+        return t || (firmaValida(ing.firma) ? 'Sin detalles anotados' : '');
+    }
+
+    // Las observaciones que ya figuran en lo firmado no se repiten en el ticket ni en el historial.
+    function obsYaFirmada(r) { return !!(r.ingreso && r.ingreso.detalle && r.ingreso.detalle === String(r.obs || '').trim()); }
+
+    function renderIngreso() {
+        const firmado = !!ingresoForm.firma;
+        const lista = ESTADOS_INGRESO.concat(ingresoForm.estado.filter(e => !ESTADOS_INGRESO.includes(e)));
+        // Con la firma puesta no se puede cambiar lo que el cliente firmó.
+        document.getElementById('ingresoChips').innerHTML = lista.map(e =>
+            `<button type="button" aria-pressed="${ingresoForm.estado.includes(e)}" ${firmado ? 'disabled' : ''} data-estado="${escaparHTML(e)}">${escaparHTML(e)}</button>`).join('');
+        document.getElementById('btnFirmar').style.display = firmado ? 'none' : '';
+        const puesta = document.getElementById('firmaPuesta');
+        puesta.hidden = !firmado;
+        puesta.innerHTML = firmado ? firmaSVG(ingresoForm.firma) +
+            `<div><button type="button" onclick="quitarFirma(this)">Quitar firma</button><p class="ing-nota">Firmó: ${escaparHTML(textoIngreso(ingresoForm))}</p></div>` : '';
+    }
+    function cargarIngreso(ing) {
+        ing = ing || {};
+        ingresoForm = { estado: Object.values(ing.estado || {}).map(String), detalle: ing.detalle || '', firma: firmaValida(ing.firma), firmaFecha: ing.firmaFecha || '' };
+        renderIngreso();
+    }
+    // null = no se anotó nada
+    function leerIngreso() {
+        const out = {};
+        if (ingresoForm.estado.length) out.estado = ingresoForm.estado.slice();
+        if (ingresoForm.firma) {
+            if (ingresoForm.detalle) out.detalle = ingresoForm.detalle;
+            out.firma = ingresoForm.firma; out.firmaFecha = ingresoForm.firmaFecha;
+        }
+        return Object.keys(out).length ? out : null;
+    }
+    document.getElementById('ingresoChips').addEventListener('click', function (e) {
+        const b = e.target.closest('button');
+        if (!b || b.disabled) return;
+        const v = b.dataset.estado, i = ingresoForm.estado.indexOf(v);
+        if (i === -1) ingresoForm.estado.push(v); else ingresoForm.estado.splice(i, 1);
+        b.setAttribute('aria-pressed', String(i === -1));
+        saveDraft();
+    });
+    function quitarFirma(btn) {
+        if (!btn.dataset.seguro) { btn.dataset.seguro = '1'; btn.innerText = '¿Seguro? Tocá de nuevo'; return; }
+        ingresoForm.firma = ingresoForm.firmaFecha = ingresoForm.detalle = '';
+        renderIngreso();
+    }
+
+    function abrirFirma() {
+        const val = id => document.getElementById(id).value.trim();
+        const equipo = ['equipo', 'marca', 'modelo'].map(val).filter(Boolean).join(' ');
+        const estado = ingresoForm.estado.concat(val('obs') || []).join(', ') || 'Sin detalles anotados';
+        document.getElementById('firmaResumen').innerHTML = [['Cliente', val('cliente')], ['Equipo', equipo], ['Falla', val('falla')], ['Estado al ingresar', estado]]
+            .filter(f => f[1]).map(f => `<div><b>${f[0]}:</b> ${escaparHTML(f[1])}</div>`).join('');
+        document.getElementById('firmaModal').style.display = 'flex';
+        borrarFirma();
+    }
+    function cerrarFirma() { document.getElementById('firmaModal').style.display = 'none'; firmaDedo = null; }
+    function borrarFirma() { firmaTrazos = []; firmaDedo = null; dibujarFirma(); }
+    function dibujarFirma() {
+        const c = document.getElementById('firmaCanvas'), ancho = Math.round(c.clientWidth * (window.devicePixelRatio || 1));
+        if (!ancho) return;
+        if (c.width !== ancho) { c.width = ancho; c.height = Math.round(ancho * FIRMA_ALTO / FIRMA_ANCHO); }
+        const x = c.getContext('2d'), k = ancho / FIRMA_ANCHO;
+        x.setTransform(1, 0, 0, 1, 0, 0);
+        x.clearRect(0, 0, c.width, c.height);
+        x.setTransform(k, 0, 0, k, 0, 0);
+        x.lineWidth = 5; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#111827';
+        firmaTrazos.forEach(t => {
+            x.beginPath(); x.moveTo(t[0][0], t[0][1]);
+            (t.length > 1 ? t : [t[0], t[0]]).forEach(p => x.lineTo(p[0], p[1]));
+            x.stroke();
+        });
+    }
+    (function () {
+        const c = document.getElementById('firmaCanvas');
+        const punto = e => {
+            const r = c.getBoundingClientRect(), lim = (v, max) => Math.max(0, Math.min(max, Math.round(v * max)));
+            return [lim((e.clientX - r.left) / r.width, FIRMA_ANCHO), lim((e.clientY - r.top) / r.height, FIRMA_ALTO)];
+        };
+        c.addEventListener('pointerdown', e => {
+            if (firmaDedo !== null || e.button > 0) return; // un solo dedo: la palma apoyada no cuenta
+            e.preventDefault();
+            firmaDedo = e.pointerId;
+            try { c.setPointerCapture(e.pointerId); } catch (err) {}
+            firmaTrazos.push([punto(e)]);
+            dibujarFirma();
+        });
+        c.addEventListener('pointermove', e => {
+            if (e.pointerId !== firmaDedo) return;
+            const t = firmaTrazos[firmaTrazos.length - 1];
+            (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(ev => {
+                const p = punto(ev), u = t[t.length - 1];
+                if (Math.hypot(p[0] - u[0], p[1] - u[1]) >= 4 && firmaTrazos.reduce((n, q) => n + q.length, 0) < FIRMA_MAX_PUNTOS) t.push(p);
+            });
+            dibujarFirma();
+        });
+        ['pointerup', 'pointercancel'].forEach(n => c.addEventListener(n, e => { if (e.pointerId === firmaDedo) firmaDedo = null; }));
+        window.addEventListener('resize', dibujarFirma);
+    })();
+    function aceptarFirma() {
+        let largo = 0;
+        firmaTrazos.forEach(t => t.forEach((p, i) => { if (i) largo += Math.hypot(p[0] - t[i - 1][0], p[1] - t[i - 1][1]); }));
+        if (largo < 60) { showToast('✍️ Falta la firma', '#b45309'); return; }
+        ingresoForm.firma = firmaTrazos.map(t => 'M' + (t.length > 1 ? t : [t[0], t[0]]).map(p => p.join(' ')).join('L')).join('');
+        ingresoForm.firmaFecha = _fmtFechaHora(new Date());
+        ingresoForm.detalle = document.getElementById('obs').value.trim();
+        cerrarFirma();
+        renderIngreso();
+    }
+    // Dibuja la firma en un PDF de jsPDF, con el renglón y la fecha abajo.
+    function firmaEnPDF(doc, ing, x, y, alto) {
+        const f = firmaValida(ing && ing.firma);
+        if (!f) return;
+        const k = alto / FIRMA_ALTO, ancho = FIRMA_ANCHO * k;
+        doc.setDrawColor(17, 24, 39); doc.setLineWidth(0.35); doc.setLineCap('round'); doc.setLineJoin('round');
+        f.split('M').slice(1).forEach(t => {
+            const p = t.split('L').map(q => q.split(' ').map(Number));
+            doc.lines(p.slice(1).map((q, i) => [q[0] - p[i][0], q[1] - p[i][1]]), x + p[0][0] * k, y + p[0][1] * k, [k, k], 'S');
+        });
+        doc.setLineCap('butt'); doc.setLineJoin('miter');
+        doc.setDrawColor(150, 150, 150); doc.setLineWidth(0.2); doc.line(x, y + alto, x + ancho, y + alto);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(6); doc.setTextColor(90, 90, 90);
+        doc.text('Firma del cliente' + (ing.firmaFecha ? ' - ' + String(ing.firmaFecha).split(',')[0] : ''), x + ancho / 2, y + alto + 2.5, { align: 'center' });
+    }
+    renderIngreso();
+    // ====== FIN ESTADO AL INGRESAR Y FIRMA ======
+
         function escaparHTML(texto) {
         if (!texto) return "";
         return texto.toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
@@ -8210,6 +8413,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const equipoCompleto = `${r.equipo || ''} ${r.marca || ''} ${r.modelo || ''} (${r.color || '-'})`.trim();
         const fallaLimpia = String(r.falla || "-").replace(/\s*\+\s*$/, '');
         const motivoGar = r.motivoGarantia ? String(r.motivoGarantia) : '';
+        const estadoIngreso = textoIngreso(r.ingreso);
         const garantiaLimpia = textGarantia.replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
 
         // ----- precios (mismo criterio de siempre) -----
@@ -8319,7 +8523,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             printRow("EQUIPO:", equipoCompleto);
             printRow("IMEI/SERIE:", r.imei);
             printRow("FALLA:", fallaLimpia);
-            printRow("OBS:", r.obs);
+            if (!obsYaFirmada(r)) printRow("OBS:", r.obs);
+            if (estadoIngreso) printRow("AL INGRESAR:", estadoIngreso);
 
             // Clave / PIN / Patrón
             if (pinInfo.tipo === 'texto') {
@@ -8384,6 +8589,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             const lgar = doc.splitTextToSize(garantiaLimpia, contentW);
             doc.text(lgar, x0, y);
             y += lgar.length * 3 + 4;   // bajar debajo del texto de garantía
+            firmaEnPDF(doc, r.ingreso, xR - 46, y, 22);
             if (qrDataUrl) {
                 try {
                     const qrSize = 24;
@@ -8437,7 +8643,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             prow("EQUIPO:", equipoCompleto);
             prow("IMEI/SERIE:", r.imei);
             prow("FALLA:", fallaLimpia);
-            prow("OBS:", r.obs);
+            if (!obsYaFirmada(r)) prow("OBS:", r.obs);
+            if (estadoIngreso) prow("AL INGRESAR:", estadoIngreso);
             if (pinInfo.tipo === 'texto') {
                 prow("CLAVE/PIN:", pinInfo.valor);
             } else if (pinInfo.tipo === 'patron') {
@@ -8497,6 +8704,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             const lgar = doc.splitTextToSize(garantiaLimpia, contentW);
             doc.text(lgar, x0, y);
             y += lgar.length * 2.35 + 2.5;
+            firmaEnPDF(doc, r.ingreso, xR - 38, y, 18);
             // QR centrado debajo de la garantía
             if (qrDataUrl) {
                 try {
@@ -13172,13 +13380,20 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             <div style="font-size:14px; font-weight:bold; color:var(--gray-900); margin-bottom:8px; line-height:1.3;">${escaparHTML(r.falla.replace(/\s*\+\s*$/, ''))}</div>
             ${pinMostrar ? `<div style="font-size:11px; color:var(--gray-600); font-weight:bold; text-transform:uppercase; margin-top:5px; margin-bottom:2px;">🔒 Clave/Patrón</div>
             <div style="margin-bottom:8px;">${renderPinDisplay(pinMostrar)}</div>` : ''}
-            ${r.obs ? `<div style="font-size:11px; color:var(--gray-600); font-weight:bold; text-transform:uppercase; margin-bottom:2px;">📝 Observaciones</div>
+            ${r.obs && !obsYaFirmada(r) ? `<div style="font-size:11px; color:var(--gray-600); font-weight:bold; text-transform:uppercase; margin-bottom:2px;">📝 Observaciones</div>
             <div style="font-size:13px; color:var(--gray-600); line-height:1.3;">${escaparHTML(r.obs)}</div>` : ''}
             ${r.notaInterna ? `<div style="font-size:11px; color:var(--purple-600); font-weight:bold; text-transform:uppercase; margin-top:8px; margin-bottom:2px;">🔒 Nota Interna</div>
             <div style="font-size:13px; color:var(--purple-600); line-height:1.3; background:var(--purple-25); padding:6px 8px; border-radius:6px; border:1px solid var(--purple-100);">${escaparHTML(r.notaInterna)}</div>` : ''}
         </div>` : '';
 
-        let h = fallaHtml;
+        const ingresoTxt = textoIngreso(r.ingreso);
+        const ingresoHtml = ingresoTxt ? `<div style="background:var(--gray-50); padding:12px; border-radius:8px; margin-bottom:15px; border:1px solid var(--gray-200); text-align:left;">
+            <div style="font-size:11px; color:var(--gray-600); font-weight:bold; text-transform:uppercase; margin-bottom:3px;">📋 Estado al ingresar</div>
+            <div style="font-size:14px; color:var(--gray-900); line-height:1.4; overflow-wrap:anywhere;">${escaparHTML(ingresoTxt)}</div>
+            ${firmaValida(r.ingreso.firma) ? `<div style="margin-top:8px;">${firmaSVG(r.ingreso.firma)}</div><p class="ing-nota">✍️ Firmado por el cliente el ${escaparHTML(r.ingreso.firmaFecha)}</p>` : ''}
+        </div>` : '';
+
+        let h = fallaHtml + ingresoHtml;
         h += `<div class="history-item"><b>Ingreso</b><span>${r.fecha || '-'}</span></div>`;
         if(r.historialEstados) r.historialEstados.forEach((ev, evIdx) => {
             const motivoHtml = ev.motivo ? `<div style="font-size:11px; color:var(--purple-600); margin-top:2px; font-style:italic;">💬 ${escaparHTML(ev.motivo)}</div>` : '';
@@ -14627,6 +14842,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
         fotosTemporales = []; 
         renderThumbnails(); // limpia la galería Y actualiza el contador "(0 / X)" según el plan
+        cargarIngreso(null);
         localStorage.removeItem('st_matias_draft');
         
         if(typeof limpiarPattern === 'function') limpiarPattern();
@@ -14651,6 +14867,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             falla: document.getElementById('falla').value,
             obs: document.getElementById('obs').value,
             notaInterna: document.getElementById('notaInterna').value,
+            // La firma no se guarda en el borrador: queda recién al registrar la orden
+            ingreso: { estado: ingresoForm.estado },
             metodoPago: document.getElementById('metodoPago').value 
         };
         localStorage.setItem('st_matias_draft', JSON.stringify(draft));
@@ -14678,6 +14896,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     document.getElementById('falla').value = d.falla || "";
                     document.getElementById('obs').value = d.obs || "";
                     document.getElementById('notaInterna').value = d.notaInterna || "";
+                    cargarIngreso(d.ingreso);
                     setSelectValueSafe('metodoPago', d.metodoPago || "A Cotizar");
                 }
             } catch(e) {
@@ -14733,6 +14952,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             obs: document.getElementById('obs').value,
             notaInterna: document.getElementById('notaInterna').value
         };
+        const ingreso = leerIngreso();
+        if (ingreso) data.ingreso = ingreso;
         
         if (idEditando) {
             const r = getRegistro(idEditando);
@@ -14747,6 +14968,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 data.fecha            = r.fecha;
                 data.historialEstados = r.historialEstados || [];
                 data.esVentaRapida    = r.esVentaRapida || false;
+                if (!ingreso && r.ingreso) data.ingreso = null; // se borró lo anotado al ingresar
                 data.metodoPagoSaldo  = r.metodoPagoSaldo || "";
                 // senaOriginal: se actualiza si la orden no fue entregada aún
                 // Si ya fue entregada/cobrada, se preserva para no romper el historial de pagos
@@ -15000,6 +15222,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             _CAMPOS_PUBLICOS.forEach(function(k) {
                 if (data[k] !== undefined && data[k] !== null) pub[k] = data[k];
             });
+            // Del ingreso se publica solo el estado anotado. La firma nunca sale del taller.
+            if (data.ingreso && (data.ingreso.estado || data.ingreso.detalle)) {
+                pub.ingreso = { estado: data.ingreso.estado || null, detalle: data.ingreso.detalle || null };
+            }
             // Fecha de entrega (para calcular días de garantía en el link público,
             // que no incluye el historial completo por privacidad).
             // Se proyecta la ÚLTIMA entrega, que es contra la que se calculó el
@@ -15144,6 +15370,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         document.getElementById('falla').value = r.falla || "";
         document.getElementById('obs').value = r.obs || "";
         document.getElementById('notaInterna').value = r.notaInterna || "";
+        cargarIngreso(r.ingreso);
         
         document.getElementById('btnSubmit').innerText = "✏️ ACTUALIZAR";
         const btnMobile = document.getElementById('btnSubmitMobile');
@@ -22879,7 +23106,7 @@ window.LEGAL_VERSION = '2026-10-15-min';   // cambiala si modificás el texto
     '<h3>Qué datos guardamos</h3>' +
     '<ul>' +
     '<li><b>Tu cuenta:</b> WhatsApp, email y contraseña (la gestiona Firebase Authentication).</li>' +
-    '<li><b>Lo que cargás en el sistema:</b> órdenes, presupuestos, stock y los datos de tus clientes (nombre, teléfono, equipo, IMEI y fotos). Vos sos el responsable de esos datos y de contar con el consentimiento de tus clientes; nosotros solo los guardamos para prestarte el servicio.</li>' +
+    '<li><b>Lo que cargás en el sistema:</b> órdenes, presupuestos, stock y los datos de tus clientes (nombre, teléfono, equipo, IMEI, fotos y firma). Vos sos el responsable de esos datos y de contar con el consentimiento de tus clientes; nosotros solo los guardamos para prestarte el servicio.</li>' +
     '<li><b>Pagos:</b> los procesan Mercado Pago o PayPal. No guardamos datos de tarjetas.</li>' +
     '<li><b>Si eliminás tu cuenta:</b> borramos todos tus datos. Solo conservamos un registro cifrado (no guardamos tu número en claro) con la fecha en que terminaba tu prueba gratuita, para que la prueba no se reinicie si volvés a registrarte con el mismo número.</li>' +
     '</ul>' +
