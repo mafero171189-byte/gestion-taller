@@ -1087,6 +1087,11 @@
                 display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px;
             }
             .mobile-section-body .full { grid-column: 1 / -1; }
+            /* Falla, fotos, estado y nota: más aire entre uno y otro */
+            .mobile-section-body:has(#falla) { row-gap: 18px; }
+            .foto-fila { flex-wrap: wrap; }
+            .foto-fila label { flex: 1 1 100% !important; }
+            .foto-fila .btn { flex: 1; }
             .mobile-section-body:has(#nroOrden) { grid-template-columns: 84px minmax(0,1fr); }
             .mobile-section-body .custom-picker-btn { padding: 9px 12px !important; min-height: 44px !important; }
 
@@ -3734,8 +3739,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     <div class="modal-box">
      <p><b>Cambiar Estado</b></p>
      <button class="status-option opt-pendiente" onclick="confirmarEstado('Pendiente')">⏳ Pendiente</button>
-     <button class="status-option opt-en-reparacion" onclick="confirmarEstado('En reparación')">🔧 En reparación</button>
-     <button class="status-option opt-esperando-repuesto" onclick="confirmarEstado('Esperando repuesto')">🔩 Esperando repuesto</button>
+     <button class="status-option opt-en-reparacion" onclick="confirmarEstado('En reparación')">📱 En reparación</button>
+     <button class="status-option opt-esperando-repuesto" onclick="confirmarEstado('Esperando repuesto')">🔋 Esperando repuesto</button>
      <button class="status-option opt-reparado" onclick="confirmarEstado('Reparado')">✅ Reparado</button>
      <button class="status-option opt-no-reparado" onclick="confirmarEstado('No reparado')">❌ No reparado</button>
      <button class="status-option opt-entregado" onclick="confirmarEstado('Entregado')">📦 Entregado</button>
@@ -4214,8 +4219,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <div class="dropdown-filtro-menu-title">📋 Ver órdenes</div>
         <div class="dropdown-filtro-item active" id="filtroItemTodos" onclick="setModoVista('todos')">👀 Ver Todo</div>
         <div class="dropdown-filtro-item" id="filtroItemPendientes" onclick="setModoVista('pendientes')">⏳ Pendientes</div>
-        <div class="dropdown-filtro-item" id="filtroItemEnReparacion" onclick="setModoVista('enReparacion')">🔧 En reparación</div>
-        <div class="dropdown-filtro-item" id="filtroItemRepuesto" onclick="setModoVista('repuesto')">🔩 Esperando repuesto</div>
+        <div class="dropdown-filtro-item" id="filtroItemEnReparacion" onclick="setModoVista('enReparacion')">📱 En reparación</div>
+        <div class="dropdown-filtro-item" id="filtroItemRepuesto" onclick="setModoVista('repuesto')">🔋 Esperando repuesto</div>
         <div class="dropdown-filtro-item" id="filtroItemCobro" onclick="setModoVista('cobro')">💰 Pendiente de Cobro</div>
 
        </div>
@@ -5053,8 +5058,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <p>Tocá el estado de una orden para cambiarlo.</p>
         <ul>
         <li><b>⏳ Pendiente:</b> el equipo espera diagnóstico o reparación.</li>
-        <li><b>🔧 En reparación:</b> ya estás trabajando en el equipo.</li>
-        <li><b>🔩 Esperando repuesto:</b> falta que llegue una pieza. Con el filtro del mismo nombre ves todos los que están frenados por eso.</li>
+        <li><b>📱 En reparación:</b> ya estás trabajando en el equipo.</li>
+        <li><b>🔋 Esperando repuesto:</b> falta que llegue una pieza. Con el filtro del mismo nombre ves todos los que están frenados por eso.</li>
         <li><b>✅ Reparado:</b> podés anotar qué hiciste, descontar repuestos del stock y avisarle al cliente por WhatsApp.</li>
         <li><b>❌ No reparado:</b> no se pudo arreglar. También podés avisarle.</li>
         <li><b>📦 Entregado:</b> el cliente se lo llevó. La orden pasa al historial.</li>
@@ -7449,9 +7454,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
         const statusMap = {
             'Ingresado':          { color:'#2563eb', bg:'#eff6ff', icon:'🔵' },
-            'En reparación':      { color:'#1e40af', bg:'#eff6ff', icon:'🔧' },
+            'En reparación':      { color:'#1e40af', bg:'#eff6ff', icon:'📱' },
             'En revisión':        { color:'#d97706', bg:'#fffbeb', icon:'🔧' },
-            'Esperando repuesto': { color:'#9a3412', bg:'#fff7ed', icon:'🔩' },
+            'Esperando repuesto': { color:'#9a3412', bg:'#fff7ed', icon:'🔋' },
             'Presupuestado':      { color:'#0891b2', bg:'#ecfeff', icon:'💬' },
             'Reparado':           { color:'#059669', bg:'#ecfdf5', icon:'✅' },
             'No reparado':        { color:'#dc2626', bg:'#fef2f2', icon:'❌' },
@@ -12782,8 +12787,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     let filtroEstado = ''; // Vacío: muestra todas las órdenes activas
     const FILTROS_ESTADO = {
         pendientes:   { estado: 'Pendiente',          item: 'filtroItemPendientes',   label: '⏳ PENDIENTES' },
-        enReparacion: { estado: 'En reparación',      item: 'filtroItemEnReparacion', label: '🔧 EN REPARACIÓN' },
-        repuesto:     { estado: 'Esperando repuesto', item: 'filtroItemRepuesto',     label: '🔩 ESPERANDO REPUESTO' }
+        enReparacion: { estado: 'En reparación',      item: 'filtroItemEnReparacion', label: '📱 EN REPARACIÓN' },
+        repuesto:     { estado: 'Esperando repuesto', item: 'filtroItemRepuesto',     label: '🔋 ESPERANDO REPUESTO' }
     };
     let modoCobro = false;
     let modoHistorialEnVentas = false; // true cuando el historial de reparaciones se muestra en la pestaña Ventas
