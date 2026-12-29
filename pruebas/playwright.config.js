@@ -1,4 +1,5 @@
-// Pruebas de lo imprescindible: entrar, cargar una orden, imprimir, cobrar y facturar.
+// taller.spec.js: lo imprescindible (entrar, cargar una orden, imprimir, cobrar y facturar).
+// Un archivo más por cada parte separada de index.html (ayuda.spec.js).
 // Usan la app ya compilada (../dist) con una base y un ARCA de mentira que corren acá mismo.
 // Nada sale a internet: los datos son inventados y no se toca el Firebase real.
 //
