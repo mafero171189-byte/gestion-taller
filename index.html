@@ -2474,7 +2474,7 @@ body.dark-mode .pf-card { background: rgba(255,255,255,0.04); border-color: rgba
 #page-usuarios { max-width: 900px; }
 .lic-tabs { display: flex; gap: 6px; padding: 5px; margin-bottom: 16px; background: var(--gray-100); border-radius: 14px; }
 .lic-tabs button { flex: 1; width: auto; margin: 0; padding: 11px 4px; border: none; border-radius: 10px; background: none; color: var(--gray-600); font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 14px; white-space: nowrap; cursor: pointer; }
-.lic-tabs button[aria-selected="true"] { background: var(--secondary); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+.lic-tabs button[aria-selected="true"], .lic-tabs button[aria-pressed="true"] { background: var(--secondary); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
 .lic-plegable > summary { list-style: none; cursor: pointer; margin-bottom: 0; }
 .lic-plegable > summary::-webkit-details-marker { display: none; }
 .lic-plegable > summary::after { content: '▾'; margin-left: auto; color: var(--gray-500); font-size: 16px; }
@@ -2494,7 +2494,18 @@ body.dark-mode .pf-card { background: rgba(255,255,255,0.04); border-color: rgba
 .lic-monto input { flex: 1; min-width: 0; margin: 0 !important; border: none !important; box-shadow: none !important; background: none !important; padding: 11px 8px 11px 10px; font-size: 17px; font-weight: 800; color: #111827; }
 .lic-monto span + input { padding-left: 0; }
 .lic-precio .btn { width: auto; flex-shrink: 0; margin: 0; padding: 0 14px; min-height: 46px; background: var(--secondary); color: #fff; font-size: 13px; white-space: nowrap; }
-.lic-estado { margin: -4px 0 12px; font-size: 13px; }
+.lic-monto + label, #precioArs-mensual + label, #precioArs-anual + label, #precioArs-desktop + label { margin-top: 10px; }
+.dolar-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; color: var(--gray-700); }
+.pf-card .dolar-fila select { width: auto; margin: 0; padding: 10px; font-size: 15px; font-weight: 700; }
+.precio-res { margin-top: 10px; font-size: 15px; color: var(--green-800); }
+.precio-res b { font-size: 19px; }
+.precio-res small { display: block; font-size: 13px; color: var(--gray-600); }
+.precio-nota { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--gray-600); }
+.precio-nota.ojo, #preciosSinGuardar { color: #b45309; }
+.precio-sug { margin-top: 10px; padding: 9px 11px; font-size: 13px; color: var(--green-800); background: #fff; border: 1px dashed var(--green-250); border-radius: 8px; }
+body.dark-mode .dolar-fila, body.dark-mode .precio-nota, body.dark-mode .precio-res small { color: var(--slate-50); }
+body.dark-mode .precio-res { color: #6ee7b7; }
+body.dark-mode .precio-nota.ojo, body.dark-mode #preciosSinGuardar { color: #fbbf24; }
 .lic-check { display: flex !important; align-items: center; gap: 10px; margin: 0 !important; padding: 8px 0; text-transform: none !important; font-size: 14px !important; font-weight: 700; color: var(--gray-700); cursor: pointer; }
 .pf-card .lic-check input { width: 20px; height: 20px; margin: 0; }
 body.dark-mode .lic-monto { background: rgba(0,0,0,0.35); border-color: rgba(255,255,255,0.15); }
@@ -4703,51 +4714,53 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
      <!-- PRECIOS -->
      <div id="licSec-precios" role="tabpanel" aria-labelledby="licTab-precios" hidden>
       <div class="pf-card">
+       <div class="pf-card-title">Precio en pesos</div>
+       <div class="lic-tabs" style="margin-bottom:10px;">
+        <button type="button" id="precioModo-auto" aria-pressed="false" onclick="_elegirModoPrecios(true)">Automático</button>
+        <button type="button" id="precioModo-mano" aria-pressed="true" onclick="_elegirModoPrecios(false)">A mano</button>
+       </div>
+       <div id="dolarFila" class="dolar-fila" style="display:none;">
+        <span>1 dólar = <b id="dolarValor">…</b></span>
+        <select id="dolarCasa" aria-label="Qué dólar usar" onchange="_elegirDolar()">
+         <option value="oficial">Dólar oficial</option>
+         <option value="blue">Dólar blue</option>
+        </select>
+       </div>
+       <p id="dolarEstado" class="precio-nota" role="status"></p>
+      </div>
+      <div class="pf-card">
        <div class="pf-card-title">📆 Plan Mensual</div>
-       <label for="inputPrecioMP">Mercado Pago</label>
-       <div class="lic-precio">
-        <div class="lic-monto"><span>AR$</span><input type="text" inputmode="numeric" id="inputPrecioMP" placeholder="5000" oninput="_mostrarSugerenciaAnual()" onfocus="_alEnfocarPrecio(this)" onblur="_alSalirPrecio(this,false)"></div>
-        <button type="button" onclick="guardarPrecioMP()" class="btn">💾 GUARDAR</button>
+       <div id="precioArs-mensual">
+        <label for="inputPrecioMP">Precio en pesos (Mercado Pago)</label>
+        <div class="lic-monto"><span>AR$</span><input type="text" inputmode="decimal" id="inputPrecioMP" oninput="formatInput(this); _preciosEditados()"></div>
        </div>
-       <div id="mpPrecioStatus" class="lic-estado" style="display:none;"></div>
-       <label for="inputPrecioPaypal">PayPal</label>
-       <div class="lic-precio">
-        <div class="lic-monto"><span>USD</span><input type="text" inputmode="decimal" id="inputPrecioPaypal" placeholder="15" onfocus="_alEnfocarPrecio(this)" onblur="_alSalirPrecio(this,true)"></div>
-        <button type="button" onclick="guardarPrecioPaypal()" class="btn">💾 GUARDAR</button>
-       </div>
-       <div id="paypalPrecioStatus" class="lic-estado" style="display:none;"></div>
+       <label for="inputPrecioPaypal">Precio en dólares<span id="precioPP-mensual"> (PayPal)</span></label>
+       <div class="lic-monto"><span>USD</span><input type="text" inputmode="decimal" id="inputPrecioPaypal" oninput="formatInput(this); _preciosEditados()"></div>
+       <div id="precioRes-mensual" class="precio-res" style="display:none;"></div>
       </div>
       <div class="pf-card">
        <div class="pf-card-title">📅 Plan Anual</div>
-       <label for="inputPrecioMPAnual">Mercado Pago</label>
-       <div class="lic-precio">
-        <div class="lic-monto"><span>AR$</span><input type="text" inputmode="numeric" id="inputPrecioMPAnual" placeholder="50000" onfocus="_alEnfocarPrecio(this)" onblur="_alSalirPrecio(this,false)"></div>
-        <button type="button" onclick="guardarPrecioMPAnual()" class="btn">💾 GUARDAR</button>
+       <div id="precioArs-anual">
+        <label for="inputPrecioMPAnual">Precio en pesos (Mercado Pago)</label>
+        <div class="lic-monto"><span>AR$</span><input type="text" inputmode="decimal" id="inputPrecioMPAnual" oninput="formatInput(this); _preciosEditados()"></div>
        </div>
-       <div id="mpPrecioAnualStatus" class="lic-estado" style="display:none;"></div>
-      <div id="sugerenciaAnual" style="margin-top:10px; font-size:12.5px; color:var(--green-800); background:white; border:1px dashed var(--green-250); border-radius:8px; padding:9px 11px; display:none;"></div>
-       <label for="inputPrecioPaypalAnual">PayPal</label>
-       <div class="lic-precio">
-        <div class="lic-monto"><span>USD</span><input type="text" inputmode="decimal" id="inputPrecioPaypalAnual" placeholder="150" onfocus="_alEnfocarPrecio(this)" onblur="_alSalirPrecio(this,true)"></div>
-        <button type="button" onclick="guardarPrecioPaypalAnual()" class="btn">💾 GUARDAR</button>
-       </div>
-       <div id="paypalPrecioAnualStatus" class="lic-estado" style="display:none;"></div>
+       <label for="inputPrecioPaypalAnual">Precio en dólares<span id="precioPP-anual"> (PayPal)</span></label>
+       <div class="lic-monto"><span>USD</span><input type="text" inputmode="decimal" id="inputPrecioPaypalAnual" oninput="formatInput(this); _preciosEditados()"></div>
+       <div id="precioRes-anual" class="precio-res" style="display:none;"></div>
+       <div id="sugerenciaAnual" class="precio-sug" style="display:none;"></div>
       </div>
       <div class="pf-card">
        <div class="pf-card-title">🖥️ Mi Taller Desktop <small>pago único</small></div>
-       <label for="inputPrecioMPDesktop">Mercado Pago</label>
-       <div class="lic-precio">
-        <div class="lic-monto"><span>AR$</span><input type="text" inputmode="numeric" id="inputPrecioMPDesktop" placeholder="80000" onfocus="_alEnfocarPrecio(this)" onblur="_alSalirPrecio(this,false)"></div>
-        <button type="button" onclick="guardarPrecioMPDesktop()" class="btn">💾 GUARDAR</button>
+       <div id="precioArs-desktop">
+        <label for="inputPrecioMPDesktop">Precio en pesos (Mercado Pago)</label>
+        <div class="lic-monto"><span>AR$</span><input type="text" inputmode="decimal" id="inputPrecioMPDesktop" oninput="formatInput(this); _preciosEditados()"></div>
        </div>
-       <div id="mpPrecioDesktopStatus" class="lic-estado" style="display:none;"></div>
-       <label for="inputPrecioPaypalDesktop">PayPal</label>
-       <div class="lic-precio">
-        <div class="lic-monto"><span>USD</span><input type="text" inputmode="decimal" id="inputPrecioPaypalDesktop" placeholder="80" onfocus="_alEnfocarPrecio(this)" onblur="_alSalirPrecio(this,true)"></div>
-        <button type="button" onclick="guardarPrecioPaypalDesktop()" class="btn">💾 GUARDAR</button>
-       </div>
-       <div id="paypalPrecioDesktopStatus" class="lic-estado" style="display:none;"></div>
+       <label for="inputPrecioPaypalDesktop">Precio en dólares<span id="precioPP-desktop"> (PayPal)</span></label>
+       <div class="lic-monto"><span>USD</span><input type="text" inputmode="decimal" id="inputPrecioPaypalDesktop" oninput="formatInput(this); _preciosEditados()"></div>
+       <div id="precioRes-desktop" class="precio-res" style="display:none;"></div>
       </div>
+      <p id="preciosSinGuardar" class="precio-nota" role="status" style="display:none;"><b>Tenés cambios sin guardar.</b></p>
+      <button type="button" id="btnGuardarPrecios" onclick="guardarPrecios()" class="cf-btn-save">💾 GUARDAR PRECIOS</button>
      </div>
     </div>
 
@@ -9468,6 +9481,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             items.map(t => '<li>' + t + '</li>').join('') + '</ul>';
     }
 
+    // El último precio de Mercado Pago que vio el taller en el botón de pagar.
+    let _precioMPEnPantalla = null;
+
     function _refrescarPreciosModalPago() {
         const esAnual = _planPagoSeleccionado === 'anual';
         const leer = k => db.ref('configuracion/' + k).once('value').then(s => s.val());
@@ -9479,6 +9495,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 set('sbPrecioMensual', ars(mpM)); set('sbPrecioAnual', ars(mpA));
                 set('sbUsdMensual', 'USD ' + ppM); set('sbUsdAnual', 'USD ' + ppA);
                 set('mpPrecioLabel', ars(esAnual ? mpA : mpM));
+                _precioMPEnPantalla = Number(esAnual ? mpA : mpM);
                 set('paypalPrecioLabel', 'USD ' + (esAnual ? ppA : ppM));
                 const ah = document.getElementById('sbAhorro');
                 if (ah) {
@@ -9553,10 +9570,17 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 btn.innerHTML = textoOriginal;
             }, 45000);
 
-            fetch(WORKER_MP_URL + '/crear-pago', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ wa: currentUser, planType: plan })
+            // Se cobra el precio que está guardado en este momento. Si cambió desde que se abrió
+            // esta pantalla (por ejemplo, por el dólar), primero se muestra el nuevo.
+            db.ref('configuracion/' + (esAnual ? 'mp_precio_anual' : 'mp_precio')).once('value').then(s => {
+                if (Number(s.val()) !== _precioMPEnPantalla) {
+                    throw new Error('el precio se actualizó. Revisalo y tocá de nuevo.');
+                }
+                return fetch(WORKER_MP_URL + '/crear-pago', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ wa: currentUser, planType: plan })
+                });
             })
                 .then(r => r.json())
                 .then(data => {
@@ -9572,6 +9596,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     clearTimeout(timeoutId);
                     btn.disabled = false;
                     btn.innerHTML = textoOriginal;
+                    _refrescarPreciosModalPago();
                     showToast('❌ No se pudo generar el pago: ' + err.message, '#dc2626', 9000);
                 });
         };
@@ -9640,300 +9665,224 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             });
     }
 
-    // ── Formateo de precios (separador de miles) ───────────────────────────
-    // Los 4 campos de precio son type="text" (no "number"): con "number" el
-    // único punto permitido es el decimal, así que si escribías "12.000"
-    // pensando en "doce mil" el navegador lo tomaba como 12,000 = 12 y se
-    // guardaba mal. Con texto podemos mostrar el punto de miles sin que
-    // rompa nada. El valor real SIEMPRE sale de _numeroDesdeInput(), nunca
-    // de leer el texto formateado a lo bruto.
-    function _numeroDesdeInput(input) {
-        if (!input) return NaN;
-        // Saca los puntos de miles y pasa la coma decimal (si hay) a punto
-        const limpio = input.value.replace(/\./g, '').replace(',', '.').trim();
-        return parseFloat(limpio);
-    }
-    function _alEnfocarPrecio(input) {
-        // Al tocar el campo se muestra el número pelado, más cómodo para editar
-        const num = _numeroDesdeInput(input);
-        if (!isNaN(num)) input.value = String(num).replace('.', ',');
-    }
-    function _alSalirPrecio(input, conDecimales) {
-        const num = _numeroDesdeInput(input);
-        if (isNaN(num)) return;
-        input.value = num.toLocaleString(_localeActual, conDecimales
-            ? { minimumFractionDigits: 0, maximumFractionDigits: 2 }
-            : { maximumFractionDigits: 0 });
+    // ── PRECIOS DE LOS PLANES (Licencias > Precios) ─────────────────────────
+    // Automático: se cargan los dólares y los pesos salen de la cotización. A mano: se
+    // escriben los dos. Nada vale hasta tocar GUARDAR PRECIOS.
+    // Mercado Pago cobra lo que diga configuracion/mp_precio*, que es lo mismo que ve el
+    // taller. Por eso el precio en pesos se calcula y se GUARDA ahí: nunca se calcula al
+    // mostrarlo. Si algo falla no se escribe nada y sigue valiendo el último precio.
+    // El modo queda en configuracion/admin/precios_dolar: { auto, casa, valor, fecha }
+    const RUTA_DOLAR = 'configuracion/admin/precios_dolar';
+    const REDONDEO_PESOS = 100;
+    const SALTO_MAXIMO_DOLAR = 0.15; // si se mueve más que esto, no se aplica solo
+    const PLANES_PRECIO = {
+        mensual: { nombre: 'Plan Mensual', usd: 'paypal_precio', ars: 'mp_precio', sufijo: '' },
+        anual: { nombre: 'Plan Anual', usd: 'paypal_precio_anual', ars: 'mp_precio_anual', sufijo: 'Anual' },
+        desktop: { nombre: 'Mi Taller Desktop', usd: 'paypal_precio_desktop', ars: 'mp_precio_desktop', sufijo: 'Desktop' }
+    };
+    const _planesPrecio = Object.keys(PLANES_PRECIO);
+    // Lo guardado: { cfg, usd: {plan: n}, ars: {plan: n} }. null hasta que se lee la base.
+    let _preciosGuardados = null;
+    let _preciosAuto = false, _preciosTocados = false, _dolarHoy = null, _dolarPedido = 0;
+
+    const _campoUsd = plan => document.getElementById('inputPrecioPaypal' + PLANES_PRECIO[plan].sufijo);
+    const _campoArs = plan => document.getElementById('inputPrecioMP' + PLANES_PRECIO[plan].sufijo);
+
+    function _pesosDesdeUsd(usd, valor) {
+        const pesos = Math.round(Number(usd) * Number(valor) / REDONDEO_PESOS) * REDONDEO_PESOS;
+        return Number(usd) > 0 && Number(valor) > 0 && isFinite(pesos) && pesos > 0 ? pesos : null;
     }
 
-    function guardarPrecioPaypal() {
-        const val = _numeroDesdeInput(document.getElementById('inputPrecioPaypal'));
-        if (!val || val <= 0) { showToast('Ingresá un precio válido', '#f59e0b'); return; }
-        mostrarLoader('Guardando precio...');
-        db.ref('configuracion/paypal_precio').set(val).then(() => {
-            ocultarLoader();
-            const status = document.getElementById('paypalPrecioStatus');
-            status.style.display = 'block';
-            status.innerHTML = `✅ Precio guardado: <b>USD ${val}</b> · El link de PayPal ya se actualizó para todos los usuarios.`;
-            status.style.color = '#059669';
-            actualizarLabelPaypal(val);
-            showToast(`✅ Precio PayPal actualizado: USD ${val}`, '#059669');
-            _alSalirPrecio(document.getElementById('inputPrecioPaypal'), true);
-        }).catch(err => {
-            ocultarLoader();
-            showToast(mensajeFirebaseAmigable(err), '#dc2626');
+    async function _leerPrecios() {
+        const leer = ruta => db.ref(ruta).once('value').then(s => s.val());
+        const p = { cfg: await leer(RUTA_DOLAR) || {}, usd: {}, ars: {} };
+        await Promise.all(_planesPrecio.map(async k => {
+            p.usd[k] = Number(await leer('configuracion/' + PLANES_PRECIO[k].usd)) || 0;
+            p.ars[k] = Number(await leer('configuracion/' + PLANES_PRECIO[k].ars)) || 0;
+        }));
+        return p;
+    }
+
+    async function _pedirDolar(casa) {
+        const r = await fetch('/dolar?casa=' + encodeURIComponent(casa), { cache: 'no-store', signal: AbortSignal.timeout(20000) });
+        const d = await r.json();
+        if (!r.ok || d.casa !== casa || typeof d.valor !== 'number' || !isFinite(d.valor) || d.valor <= 0) {
+            throw new Error('no se pudo consultar el dólar');
+        }
+        return { casa: casa, valor: d.valor, fecha: d.fecha, pedida: Date.now() };
+    }
+
+    function _avisoDolar(texto, ojo) {
+        const el = document.getElementById('dolarEstado');
+        el.textContent = texto;
+        el.classList.toggle('ojo', !!ojo);
+    }
+
+    // Pone en los campos lo que está guardado.
+    function _llenarPrecios() {
+        _planesPrecio.forEach(k => {
+            _campoUsd(k).value = mostrarMonto(_preciosGuardados.usd[k] || '');
+            _campoArs(k).value = mostrarMonto(_preciosGuardados.ars[k] || '');
         });
+        _preciosAuto = !!_preciosGuardados.cfg.auto;
+        document.getElementById('dolarCasa').value = _preciosGuardados.cfg.casa || 'oficial';
+        _preciosTocados = false;
     }
 
-    function actualizarLabelPaypal(precio) {
-        const label = document.getElementById('paypalPrecioLabel');
-        if (label) label.textContent = `USD ${precio}`;
-        // Actualizar también la landing page al instante
-        const landingEl = document.getElementById('landing-precio-usd');
-        if (landingEl) landingEl.textContent = precio || '—';
+    function _pintarPrecios() {
+        const ver = (id, si) => { document.getElementById(id).style.display = si ? '' : 'none'; };
+        document.getElementById('precioModo-auto').setAttribute('aria-pressed', _preciosAuto);
+        document.getElementById('precioModo-mano').setAttribute('aria-pressed', !_preciosAuto);
+        ver('dolarFila', _preciosAuto);
+        document.getElementById('dolarValor').textContent = _dolarHoy ? '$ ' + mostrarMonto(_dolarHoy.valor) : '…';
+        _planesPrecio.forEach(k => {
+            ver('precioArs-' + k, !_preciosAuto);
+            ver('precioPP-' + k, !_preciosAuto);
+            ver('precioRes-' + k, _preciosAuto);
+            const hoy = _preciosGuardados ? _preciosGuardados.ars[k] : 0;
+            const nuevo = _dolarHoy && _pesosDesdeUsd(parseMoney(_campoUsd(k).value), _dolarHoy.valor);
+            const res = document.getElementById('precioRes-' + k), b = document.createElement('b');
+            b.textContent = nuevo || hoy ? 'AR$ ' + mostrarMonto(nuevo || hoy) : '—';
+            res.replaceChildren('En pesos: ', b);
+            if (nuevo && hoy && nuevo !== hoy) {
+                const chico = document.createElement('small');
+                chico.textContent = 'Hoy el taller paga AR$ ' + mostrarMonto(hoy);
+                res.append(chico);
+            }
+        });
+        ver('preciosSinGuardar', _preciosTocados);
+        _mostrarSugerenciaAnual();
     }
 
-    function cargarPrecioPaypalAdmin() {
-        db.ref('configuracion/paypal_precio').once('value', snap => {
-            const precio = snap.val();
-            if (precio) {
-                const input = document.getElementById('inputPrecioPaypal');
-                if (input) { input.value = precio; _alSalirPrecio(input, true); }
-                const status = document.getElementById('paypalPrecioStatus');
-                if (status) {
-                    status.style.display = 'block';
-                    status.innerHTML = `Precio actual en Firebase: <b>USD ${precio}</b>`;
-                    status.style.color = '#6b7280';
+    function _preciosEditados() { _preciosTocados = true; _pintarPrecios(); }
+
+    function _elegirModoPrecios(auto) {
+        if (!_preciosGuardados) { showToast('Todavía no se cargaron los precios. Probá en unos segundos.', '#f59e0b'); cargarPreciosAdmin(); return; }
+        if (auto === _preciosAuto) return;
+        _preciosAuto = auto;
+        _avisoDolar(auto ? '' : 'Escribís vos los pesos de cada plan.');
+        _preciosEditados();
+        if (auto) _elegirDolar();
+    }
+
+    // Trae la cotización elegida y muestra cuánto daría. No guarda nada.
+    async function _elegirDolar() {
+        const pedido = ++_dolarPedido, casa = document.getElementById('dolarCasa').value;
+        if (_preciosGuardados && casa !== (_preciosGuardados.cfg.casa || 'oficial')) _preciosTocados = true;
+        _dolarHoy = null;
+        _avisoDolar('Buscando el dólar de hoy…');
+        _pintarPrecios();
+        let hoy = null;
+        try { hoy = await _pedirDolar(casa); } catch (e) {}
+        if (pedido !== _dolarPedido) return false;
+        _dolarHoy = hoy;
+        if (!_preciosAuto) _avisoDolar('Escribís vos los pesos de cada plan.');
+        else if (hoy) _avisoDolar('Ponés los dólares y los pesos se calculan solos. Se actualizan cuando entrás a la app con esta cuenta.');
+        else _avisoDolar('⚠️ No se pudo traer el dólar de hoy. Los precios quedan como están.', true);
+        _pintarPrecios();
+        return !!hoy;
+    }
+
+    // Al entrar como admin y al abrir Precios. En automático, pone los precios al día.
+    async function cargarPreciosAdmin() {
+        try {
+            const p = await _leerPrecios();
+            _preciosGuardados = p;
+        } catch (e) {
+            _avisoDolar('⚠️ No se pudieron leer los precios. Revisá tu conexión.', true);
+            return;
+        }
+        if (_preciosTocados) { _pintarPrecios(); return; } // no pisar lo que se está escribiendo
+        _llenarPrecios();
+        if (!_preciosAuto) { _avisoDolar('Escribís vos los pesos de cada plan.'); _pintarPrecios(); return; }
+        if (!await _elegirDolar() || _preciosTocados) return;
+        const antes = _preciosGuardados.cfg.valor, hoy = _dolarHoy;
+        if (antes && Math.abs(hoy.valor / antes - 1) > SALTO_MAXIMO_DOLAR) {
+            _avisoDolar('⚠️ El dólar cambió mucho: de $ ' + mostrarMonto(antes) + ' a $ ' + mostrarMonto(hoy.valor)
+                + '. No toqué los precios. Si está bien, tocá GUARDAR PRECIOS.', true);
+            return;
+        }
+        try {
+            // Se vuelve a leer por si se cambió algo desde otro dispositivo mientras tanto.
+            const p = await _leerPrecios();
+            if (!p.cfg.auto || _preciosTocados) return;
+            const cambian = _planesPrecio.some(k => (_pesosDesdeUsd(p.usd[k], hoy.valor) || p.ars[k]) !== p.ars[k]);
+            await _escribirPrecios(p.usd, p.ars, true, hoy);
+            if (cambian) showToast('💵 Precios en pesos al día: dólar a $ ' + mostrarMonto(hoy.valor), '#059669');
+            _pintarPrecios();
+        } catch (e) {
+            _avisoDolar('⚠️ No se pudieron actualizar los precios. Siguen los anteriores.', true);
+        }
+    }
+
+    // Una sola escritura: o cambian todos los precios o no cambia ninguno.
+    async function _escribirPrecios(usd, ars, auto, hoy) {
+        const cambios = {}, nuevos = { usd: Object.assign({}, usd), ars: Object.assign({}, ars) };
+        _planesPrecio.forEach(k => {
+            if (auto && usd[k]) {
+                nuevos.ars[k] = _pesosDesdeUsd(usd[k], hoy.valor);
+                if (!nuevos.ars[k]) throw new Error('el precio de ' + PLANES_PRECIO[k].nombre + ' da menos de $ ' + REDONDEO_PESOS);
+            }
+            if (nuevos.usd[k]) cambios[PLANES_PRECIO[k].usd] = nuevos.usd[k];
+            if (nuevos.ars[k]) cambios[PLANES_PRECIO[k].ars] = nuevos.ars[k];
+        });
+        const cfg = auto ? { auto: true, casa: hoy.casa, valor: hoy.valor, fecha: hoy.fecha }
+            : { auto: false, casa: document.getElementById('dolarCasa').value };
+        cambios['admin/precios_dolar'] = cfg;
+        await db.ref('configuracion').update(cambios);
+        _preciosGuardados = { cfg: cfg, usd: nuevos.usd, ars: nuevos.ars };
+    }
+
+    async function guardarPrecios() {
+        if (!_preciosGuardados) { showToast('Todavía no se cargaron los precios. Probá en unos segundos.', '#f59e0b'); cargarPreciosAdmin(); return; }
+        const auto = _preciosAuto, usd = {}, ars = {};
+        for (const k of _planesPrecio) {
+            usd[k] = parseMoney(_campoUsd(k).value);
+            ars[k] = auto ? _preciosGuardados.ars[k] : parseMoney(_campoArs(k).value);
+            // Un precio que nunca se cargó puede seguir vacío; uno cargado no puede quedar en cero.
+            const falta = (!(usd[k] > 0) && _preciosGuardados.usd[k]) ? 'en dólares' : (!(ars[k] > 0) && _preciosGuardados.ars[k]) ? 'en pesos' : '';
+            if (falta) { showToast('Falta el precio ' + falta + ': ' + PLANES_PRECIO[k].nombre, '#f59e0b'); return; }
+        }
+        const btn = document.getElementById('btnGuardarPrecios');
+        btn.disabled = true;
+        mostrarLoader('Guardando precios...');
+        try {
+            // Si el dólar que está en pantalla es viejo se pide de nuevo; si cambió, se muestra antes de guardar.
+            if (auto && !(_dolarHoy && Date.now() - _dolarHoy.pedida < 10 * 60000)) {
+                const antes = _dolarHoy && _dolarHoy.valor;
+                if (!await _elegirDolar()) throw new Error('no se pudo consultar el dólar. Podés usar "A mano"');
+                if (antes !== _dolarHoy.valor) {
+                    showToast('El dólar está a $ ' + mostrarMonto(_dolarHoy.valor) + '. Revisá los precios y guardá de nuevo.', '#f59e0b', 7000);
+                    return;
                 }
             }
-            actualizarLabelPaypal(precio || 15);
-        });
+            await _escribirPrecios(usd, ars, auto, _dolarHoy);
+            _llenarPrecios();
+            _avisoDolar(auto ? 'Ponés los dólares y los pesos se calculan solos. Se actualizan cuando entrás a la app con esta cuenta.' : 'Escribís vos los pesos de cada plan.');
+            _pintarPrecios();
+            showToast('✅ Precios guardados. Los talleres ya ven los nuevos.', '#059669');
+        } catch (e) {
+            showToast('No se cambió ningún precio: ' + (e.code ? mensajeFirebaseAmigable(e) : e.message), '#dc2626', 7000);
+        } finally {
+            btn.disabled = false;
+            ocultarLoader();
+        }
     }
 
-    // ── PRECIOS DEL PLAN ANUAL ──────────────────────────────────────────────
-    function guardarPrecioMPAnual() {
-        const val = _numeroDesdeInput(document.getElementById('inputPrecioMPAnual'));
-        if (!val || val <= 0) { showToast('Ingresá un precio válido', '#f59e0b'); return; }
-
-        const fbUser = firebase.auth().currentUser;
-        if (!fbUser) { showToast('Error: sesión no activa.', '#dc2626'); return; }
-
-        mostrarLoader('Guardando precio anual...');
-        fbUser.getIdToken(true).then(() => {
-            return db.ref('configuracion/mp_precio_anual').set(val);
-        }).then(() => {
-            ocultarLoader();
-            const status = document.getElementById('mpPrecioAnualStatus');
-            status.style.display = 'block';
-            status.innerHTML = `✅ Precio anual guardado: <b>AR$ ${val.toLocaleString(_localeActual)}</b> · Ya se ve en la página de planes.`;
-            status.style.color = '#059669';
-            showToast(`✅ Precio anual actualizado`, '#059669');
-            _alSalirPrecio(document.getElementById('inputPrecioMPAnual'), false);
-            _mostrarSugerenciaAnual();
-        }).catch(err => {
-            ocultarLoader();
-            const msg = err.message || String(err);
-            if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('denied')) {
-                showToast('Sin permiso. Verificá las reglas de Firebase.', '#dc2626');
-            } else {
-                showToast('Error: ' + msg, '#dc2626');
-            }
-        });
-    }
-
-    function guardarPrecioPaypalAnual() {
-        const val = _numeroDesdeInput(document.getElementById('inputPrecioPaypalAnual'));
-        if (!val || val <= 0) { showToast('Ingresá un precio válido', '#f59e0b'); return; }
-
-        const fbUser = firebase.auth().currentUser;
-        if (!fbUser) { showToast('Error: sesión no activa.', '#dc2626'); return; }
-
-        mostrarLoader('Guardando precio anual...');
-        fbUser.getIdToken(true).then(() => {
-            return db.ref('configuracion/paypal_precio_anual').set(val);
-        }).then(() => {
-            ocultarLoader();
-            const status = document.getElementById('paypalPrecioAnualStatus');
-            status.style.display = 'block';
-            status.innerHTML = `✅ Precio anual guardado: <b>USD ${val}</b>`;
-            status.style.color = '#059669';
-            showToast('✅ Precio anual PayPal actualizado', '#059669');
-            _alSalirPrecio(document.getElementById('inputPrecioPaypalAnual'), true);
-        }).catch(err => {
-            ocultarLoader();
-            showToast('Error: ' + (err.message || String(err)), '#dc2626');
-        });
-    }
-
-    // Muestra cuánto descuento representa el precio anual cargado, y sugiere
-    // valores redondos por si querés apuntar a "2 meses gratis".
+    // Cuánto ahorra el cliente con el plan anual, con los precios que están en pantalla.
     function _mostrarSugerenciaAnual() {
         const el = document.getElementById('sugerenciaAnual');
-        if (!el) return;
-        const mens = _numeroDesdeInput(document.getElementById('inputPrecioMP'));
-        const anual = _numeroDesdeInput(document.getElementById('inputPrecioMPAnual'));
-        if (!mens || mens <= 0) { el.style.display = 'none'; return; }
-        const doce = mens * 12;
-        let txt = 'Mensual x12 = <b>AR$ ' + doce.toLocaleString(_localeActual) + '</b>'
-            + ' · con 2 meses gratis serían <b>AR$ ' + (mens * 10).toLocaleString(_localeActual) + '</b>'
-            + ' · con 3 meses gratis <b>AR$ ' + (mens * 9).toLocaleString(_localeActual) + '</b>';
-        if (anual && anual > 0) {
-            const ahorro = doce - anual;
-            txt += ahorro > 0
-                ? '<br>Con el precio actual el cliente ahorra <b>AR$ ' + ahorro.toLocaleString(_localeActual) + '</b> (' + Math.round(ahorro / doce * 100) + '%)'
-                : '<br>⚠️ Ojo: el precio anual es igual o mayor a pagar 12 meses sueltos.';
-        }
-        el.innerHTML = txt;
-        el.style.display = 'block';
+        const pesos = k => _preciosAuto
+            ? ((_dolarHoy && _pesosDesdeUsd(parseMoney(_campoUsd(k).value), _dolarHoy.valor)) || (_preciosGuardados && _preciosGuardados.ars[k]))
+            : parseMoney(_campoArs(k).value);
+        const doce = pesos('mensual') * 12, anual = pesos('anual');
+        el.style.display = doce && anual ? 'block' : 'none';
+        if (!doce || !anual) return;
+        const ahorro = doce - anual;
+        el.textContent = ahorro > 0
+            ? 'Pagando el año, el taller ahorra AR$ ' + mostrarMonto(ahorro) + ' (' + Math.round(ahorro / doce * 100) + '%).'
+            : '⚠️ El plan anual sale igual o más caro que pagar 12 meses.';
     }
-
-    function cargarPreciosAnualesAdmin() {
-        db.ref('configuracion/mp_precio_anual').once('value', snap => {
-            const input = document.getElementById('inputPrecioMPAnual');
-            if (input && snap.val() && document.activeElement !== input) { input.value = snap.val(); _alSalirPrecio(input, false); }
-            _mostrarSugerenciaAnual();
-        });
-        db.ref('configuracion/paypal_precio_anual').once('value', snap => {
-            const input = document.getElementById('inputPrecioPaypalAnual');
-            if (input && snap.val() && document.activeElement !== input) { input.value = snap.val(); _alSalirPrecio(input, true); }
-        });
-    }
-
-    // ── PRECIOS MI TALLER DESKTOP (pago único) ──────────────────────────────
-    function guardarPrecioMPDesktop() {
-        const val = _numeroDesdeInput(document.getElementById('inputPrecioMPDesktop'));
-        if (!val || val <= 0) { showToast('Ingresá un precio válido', '#f59e0b'); return; }
-
-        const fbUser = firebase.auth().currentUser;
-        if (!fbUser) { showToast('Error: sesión no activa.', '#dc2626'); return; }
-
-        mostrarLoader('Guardando precio Desktop...');
-        fbUser.getIdToken(true).then(() => {
-            return db.ref('configuracion/mp_precio_desktop').set(val);
-        }).then(() => {
-            ocultarLoader();
-            const status = document.getElementById('mpPrecioDesktopStatus');
-            status.style.display = 'block';
-            status.innerHTML = `✅ Precio Desktop guardado: <b>AR$ ${val.toLocaleString(_localeActual)}</b> · Ya se ve en la página de planes.`;
-            status.style.color = '#059669';
-            showToast('✅ Precio Desktop actualizado', '#059669');
-            _alSalirPrecio(document.getElementById('inputPrecioMPDesktop'), false);
-        }).catch(err => {
-            ocultarLoader();
-            const msg = err.message || String(err);
-            if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('denied')) {
-                showToast('Sin permiso. Verificá las reglas de Firebase.', '#dc2626');
-            } else {
-                showToast('Error: ' + msg, '#dc2626');
-            }
-        });
-    }
-
-    function guardarPrecioPaypalDesktop() {
-        const val = _numeroDesdeInput(document.getElementById('inputPrecioPaypalDesktop'));
-        if (!val || val <= 0) { showToast('Ingresá un precio válido', '#f59e0b'); return; }
-
-        const fbUser = firebase.auth().currentUser;
-        if (!fbUser) { showToast('Error: sesión no activa.', '#dc2626'); return; }
-
-        mostrarLoader('Guardando precio Desktop...');
-        fbUser.getIdToken(true).then(() => {
-            return db.ref('configuracion/paypal_precio_desktop').set(val);
-        }).then(() => {
-            ocultarLoader();
-            const status = document.getElementById('paypalPrecioDesktopStatus');
-            status.style.display = 'block';
-            status.innerHTML = `✅ Precio Desktop guardado: <b>USD ${val}</b>`;
-            status.style.color = '#059669';
-            showToast('✅ Precio Desktop PayPal actualizado', '#059669');
-            _alSalirPrecio(document.getElementById('inputPrecioPaypalDesktop'), true);
-        }).catch(err => {
-            ocultarLoader();
-            const msg = err.message || String(err);
-            if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('denied')) {
-                showToast('Sin permiso. Verificá las reglas de Firebase.', '#dc2626');
-            } else {
-                showToast('Error: ' + msg, '#dc2626');
-            }
-        });
-    }
-
-    function cargarPreciosDesktopAdmin() {
-        db.ref('configuracion/mp_precio_desktop').once('value', snap => {
-            const input = document.getElementById('inputPrecioMPDesktop');
-            if (input && snap.val() && document.activeElement !== input) { input.value = snap.val(); _alSalirPrecio(input, false); }
-        });
-        db.ref('configuracion/paypal_precio_desktop').once('value', snap => {
-            const input = document.getElementById('inputPrecioPaypalDesktop');
-            if (input && snap.val() && document.activeElement !== input) { input.value = snap.val(); _alSalirPrecio(input, true); }
-        });
-    }
-
-    function guardarPrecioMP() {
-        const val = _numeroDesdeInput(document.getElementById('inputPrecioMP'));
-        if (!val || val <= 0) { showToast('Ingresá un precio válido', '#f59e0b'); return; }
-
-        const fbUser = firebase.auth().currentUser;
-        if (!fbUser) { showToast('Error: sesión no activa.', '#dc2626'); return; }
-
-        mostrarLoader('Guardando precio...');
-        fbUser.getIdToken(true).then(() => {
-            return db.ref('configuracion/mp_precio').set(val);
-        }).then(() => {
-            ocultarLoader();
-            const status = document.getElementById('mpPrecioStatus');
-            status.style.display = 'block';
-            status.innerHTML = `✅ Precio guardado: <b>AR$ ${val.toLocaleString(_localeActual)}</b> · El botón de Mercado Pago ya se actualizó para todos los usuarios.`;
-            status.style.color = '#059669';
-            actualizarLabelMP(val);
-            showToast(`✅ Precio MP actualizado: AR$ ${val.toLocaleString(_localeActual)}`, '#059669');
-            _alSalirPrecio(document.getElementById('inputPrecioMP'), false);
-        }).catch(err => {
-            ocultarLoader();
-            const msg = err.message || String(err);
-            if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('denied')) {
-                showToast('Sin permiso. Verificá las reglas de Firebase.', '#dc2626');
-            } else {
-                showToast('Error: ' + msg, '#dc2626');
-            }
-        });
-    }
-
-    function actualizarLabelMP(precio) {
-        const label = document.getElementById('mpPrecioLabel');
-        if (label) {
-            if (precio && precio !== '...') {
-                label.textContent = `AR$ ${Number(precio).toLocaleString(_localeActual)}`;
-            } else {
-                label.textContent = `AR$ ...`;
-            }
-        }
-        // Actualizar también la landing page al instante
-        const landingEl = document.getElementById('landing-precio-mp');
-        if (landingEl) {
-            landingEl.textContent = (precio && precio !== '...')
-                ? Number(precio).toLocaleString(_localeActual) : '—';
-        }
-    }
-
-    function cargarPrecioMPAdmin() {
-        db.ref('configuracion/mp_precio').once('value', snap => {
-            const precio = snap.val();
-            if (precio) {
-                const input = document.getElementById('inputPrecioMP');
-                if (input) { input.value = precio; _alSalirPrecio(input, false); }
-                const status = document.getElementById('mpPrecioStatus');
-                if (status) {
-                    status.style.display = 'block';
-                    status.innerHTML = `Precio actual en Firebase: <b>AR$ ${precio}</b>`;
-                    status.style.color = '#6b7280';
-                }
-            }
-            actualizarLabelMP(precio || '...');
-        });
-    }
-
-
 
         function generarSVGPatron(pinStr) {
         // Acepta "Patrón: 1-3-5-9", "Patron: 1-3-5-9", o directo "1-3-5-9"
@@ -11026,10 +10975,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             limpiarFotosAntiguas(false); 
             limpiarLicenciasExpiradas();
             cargarSolicitudesReset();
-            cargarPrecioPaypalAdmin();
-            cargarPrecioMPAdmin();
-            cargarPreciosAnualesAdmin();
-            cargarPreciosDesktopAdmin();
+            cargarPreciosAdmin();
         }
     }
 
@@ -18920,7 +18866,11 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                         ref.set(Object.assign({}, snap.exists() ? { uid: snap.val() } : {}, data.usuarios_registrados[wa]))));
                 });
                 // El backup solo trae configuracion/admin: precios y límites no se tocan.
-                if (data.configuracion && data.configuracion.admin) promesas.push(db.ref('configuracion/admin').set(data.configuracion.admin));
+                if (data.configuracion && data.configuracion.admin) {
+                    // Tampoco si los pesos siguen al dólar: vale lo que hay ahora, no lo del backup.
+                    promesas.push(db.ref(RUTA_DOLAR).once('value').then(s =>
+                        db.ref('configuracion/admin').set(Object.assign({}, data.configuracion.admin, { precios_dolar: s.val() }))));
+                }
 
                 return Promise.all(promesas);
             }).then(() => {
@@ -19264,6 +19214,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             document.getElementById('licSec-' + k).hidden = k !== cual;
             document.getElementById('licTab-' + k).setAttribute('aria-selected', k === cual ? 'true' : 'false');
         });
+        if (cual === 'precios' && (!_preciosGuardados || (_preciosAuto && !(_dolarHoy && Date.now() - _dolarHoy.pedida < 3600000)))) cargarPreciosAdmin();
     }
 
     // Guarda juntos los límites de los tres planes. El listener de
