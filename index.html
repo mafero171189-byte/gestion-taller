@@ -1796,6 +1796,8 @@
         #landing-page .feature-card:hover::before{ opacity: 1; }
 
 
+        #landing-page .feature-card[hidden]{ display: none; }
+
         #landing-page .feature-icon{
             font-size: 32px; margin-bottom: 16px;
             width: 56px; height: 56px;
@@ -2234,7 +2236,7 @@ function showApp(modo) {
  #landing-page .feature-card{padding:14px 14px 14px 68px !important;min-height:60px;border-radius:14px}
  #landing-page .feature-icon{position:absolute;left:14px;top:14px;width:40px !important;height:40px !important;font-size:20px !important;margin:0 !important;border-radius:10px}
  #landing-page .feature-title{font-size:15px !important;margin:0 0 3px !important}
- #landing-page .feature-desc{font-size:12.5px !important;line-height:1.45 !important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ #landing-page .feature-desc{font-size:12.5px !important;line-height:1.45 !important;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
  #landing-page .feature-tags{display:none !important}
 }
 #landing-page .hero h1{max-width:820px}
@@ -2385,7 +2387,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     <h1>Gestioná tu taller
      <br>
      <span>sin papel, sin caos.</span></h1>
-    <p class="hero-sub">Órdenes de reparación, ventas rápidas, presupuestos, stock con escáner de código de barras, contabilidad y seguimiento de clientes. Todo en un solo lugar, desde cualquier dispositivo.</p>
+    <p class="hero-sub">Órdenes con fotos y firma del cliente, presupuestos que se aceptan con un toque, stock, ventas y ganancias. Todo en un solo lugar, desde el celular o la computadora.</p>
     <div class="hero-actions">
      <a href="/demo" class="btn-primary">Probar la demo sin registrarte</a> <a href="#" onclick="showApp('registro'); return false;" class="btn-ghost">Crear cuenta gratis</a>
     </div>
@@ -2435,6 +2437,18 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <figcaption><b>Acepta el presupuesto con un toque</b>La respuesta te aparece en el sistema al momento.</figcaption>
       </figure>
       <figure class="reveal reveal-d2">
+       <img src="/img/firma.webp" width="780" height="1440" loading="lazy" alt="Ventana donde el cliente firma con el dedo el estado en que deja el equipo">
+       <figcaption><b>Firma cuando deja el equipo</b>Queda anotado si llegó rayado o mojado, con su firma en el ticket.</figcaption>
+      </figure>
+      <figure class="reveal">
+       <img src="/img/stock.webp" width="780" height="1440" loading="lazy" alt="Lista de artículos con cantidad, foto, precio y costo">
+       <figcaption><b>Tu stock, ordenado</b>Con foto, precio y costo. Lo que está por faltar se ve en rojo.</figcaption>
+      </figure>
+      <figure class="reveal reveal-d1">
+       <img src="/img/venta.webp" width="780" height="1440" loading="lazy" alt="Venta de mostrador con tres artículos y el total">
+       <figcaption><b>Vendés en el mostrador</b>Sumás los artículos, elegís cómo paga y el stock se descuenta solo.</figcaption>
+      </figure>
+      <figure class="reveal reveal-d2">
        <img src="/img/contabilidad.webp" width="780" height="1440" loading="lazy" alt="Resumen del mes con ingresos, saldos por cobrar, costos y ganancia">
        <figcaption><b>Sabés cuánto ganaste</b>Ingresos, repuestos, gastos y ganancia del día y del mes.</figcaption>
       </figure>
@@ -2451,55 +2465,79 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
       <p class="section-desc">Desde el momento en que ingresa un equipo hasta que se lo lleva el cliente — cubrimos cada paso del proceso.</p>
      </div>
      <div class="features-grid">
-      <div class="feature-card reveal reveal-d1">
+      <div class="feature-card reveal">
        <div class="feature-icon">📋</div>
        <div class="feature-title">Órdenes de Reparación</div>
-       <div class="feature-desc">Creá órdenes detalladas con datos del cliente, equipo, falla, PIN, costo y estado. Con numeración automática y fecha de ingreso.</div>
+       <div class="feature-desc">Cargá cliente, equipo, falla, clave o patrón, precio y seña. En Android con Chrome podés elegir el cliente desde la agenda del celular.</div>
        <div class="feature-tags">
-        <span class="tag">Numeración auto</span><span class="tag">Historial</span><span class="tag">PDF / Ticket</span>
+        <span class="tag">Numeración auto</span><span class="tag">Agenda del celular</span><span class="tag">Historial</span>
+       </div>
+      </div>
+      <div class="feature-card reveal reveal-d1">
+       <div class="feature-icon">✍️</div>
+       <div class="feature-title">Firma del Cliente</div>
+       <div class="feature-desc">Marcás si el equipo llegó rayado, mojado o no enciende, y el cliente firma con el dedo. Se terminó el “eso no estaba roto”.</div>
+       <div class="feature-tags">
+        <span class="tag">Estado al ingresar</span><span class="tag">Firma en el ticket</span>
        </div>
       </div>
       <div class="feature-card reveal reveal-d2">
        <div class="feature-icon">🔄</div>
        <div class="feature-title">Estados en Tiempo Real</div>
-       <div class="feature-desc">Seguí cada reparación: Pendiente → En reparación → Reparado → Entregado. El cliente puede consultar su estado desde el celular via link único.</div>
+       <div class="feature-desc">Pendiente, en reparación, esperando repuesto, reparado y entregado. Tu cliente mira cómo va desde un link.</div>
        <div class="feature-tags">
         <span class="tag">Seguimiento live</span><span class="tag">Link cliente</span><span class="tag">Historial de cambios</span>
        </div>
       </div>
-      <div class="feature-card reveal reveal-d3">
+      <div class="feature-card reveal">
        <div class="feature-icon">📲</div>
        <div class="feature-title">WhatsApp Integrado</div>
-       <div class="feature-desc">Notificá al cliente con un solo clic. El mensaje incluye número de orden, estado, equipo y link de seguimiento, listo para enviar.</div>
+       <div class="feature-desc">El mensaje ya viene escrito según el estado y lo enviás con un toque. También para avisar a quien no retiró su equipo.</div>
        <div class="feature-tags">
-        <span class="tag">Mensaje automático</span><span class="tag">Link de seguimiento</span>
-       </div>
-      </div>
-      <div class="feature-card reveal">
-       <div class="feature-icon">📦</div>
-       <div class="feature-title">Gestión de Stock</div>
-       <div class="feature-desc">Inventario de repuestos con descuento automático al marcar una reparación. Alerta de stock bajo y ventas directas de mostrador.</div>
-       <div class="feature-tags">
-        <span class="tag">Descuento auto</span><span class="tag">Alertas</span><span class="tag">Venta directa</span>
+        <span class="tag">Mensajes editables</span><span class="tag">Link de seguimiento</span><span class="tag">Equipos olvidados</span>
        </div>
       </div>
       <div class="feature-card reveal reveal-d1">
-       <div class="feature-icon">💰</div>
-       <div class="feature-title">Contabilidad Integrada</div>
-       <div class="feature-desc">Registrá señas, pagos totales y métodos de pago. Visualizá ingresos, egresos y ganancia neta con gráficos y resúmenes por período. Compatible con múltiples monedas latinoamericanas.</div>
+       <div class="feature-icon">📦</div>
+       <div class="feature-title">Gestión de Stock</div>
+       <div class="feature-desc">Artículos con foto, precio, costo y código de barras. Se descuentan al vender o reparar, y te avisa si queda poco.</div>
        <div class="feature-tags">
-        <span class="tag">Ingresos y egresos</span><span class="tag">Gráficos</span><span class="tag">Caja diaria</span>
+        <span class="tag">Foto por artículo</span><span class="tag">Descuento auto</span><span class="tag">Alerta de poco stock</span>
        </div>
       </div>
-      <div class="feature-card reveal reveal-d2">
+      <div class="feature-card reveal reveal-d2" id="landing-card-arca" hidden>
+       <div class="feature-icon">🧾</div>
+       <div class="feature-title">Factura de ARCA</div>
+       <div class="feature-desc">Hacé la factura C desde la misma orden, con tu CUIT. Por ahora es solo para monotributistas de Argentina.</div>
+       <div class="feature-tags">
+        <span class="tag">Factura C</span><span class="tag">Nota de crédito</span>
+       </div>
+      </div>
+      <div class="feature-card reveal">
+       <div class="feature-icon">💰</div>
+       <div class="feature-title">Contabilidad Integrada</div>
+       <div class="feature-desc">Señas, saldos, gastos y ganancia neta por día y por mes, en la moneda de tu país. Al cerrar la caja ves si sobra o falta plata.</div>
+       <div class="feature-tags">
+        <span class="tag">Caja del día</span><span class="tag">Gastos</span><span class="tag">Descarga en Excel</span>
+       </div>
+      </div>
+      <div class="feature-card reveal reveal-d1">
        <div class="feature-icon">🖼️</div>
        <div class="feature-title">Fotos por Orden</div>
-       <div class="feature-desc">Adjuntá fotos por reparación directamente desde el celular — hasta 5 con el plan mensual, hasta 15 con el anual. Las imágenes se guardan en la nube y no ocupan espacio en el teléfono.</div>
+       <div class="feature-desc">Sacá fotos al recibir el equipo, como prueba de cómo llegó. Se guardan en la nube y no ocupan lugar en tu teléfono.</div>
        <div class="feature-tags">
         <span class="tag" id="landing-tag-fotos">5 fotos (mensual) · 15 (anual)</span><span class="tag">Compresión auto</span><span class="tag">Nube separada</span>
        </div>
       </div>
-      <div class="feature-card reveal reveal-d3">
+      <div class="feature-card reveal reveal-d2">
+       <div class="feature-icon">📥</div>
+       <div class="feature-title">Importar desde Excel</div>
+       <div class="feature-desc">¿Ya tenés tu stock o tus clientes en una planilla? Subila y listo. Antes de guardar ves qué se va a sumar.</div>
+       <div class="feature-tags">
+        <span class="tag">Stock</span><span class="tag">Clientes</span><span class="tag">Vista previa</span>
+       </div>
+      </div>
+      <div class="feature-card reveal">
        <div class="feature-icon">🔒</div>
        <div class="feature-title">Acceso Seguro por Usuario</div>
        <div class="feature-desc">Cada cuenta tiene su propio usuario y contraseña. Tus datos son tuyos — acceso protegido y privado en todo momento.</div>
@@ -2507,52 +2545,44 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <span class="tag">Login seguro</span><span class="tag">Datos privados</span>
        </div>
       </div>
-      <div class="feature-card reveal">
+      <div class="feature-card reveal reveal-d1">
        <div class="feature-icon">📄</div>
        <div class="feature-title">Tickets PDF con QR</div>
-       <div class="feature-desc">Generá tickets profesionales con logo, precios y un <b>código QR</b> para que el cliente rastree su reparación en tiempo real. Compartilo directo por WhatsApp en un toque.</div>
+       <div class="feature-desc">Con tu logo, el estado del equipo y la firma. El cliente escanea el QR y sigue su reparación. Lo imprimís o lo mandás por WhatsApp.</div>
        <div class="feature-tags">
         <span class="tag">Logo personalizado</span><span class="tag">QR de seguimiento</span><span class="tag">Compartir por WhatsApp</span>
-       </div>
-      </div>
-      <div class="feature-card reveal reveal-d1">
-       <div class="feature-icon">📊</div>
-       <div class="feature-title">Dashboard y Reportes</div>
-       <div class="feature-desc">Tablero con las métricas más importantes: órdenes activas, reparaciones del mes, ganancias, equipos olvidados y más.</div>
-       <div class="feature-tags">
-        <span class="tag">Métricas clave</span><span class="tag">Exportar</span><span class="tag">Filtros</span>
        </div>
       </div>
       <div class="feature-card reveal reveal-d2">
        <div class="feature-icon">📝</div>
        <div class="feature-title">Presupuestos</div>
-       <div class="feature-desc">Mandale el presupuesto al cliente por WhatsApp con un link: lo ve, lo descarga en PDF y lo acepta o rechaza con un toque. Te llega un aviso al sistema en el momento, aunque tengas la app cerrada. Con estado, vencimiento y descuentos.</div>
+       <div class="feature-desc">Tu cliente lo abre desde un link y lo acepta o rechaza con un toque. Te llega un aviso al celular, y con otro toque lo pasás a orden.</div>
        <div class="feature-tags">
         <span class="tag">Aceptar por link</span><span class="tag">Aviso al instante</span><span class="tag">PDF descargable</span><span class="tag">Descuentos</span>
        </div>
       </div>
-      <div class="feature-card reveal reveal-d3">
+      <div class="feature-card reveal">
        <div class="feature-icon">⚡</div>
        <div class="feature-title">Venta Rápida</div>
-       <div class="feature-desc">Vendé productos del stock directamente desde el mostrador sin crear una orden. Carrito multi-ítem, descuentos, recargos por tarjeta y comprobante al instante.</div>
+       <div class="feature-desc">Vendé desde el mostrador sin crear una orden: varios artículos, descuento, recargo por tarjeta y recibo al instante.</div>
        <div class="feature-tags">
         <span class="tag">Carrito multi-ítem</span><span class="tag">Desde stock</span><span class="tag">Comprobante</span>
        </div>
       </div>
-      <div class="feature-card reveal">
-       <div class="feature-icon">📱</div>
-       <div class="feature-title">QR por Orden</div>
-       <div class="feature-desc">Cada ticket incluye un QR: escaneás la copia del taller y la orden se abre al instante en el sistema, lista para editar o cambiar estado. Sin buscar a mano.</div>
+      <div class="feature-card reveal reveal-d1">
+       <div class="feature-icon">🏷️</div>
+       <div class="feature-title">Etiqueta para el Equipo</div>
+       <div class="feature-desc">Una etiqueta chica para pegar en el equipo, hecha para impresora térmica. Escaneás el QR y se abre esa orden, sin buscarla.</div>
        <div class="feature-tags">
-        <span class="tag">QR del taller</span><span class="tag">Apertura instantánea</span><span class="tag">Doble copia</span>
+        <span class="tag">Impresora térmica</span><span class="tag">QR del taller</span><span class="tag">Sin la clave a la vista</span>
        </div>
       </div>
-      <div class="feature-card reveal reveal-d1">
+      <div class="feature-card reveal reveal-d2">
        <div class="feature-icon">📡</div>
        <div class="feature-title">Funciona Sin Internet</div>
-       <div class="feature-desc">Si se corta el wifi seguís trabajando: registrás y editás órdenes normalmente. Los cambios se sincronizan solos cuando vuelve la conexión. Un indicador te avisa el estado en todo momento.</div>
+       <div class="feature-desc">Si se corta el wifi seguís cargando órdenes, ventas y entregas. Los cambios se suben solos cuando vuelve la conexión.</div>
        <div class="feature-tags">
-        <span class="tag">Modo offline</span><span class="tag">Sync automático</span><span class="tag">Sin perder datos</span>
+        <span class="tag">Sync automático</span><span class="tag">Aviso de pendientes</span>
        </div>
       </div>
      </div>
@@ -2676,34 +2706,34 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
          <div class="step-num">1</div>
          <div class="step-content">
           <div class="step-title">Ingresá el equipo</div>
-          <div class="step-desc">Completá los datos del cliente, el dispositivo, la falla y el precio estimado. Todo en menos de un minuto.</div>
+          <div class="step-desc">Cargá el cliente, el equipo, la falla y el precio. Sacale fotos y pedile la firma, si querés dejar constancia de cómo llegó.</div>
          </div>
         </div>
         <div class="step reveal">
          <div class="step-num">2</div>
          <div class="step-content">
           <div class="step-title">Imprimí o mandá el ticket</div>
-          <div class="step-desc">Compartí el comprobante por WhatsApp o imprimilo. El cliente recibe un link para rastrear su reparación.</div>
+          <div class="step-desc">Mandalo por WhatsApp o imprimilo, con un link para que siga su reparación. Si tenés impresora térmica, pegale la etiqueta al equipo.</div>
          </div>
         </div>
         <div class="step reveal">
          <div class="step-num">3</div>
          <div class="step-content">
           <div class="step-title">Actualizá el estado</div>
-          <div class="step-desc">Cambiá el estado a Reparado cuando esté listo. El cliente puede ver el cambio en tiempo real.</div>
+          <div class="step-desc">En reparación, esperando repuesto o reparado: tu cliente ve cada cambio desde su link.</div>
          </div>
         </div>
         <div class="step reveal">
          <div class="step-num">4</div>
          <div class="step-content">
-          <div class="step-title">Entregá y archivá</div>
-          <div class="step-desc">Al marcar como Entregado, la orden se archiva automáticamente con todo el historial financiero registrado.</div>
+          <div class="step-title">Cobrá y entregá</div>
+          <div class="step-desc">Elegís cómo paga y los días de garantía. La orden pasa al historial y el cobro, a tu contabilidad.</div>
          </div>
         </div>
        </div>
       </div>
       <div class="mockup-wrap reveal">
-       <img class="ticket-captura" src="/img/ticket.webp" width="1100" height="770" loading="lazy" alt="Ticket en PDF para el cliente, con los datos de la orden, el saldo y un código QR">
+       <img class="ticket-captura" src="/img/ticket.webp" width="1100" height="1000" loading="lazy" alt="Ticket en PDF para el cliente, con los datos de la orden, el estado del equipo, el saldo, un código QR y la firma">
       </div>
      </div>
     </div>
@@ -2734,7 +2764,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <div class="faq-item">
         <button class="faq-q" onclick="toggleFaq(this)"><span class="faq-q-text">¿Funciona sin internet?</span>
          <div class="faq-arrow">▾</div></button>
-        <div class="faq-a">El sistema requiere conexión a internet para guardar y sincronizar los datos en tiempo real. Recomendamos tener conexión estable, pero no necesitás una conexión muy rápida — consume muy pocos datos.</div>
+        <div class="faq-a">Si se corta internet mientras trabajás, seguís cargando órdenes, ventas y entregas: los cambios quedan guardados en ese equipo y se suben solos cuando vuelve la conexión. Para abrir el sistema, subir fotos o importar desde Excel sí necesitás internet.</div>
        </div>
        <div class="faq-item">
         <button class="faq-q" onclick="toggleFaq(this)"><span class="faq-q-text">¿Puedo usarlo desde el celular?</span>
@@ -2742,9 +2772,14 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <div class="faq-a">Sí, está totalmente adaptado para móvil. Podés ingresar órdenes, subir fotos y actualizar estados directamente desde el teléfono. También se puede instalar como app (PWA) en la pantalla de inicio.</div>
        </div>
        <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)"><span class="faq-q-text">Ya tengo mi stock en Excel, ¿lo cargo de nuevo?</span>
+         <div class="faq-arrow">▾</div></button>
+        <div class="faq-a">No hace falta. Subís la planilla y el sistema te muestra qué va a sumar antes de guardar. También podés traer tus clientes. Lo que ya tenías cargado no se toca.</div>
+       </div>
+       <div class="faq-item">
         <button class="faq-q" onclick="toggleFaq(this)"><span class="faq-q-text">¿Qué pasa cuando vence la prueba?</span>
          <div class="faq-arrow">▾</div></button>
-        <div class="faq-a" id="faq-texto-dias-prueba">Al vencer los 15 días de prueba, el sistema se bloquea pero tus datos no se pierden. Podés activar la licencia permanente en cualquier momento y seguir desde donde dejaste.</div>
+        <div class="faq-a" id="faq-texto-dias-prueba">Al vencer los 15 días de prueba, el sistema se bloquea pero tus datos no se pierden. Podés elegir un plan en cualquier momento y seguir desde donde dejaste.</div>
        </div>
        <div class="faq-item">
         <button class="faq-q" onclick="toggleFaq(this)"><span class="faq-q-text">¿Hay soporte técnico?</span>
@@ -4609,7 +4644,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const regDias = document.getElementById('landing-reg-dias');
         if (regDias) regDias.textContent = d;
         const faqDias = document.getElementById('faq-texto-dias-prueba');
-        if (faqDias) faqDias.innerHTML = `Al vencer los <b>${d} días</b> de prueba, el sistema se bloquea pero tus datos no se pierden. Podés activar la licencia permanente en cualquier momento y seguir desde donde dejaste.`;
+        if (faqDias) faqDias.innerHTML = `Al vencer los <b>${d} días</b> de prueba, el sistema se bloquea pero tus datos no se pierden. Podés elegir un plan en cualquier momento y seguir desde donde dejaste.`;
     });
 
     // ── PLANES VISIBLES EN LA LANDING (los elige el admin en Licencias) ─────────
@@ -4700,6 +4735,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function _mostrarFacturasEnPortada() {
         const facturas = window.LIMITES.facturas, planes = ['prueba', 'mensual', 'anual'];
         const mostrar = _visitaDeArgentina() && _arcaDisponible('AR') && planes.some(p => facturas[p] !== 0);
+        const tarjeta = document.getElementById('landing-card-arca');
+        if (tarjeta) tarjeta.hidden = !mostrar;
         planes.forEach(plan => {
             const li = document.getElementById('landing-li-fact-' + plan);
             if (!li) return;
@@ -9207,7 +9244,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
             const d = window.DIAS_PRUEBA;
             const faqDias = document.getElementById('faq-texto-dias-prueba');
-            if (faqDias) faqDias.innerHTML = `Al vencer los <b>${d} días</b> de prueba, el sistema se bloquea pero tus datos no se pierden. Podés activar la licencia permanente en cualquier momento y seguir desde donde dejaste.`;
+            if (faqDias) faqDias.innerHTML = `Al vencer los <b>${d} días</b> de prueba, el sistema se bloquea pero tus datos no se pierden. Podés elegir un plan en cualquier momento y seguir desde donde dejaste.`;
             const planPeriod = document.getElementById('landing-plan-period');
             if (planPeriod) planPeriod.textContent = `${d} días con acceso a todo`;
             const ctaSub = document.getElementById('landing-cta-sub');
