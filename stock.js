@@ -42,6 +42,8 @@
         .stock-foto-carga { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .stock-foto-carga button { min-height: 40px; padding: 0 12px; border: 1px solid var(--gray-200); border-radius: 8px; background: white; font: 700 13px 'Outfit', sans-serif; color: var(--gray-900); cursor: pointer; }
         .stock-foto-carga #stockFotoVista { width: 56px; height: 56px; border-radius: 10px; }
+        #stockFotoCupo { font-weight: 600; text-transform: none; }
+        .ficha-sin-foto small { font-size: 12px; }
         .stock-foto-carga [hidden] { display: none !important; }
         body.dark-mode .stock-foto-carga button { background: var(--navy-850); border-color: var(--navy-850); color: var(--slate-50); }
         #fichaStockModal .modal-box { position: relative; width: min(380px, 92vw); max-height: 92vh; overflow-y: auto; box-sizing: border-box; padding: 16px; text-align: left; font-family: 'Outfit', sans-serif; }
@@ -139,11 +141,11 @@
        <label>Precio Venta $</label><input type="text" id="stockPrecio" inputmode="decimal" placeholder="0" oninput="formatInput(this)">
       </div>
       <div class="stock-field-full">
-       <label>Foto (opcional)</label>
+       <label>Foto (opcional) <span id="stockFotoCupo"></span></label>
        <div class="stock-foto-carga">
         <img id="stockFotoVista" alt="Foto del artículo" hidden>
-        <button type="button" onclick="document.getElementById('stockFotoCam').click()">📷 Cámara</button>
-        <button type="button" onclick="document.getElementById('stockFotoGal').click()">🖼️ Galería</button>
+        <button type="button" onclick="pedirFotoStock('stockFotoCam')">📷 Cámara</button>
+        <button type="button" onclick="pedirFotoStock('stockFotoGal')">🖼️ Galería</button>
         <button type="button" id="btnQuitarFotoStock" onclick="ponerFotoStock('')" hidden>Quitar foto</button>
         <input type="file" id="stockFotoCam" accept="image/*" capture="environment" style="display:none" onchange="elegirFotoStock(this)">
         <input type="file" id="stockFotoGal" accept="image/*" style="display:none" onchange="elegirFotoStock(this)">
@@ -209,6 +211,28 @@
         if (foto) vista.src = foto; else vista.removeAttribute('src');
         document.getElementById('btnQuitarFotoStock').hidden = !foto;
     }
+    // Cuántos artículos pueden tener foto según el plan (_maxFotosStock, en index.html).
+    // Los que ya tienen la conservan siempre, y cambiarla no suma.
+    const articulosConFoto = () => stockData.filter(i => esFotoValida(i.foto)).length;
+    const textoCupoFotos = () => _maxFotosStock() === Infinity ? '' : `${articulosConFoto()} de ${_maxFotosStock()} artículos con foto`;
+    function hayLugarParaFoto(id) {
+        return esFotoValida((stockData.find(x => x.id === id) || {}).foto) || articulosConFoto() < _maxFotosStock();
+    }
+    function avisoSinLugar() {
+        const max = _maxFotosStock(), anual = window.LIMITES.fotosStock.anual;
+        return `Tu plan permite ${max} ${max === 1 ? 'artículo' : 'artículos'} con foto y ya llegaste. Podés seguir cargando artículos sin foto.` +
+            (anual > max ? ` Con el plan Anual son ${anual}.` : '');
+    }
+    function pedirFotoStock(campo) {
+        const id = campo.startsWith('ficha') ? fichaStockDe : document.getElementById('stockId').value;
+        if (!hayLugarParaFoto(id)) { showToast(avisoSinLugar(), "#f59e0b", 7000); return; }
+        document.getElementById(campo).click();
+    }
+    function actualizarCupoFotosStock() {
+        const cupo = textoCupoFotos();
+        document.getElementById('stockFotoCupo').textContent = cupo && '· ' + cupo;
+        if (fichaStockDe) dibujarFichaStock();
+    }
     // Se achica a 500 px: alcanza para reconocer el artículo y gasta poca cuota de fotos.
     function elegirFotoStock(input) {
         const archivo = input.files[0];
@@ -233,7 +257,11 @@
         if(!n || isNaN(c)) { showToast("Nombre y cantidad requeridos", "#dc2626"); return; }
 
         let foto = fotoStock, avisoFoto = '';
-        if (foto.startsWith('data:')) {
+        if (foto.startsWith('data:') && !hayLugarParaFoto(id)) {
+            // Se llenó mientras tanto, por ejemplo desde otro dispositivo.
+            foto = '';
+            avisoFoto = 'Artículo guardado sin la foto. ' + avisoSinLugar();
+        } else if (foto.startsWith('data:')) {
             mostrarLoader("Subiendo foto...");
             foto = window.estaOnline === false ? null : await subirACloudinary(foto);
             if (!foto) {
@@ -309,6 +337,7 @@
     function verFormStock(ver) {
         document.getElementById('stock-form-grid').hidden = !ver;
         document.getElementById('btnNuevoStock').style.display = ver ? 'none' : '';
+        actualizarCupoFotosStock();
     }
     function nuevoStock() { verFormStock(true); document.getElementById('stockNombre').focus(); }
     function cerrarFormStock() { limpiarStock(); verFormStock(false); renderStock(); }
@@ -421,9 +450,9 @@
                 ? `<button type="button" class="ficha-foto" onclick="verFotoStock('${i.id}')" aria-label="Ver la foto en grande"><img src="${escaparHTML(i.foto)}" alt=""></button>`
                 : `<div class="ficha-sin-foto">Este artículo no tiene foto
                     <div class="stock-foto-carga">
-                        <button type="button" onclick="document.getElementById('fichaFotoCam').click()">📷 Cámara</button>
-                        <button type="button" onclick="document.getElementById('fichaFotoGal').click()">🖼️ Galería</button>
-                    </div></div>`}
+                        <button type="button" onclick="pedirFotoStock('fichaFotoCam')">📷 Cámara</button>
+                        <button type="button" onclick="pedirFotoStock('fichaFotoGal')">🖼️ Galería</button>
+                    </div><small>${textoCupoFotos()}</small></div>`}
             <p class="ficha-nombre">${escaparHTML(i.nombre)}</p>
             <div class="ficha-datos">
                 <div${esStockBajo(i) ? ' class="bajo"' : ''}><small>Stock</small>${i.cantidad}</div>
@@ -442,6 +471,7 @@
         const archivo = input.files[0], id = fichaStockDe;
         input.value = '';
         if (!archivo || !id) return;
+        if (!hayLugarParaFoto(id)) { showToast(avisoSinLugar(), "#f59e0b", 7000); return; }
         if (window.estaOnline === false) { showToast("Para agregar una foto necesitás internet.", "#f59e0b"); return; }
         comprimirImagen(archivo, 500, 0.7, async (b64) => {
             mostrarLoader("Subiendo foto...");
@@ -466,7 +496,7 @@
     }
 
     function renderStock() {
-        if (fichaStockDe) dibujarFichaStock();
+        actualizarCupoFotosStock();
         const bus = normalizarBusqueda(document.getElementById('search-stock').value);
         const body = document.getElementById('bodyStock');
 
@@ -682,7 +712,7 @@
     Object.assign(window, {
         guardarStock, limpiarStock, nuevoStock, cerrarFormStock, editarStock, confirmarBorrarStock, ejecutarBorradoStock,
         ordenarStock, verPocoStock, menuStock, ponerFotoStock, elegirFotoStock, verFotoStock,
-        abrirFichaStock, cerrarFichaStock, agregarFotoFicha,
+        abrirFichaStock, cerrarFichaStock, agregarFotoFicha, pedirFotoStock, actualizarCupoFotosStock,
         renderStock, abrirConfigStockMinimoGlobal, abrirConfigStockMinimo, cargarStockMinimoGlobal
     });
 

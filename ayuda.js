@@ -285,6 +285,7 @@
         <li><b>Cambiar cantidad o precio:</b> tocá <b>⋮</b> en el artículo y elegí <b>✏️ Editar</b>. Es mejor corregirlo que cargarlo otra vez.</li>
         <li><b>Ver un artículo:</b> tocalo en la lista. Se abre con la foto, los precios y los botones para editarlo.</li>
         <li><b>Poner una foto:</b> tocá el artículo y elegí <b>📷 Cámara</b> o <b>🖼️ Galería</b>. También podés cargarla, cambiarla o quitarla al editarlo. Es opcional, una por artículo, y necesita internet.</li>
+        <li><b>Cuántos artículos pueden tener foto:</b> <span id="faq-texto-fotos-stock"></span></li>
         <li><b>Aviso de poco stock:</b> tocá la 🔔 de arriba para poner una cantidad mínima para todos, o <b>⋮</b> y <b>🔔 Alerta de poco stock</b> para un solo artículo. Lo que falta se ve en rojo.</li>
         <li><b>Ver solo lo que falta:</b> tocá <b>⚠️ Poco stock</b>, arriba de la lista. Tocalo de nuevo para ver todo.</li>
         <li><b>Ordenar la lista:</b> tocá <b>Ordenar</b> y elegí por nombre, cantidad, precio o costo.</li>
@@ -533,6 +534,8 @@
         if (faqDisp) faqDisp.innerHTML = `Depende del plan: con licencia de prueba, ${disp.prueba} ${plural(disp.prueba, 'dispositivo', 'dispositivos')} a la vez. Con licencia mensual, ${disp.mensual}. Con licencia anual, hasta ${disp.anual}. Si te conectás en uno de más, se cierra automáticamente la sesión más vieja (no la que recién abriste) para hacerle lugar.`;
         const faqFotos = document.getElementById('faq-texto-fotos');
         if (faqFotos) faqFotos.innerHTML = `Depende del plan: <b>${fotos.prueba} ${plural(fotos.prueba, 'foto', 'fotos')}</b> con licencia de prueba, <b>${fotos.mensual}</b> con licencia mensual, <b>${fotos.anual}</b> con licencia anual. El contador junto al botón de fotos te muestra cuántas llevás en tiempo real.`;
+        const faqStock = document.getElementById('faq-texto-fotos-stock'), fs = window.LIMITES.fotosStock;
+        if (faqStock) faqStock.innerHTML = `Depende del plan: <b>${fs.prueba}</b> con licencia de prueba, <b>${fs.mensual}</b> con licencia mensual, <b>${fs.anual}</b> con licencia anual. Artículos podés cargar todos los que quieras. Si llegás al límite, seguís cargando sin foto y no perdés las que ya tenías.`;
         const faqFact = document.getElementById('faq-texto-facturas');
         if (faqFact) faqFact.textContent = `Depende del plan. Con licencia de prueba, ${_textoFacturas('prueba')}. Con licencia mensual, ${_textoFacturas('mensual')}. Con licencia anual, ${_textoFacturas('anual')}. Las anuladas no cuentan.`;
     };
