@@ -17,19 +17,39 @@
         .stock-barra .btn-importar { flex-shrink: 0; margin: 0; }
         @media (min-width: 600px) { .stock-barra .btn-main { flex: 0 1 260px; } }
         #stock-form-grid[hidden] { display: none !important; }
+        /* Lista: una ficha por artículo, con la cantidad a la izquierda */
+        .stock-filtros { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-family: 'Outfit', sans-serif; }
+        .stock-filtros label, .stock-filtros button { display: flex; align-items: center; min-height: 38px; margin: 0; padding: 0 12px; border: 1px solid transparent; border-radius: 20px; box-sizing: border-box; font: 700 13px 'Outfit', sans-serif; letter-spacing: 0; text-transform: none; background: var(--gray-100); color: var(--gray-600); }
+        .stock-filtros select { width: auto; margin: 0; padding: 8px 2px 8px 5px; border: none; background: none; font: inherit; color: inherit; cursor: pointer; }
+        .stock-filtros option { background: white; color: var(--gray-900); }
+        .stock-filtros button { background: var(--red-50); color: #b91c1c; cursor: pointer; }
+        .stock-filtros button[aria-pressed="true"] { background: #b91c1c; color: white; }
+        .stock-filtros [hidden] { display: none; }
+        .stock-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; font-family: 'Outfit', sans-serif; }
+        .stock-item { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) 40px; gap: 2px 12px; align-items: center; padding: 10px 4px 10px 10px; background: white; border: 1px solid var(--gray-200); border-radius: 14px; }
+        .stock-cant { grid-row: 1 / 3; min-width: 50px; height: 50px; padding: 0 4px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; background: #ecfdf5; color: #047857; font-size: 19px; font-weight: 800; line-height: 1; }
+        .stock-cant small { margin-top: 3px; font-size: 10px; font-weight: 600; }
+        .stock-cant.bajo { background: #fef2f2; color: #dc2626; }
+        .stock-nombre { align-self: end; font-size: 15px; font-weight: 700; line-height: 1.25; color: var(--gray-900); overflow-wrap: anywhere; }
+        .stock-datos { align-self: start; font-size: 13px; color: var(--gray-600); overflow-wrap: anywhere; }
+        .stock-datos b { color: var(--gray-900); }
+        .stock-mas { grid-column: 3; grid-row: 1 / 3; width: 40px; height: 44px; padding: 0; border: none; border-radius: 8px; background: none; font-size: 22px; color: var(--gray-600); cursor: pointer; }
+        .stock-mas:hover { background: var(--gray-100); }
+        .stock-menu { position: absolute; right: 8px; top: calc(50% + 24px); z-index: 20; min-width: 200px; padding: 6px; background: white; border: 1px solid var(--gray-200); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .stock-menu.arriba { top: auto; bottom: calc(50% + 24px); }
+        .stock-menu button { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: none; border-radius: 8px; background: none; text-align: left; font: 700 14px 'Outfit', sans-serif; color: var(--gray-900); cursor: pointer; }
+        .stock-menu button:hover { background: var(--gray-100); }
+        .stock-menu button.borrar { color: var(--danger); }
+        .stock-vacio { grid-column: 1 / -1; margin: 0; padding: 24px 12px; text-align: center; font-size: 14px; color: var(--gray-600); }
+        body.dark-mode .stock-item, body.dark-mode .stock-menu { background: var(--navy-900); border-color: var(--navy-850); }
+        body.dark-mode .stock-nombre, body.dark-mode .stock-datos b, body.dark-mode .stock-menu button:not(.borrar) { color: var(--slate-50); }
+        body.dark-mode .stock-datos, body.dark-mode .stock-mas, body.dark-mode .stock-vacio { color: var(--slate-200); }
+        body.dark-mode .stock-filtros label { background: var(--navy-900); color: var(--slate-200); }
+        body.dark-mode .stock-mas:hover, body.dark-mode .stock-menu button:hover { background: var(--navy-850); }
+        body.dark-mode .stock-cant { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+        body.dark-mode .stock-cant.bajo { background: rgba(239,68,68,0.18); color: #fca5a5; }
+        body.dark-mode .stock-menu button.borrar { color: #fca5a5; }
         @media (max-width: 599px) {
-            /* Lista: cada artículo es una ficha, sin deslizar al costado */
-            #tablaStock { display: block; min-width: 0 !important; }
-            #tablaStock tbody { display: block; }
-            #tablaStock thead { display: block; }
-            #tablaStock thead tr { display: flex; justify-content: space-between; gap: 4px; background: var(--gray-50); border-radius: 8px; }
-            #tablaStock th { padding: 10px 5px; letter-spacing: 0; background: none; }
-            #tablaStock th.solo-pc, #tablaStock td.solo-pc { display: none; }
-            #tablaStock tbody tr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 8px; padding: 12px 6px; }
-            #tablaStock tbody td { padding: 0; border: none; background: none !important; }
-            #tablaStock td:nth-child(1) { grid-column: 1 / 3; font-size: 15px; }
-            #tablaStock td.action-btns { grid-column: 3; grid-row: 1; justify-content: flex-end; }
-            #tablaStock td[data-t]::before { content: attr(data-t); display: block; font-size: 11px; font-weight: 700; color: var(--gray-600); }
             /* Stock: mantener padding y gap propios */
             #stock-form-grid {
                 padding: 16px !important;
@@ -93,21 +113,19 @@
        <button type="button" id="btnLimpiarStock" class="btn" onclick="cerrarFormStock()" style="background:var(--slate-400); color:white;">CERRAR</button>
       </div>
      </div>
-     <div class="table-wrapper" style="overflow-x:auto;">
-      <table id="tablaStock" style="width: 100%; min-width:600px;">
-       <thead>
-        <tr>
-         <th style="cursor:pointer; white-space:nowrap;" onclick="ordenarStock('nombre')">Artículo <span id="stockOrdenIcono-nombre" style="font-size:11px;">⬆️</span></th>
-         <th class="solo-pc">Cód. Barras</th>
-         <th style="cursor:pointer; white-space:nowrap;" onclick="ordenarStock('cantidad')">Stock <span id="stockOrdenIcono-cantidad" style="font-size:11px;">↕️</span></th>
-         <th style="cursor:pointer; white-space:nowrap;" onclick="ordenarStock('costo')">Costo <span id="stockOrdenIcono-costo" style="font-size:11px;">↕️</span></th>
-         <th style="cursor:pointer; white-space:nowrap;" onclick="ordenarStock('precioVenta')">Venta <span id="stockOrdenIcono-precioVenta" style="font-size:11px;">↕️</span></th>
-         <th class="solo-pc">Acciones</th>
-        </tr>
-       </thead>
-       <tbody id="bodyStock"></tbody>
-      </table>
+     <div class="stock-filtros">
+      <label>Ordenar: <select id="stockOrden" onchange="ordenarStock(this.value)">
+       <option value="nombre">Nombre</option>
+       <option value="cantidad">Menos stock</option>
+       <option value="-cantidad">Más stock</option>
+       <option value="-precioVenta">Más caro</option>
+       <option value="precioVenta">Más barato</option>
+       <option value="-costo">Mayor costo</option>
+       <option value="costo">Menor costo</option>
+      </select></label>
+      <button type="button" id="btnPocoStock" onclick="verPocoStock()" aria-pressed="false" hidden></button>
      </div>
+     <div class="stock-lista" id="bodyStock"></div>
     `;
 
     const MODAL_BORRAR = `
@@ -125,10 +143,9 @@
     `;
 
     let idStockParaBorrar = null;
-    // Orden de la tabla: 'nombre' (A-Z) o una columna de números (mayor a menor
-    // al elegirla, con clic de nuevo invierte).
-    let sortColStock = 'nombre';
-    let sortAscStock = true;
+    // Orden de la lista: el campo, con "-" adelante si va de mayor a menor.
+    let ordenStock = 'nombre';
+    let soloPocoStock = false;
 
     function guardarStock() {
         if(isClientMode) return;
@@ -165,6 +182,7 @@
                 const idxNuevo = stockData.findIndex(x => x.id === nuevaRef.key);
                 if (idxNuevo !== -1) stockData[idxNuevo] = { id: nuevaRef.key, ...data };
                 else stockData.push({ id: nuevaRef.key, ...data });
+                soloPocoStock = false; // para que se vea el artículo nuevo
                 limpiarStock(); 
                 ocultarLoader(); 
                 showToast("ARTÍCULO CREADO", "#059669"); if (typeof actualizarOnboarding === "function") actualizarOnboarding();
@@ -200,7 +218,7 @@
         document.getElementById('stockNombre').focus();
     }
 
-    // El formulario está cerrado hasta que se toca Agregar o ✏️.
+    // El formulario está cerrado hasta que se toca Agregar o Editar.
     function verFormStock(ver) {
         document.getElementById('stock-form-grid').hidden = !ver;
         document.getElementById('btnNuevoStock').style.display = ver ? 'none' : '';
@@ -258,40 +276,38 @@
         });
     }
 
-    // Clic en un encabezado de la tabla de Stock. Si ya está ordenando por esa
-    // columna, invierte la dirección; si cambia de columna, arranca con el
-    // sentido que tiene más sentido para cada una (nombre: A-Z, cantidad:
-    // mayor a menor).
-    function ordenarStock(col) {
-        if (sortColStock === col) {
-            sortAscStock = !sortAscStock;
-        } else {
-            sortColStock = col;
-            sortAscStock = (col === 'nombre'); // nombre arranca A-Z, el resto arranca mayor→menor
-        }
-        renderStock();
+    function ordenarStock(orden) { ordenStock = orden; renderStock(); }
+    function verPocoStock() { soloPocoStock = !soloPocoStock; renderStock(); }
+
+    // Menú ⋮ de cada artículo: uno solo abierto a la vez.
+    function cerrarMenuStock() {
+        const menu = document.querySelector('.stock-menu');
+        if (!menu) return;
+        menu.parentElement.style.zIndex = '';
+        menu.previousElementSibling.setAttribute('aria-expanded', 'false');
+        menu.remove();
     }
+    function menuStock(boton, id) {
+        const estabaAbierto = boton.getAttribute('aria-expanded') === 'true';
+        cerrarMenuStock();
+        if (estabaAbierto) return;
+        boton.insertAdjacentHTML('afterend', `<div class="stock-menu">
+            <button type="button" onclick="editarStock('${id}')">✏️ Editar</button>
+            <button type="button" onclick="abrirConfigStockMinimo('${id}')">🔔 Alerta de poco stock</button>
+            <button type="button" class="borrar" onclick="confirmarBorrarStock('${id}')">🗑️ Borrar</button>
+        </div>`);
+        boton.setAttribute('aria-expanded', 'true');
+        boton.parentElement.style.zIndex = 30;
+        const menu = boton.nextElementSibling;
+        // Si abajo no entra, se abre para arriba.
+        if (menu.getBoundingClientRect().bottom > window.innerHeight - 10) menu.classList.add('arriba');
+    }
+    document.addEventListener('click', (e) => { if (!e.target.closest('.stock-mas')) cerrarMenuStock(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarMenuStock(); });
 
     function renderStock() {
         const bus = normalizarBusqueda(document.getElementById('search-stock').value);
         const body = document.getElementById('bodyStock');
-        body.innerHTML = "";
-
-        const filtrados = stockData.filter(i => normalizarBusqueda(i.nombre).includes(bus));
-        filtrados.sort((a,b) => {
-            if (sortColStock === 'nombre') {
-                return sortAscStock ? a.nombre.localeCompare(b.nombre) : b.nombre.localeCompare(a.nombre);
-            }
-            const valA = a[sortColStock] || 0;
-            const valB = b[sortColStock] || 0;
-            return sortAscStock ? (valA - valB) : (valB - valA);
-        });
-
-        const cols = ['nombre', 'cantidad', 'costo', 'precioVenta'];
-        cols.forEach(c => {
-            const icon = document.getElementById('stockOrdenIcono-' + c);
-            if (icon) icon.textContent = sortColStock === c ? (sortAscStock ? '⬆️' : '⬇️') : '↕️';
-        });
 
         // Calcular stock bajo para la campana (usa mínimo global como fallback)
         const stockBajoItems = stockData.filter(i => esStockBajo(i));
@@ -306,30 +322,36 @@
             }
         }
 
-        let filas = "";
-        filtrados.forEach(i => {
-            const esBajo = esStockBajo(i);
-            const colorCant = esBajo ? 'color:#dc2626; font-weight:bold;' : 'color:#059669; font-weight:bold;';
-            const badgeBajo = esBajo
-                ? `<span style="display:inline-block;background:var(--red-50);color:var(--danger);border:1px solid var(--red-300);border-radius:5px;font-size:10px;font-weight:800;padding:1px 6px;margin-left:6px;">⚠️ BAJO</span>`
-                : '';
-            const minimoTexto = (i.stockMinimo > 0) ? `<div style="font-size:10px;color:var(--gray-500);margin-top:2px;">mín: ${i.stockMinimo}</div>` : '';
-            filas += `
-                <tr style="border-bottom:2px solid #cbd5e1;${esBajo ? 'background:rgba(220,38,38,0.04);' : ''}">
-                    <td><b>${escaparHTML(i.nombre)}</b>${badgeBajo}</td>
-                    <td class="solo-pc" style="font-size:11px; color:var(--gray-600); font-family:monospace; letter-spacing:0.5px;">${i.codigo ? escaparHTML(i.codigo) : '<span style="color:var(--gray-300);">—</span>'}</td>
-                    <td data-t="Stock" style="${colorCant}">${i.cantidad}${minimoTexto}</td>
-                    <td data-t="Costo">${fmt.format(i.costo || 0)}</td>
-                    <td data-t="Venta"><b>${fmt.format(i.precioVenta || 0)}</b></td>
-                    <td class="action-btns">
-                        <button onclick="abrirConfigStockMinimo('${i.id}')" title="Configurar stock mínimo de alerta" style="color:var(--warning);">🔔</button>
-                        <button onclick="editarStock('${i.id}')" style="color:var(--secondary);">✏️</button>
-                        <button onclick="confirmarBorrarStock('${i.id}')" style="color:var(--danger);">❌</button>
-                    </td>
-                </tr>
-            `;
-        });
-        body.innerHTML = filas;
+        if (!stockBajoItems.length) soloPocoStock = false;
+        const btnPoco = document.getElementById('btnPocoStock');
+        btnPoco.hidden = !stockBajoItems.length;
+        btnPoco.textContent = `${soloPocoStock ? '✕' : '⚠️'} Poco stock (${stockBajoItems.length})`;
+        btnPoco.setAttribute('aria-pressed', soloPocoStock);
+
+        const campo = ordenStock.replace('-', '');
+        const sentido = ordenStock[0] === '-' ? -1 : 1;
+        const filtrados = (soloPocoStock ? stockBajoItems : stockData).filter(i => normalizarBusqueda(i.nombre).includes(bus));
+        filtrados.sort((a, b) => (campo !== 'nombre' && ((a[campo] || 0) - (b[campo] || 0)) * sentido) || a.nombre.localeCompare(b.nombre));
+
+        if (!filtrados.length) {
+            body.innerHTML = `<p class="stock-vacio">${!stockData.length ? 'Todavía no hay artículos cargados.' : soloPocoStock ? 'Ningún artículo con poco stock coincide con la búsqueda.' : 'No se encontró ningún artículo.'}</p>`;
+            return;
+        }
+        body.innerHTML = filtrados.map(i => {
+            const datos = [
+                `<b>${i.precioVenta ? fmt.format(i.precioVenta) : 'Sin precio'}</b>`,
+                i.costo ? 'Costo ' + fmt.format(i.costo) : 'Sin costo'
+            ];
+            if (i.stockMinimo > 0) datos.push('mín: ' + i.stockMinimo);
+            if (i.codigo) datos.push('Cód.&nbsp;' + escaparHTML(i.codigo));
+            return `
+                <div class="stock-item">
+                    <div class="stock-cant${esStockBajo(i) ? ' bajo' : ''}">${i.cantidad}<small>stock</small></div>
+                    <div class="stock-nombre">${escaparHTML(i.nombre)}</div>
+                    <div class="stock-datos">${datos.join(' · ')}</div>
+                    <button type="button" class="stock-mas" onclick="menuStock(this, '${i.id}')" aria-label="Opciones de ${escaparHTML(i.nombre)}" aria-expanded="false">⋮</button>
+                </div>`;
+        }).join('');
     }
 
     // ====== MODAL CONFIGURAR STOCK MÍNIMO GLOBAL ======
@@ -488,7 +510,8 @@
 
     // Lo que usan los botones de la pantalla, el escáner e index.html.
     Object.assign(window, {
-        guardarStock, limpiarStock, nuevoStock, cerrarFormStock, editarStock, confirmarBorrarStock, ejecutarBorradoStock, ordenarStock,
+        guardarStock, limpiarStock, nuevoStock, cerrarFormStock, editarStock, confirmarBorrarStock, ejecutarBorradoStock,
+        ordenarStock, verPocoStock, menuStock,
         renderStock, abrirConfigStockMinimoGlobal, abrirConfigStockMinimo, cargarStockMinimoGlobal
     });
 

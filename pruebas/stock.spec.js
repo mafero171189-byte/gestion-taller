@@ -8,7 +8,11 @@ async function conArticulo(taller, datos = BATERIA) {
   await taller.ingresar();
 }
 const cantidad = (taller) => taller.datos(`stock_usuarios/${taller.wa}/art1/cantidad`);
-const filaStock = (page, nombre) => page.locator('#bodyStock tr', { hasText: nombre });
+const opcionStock = async (page, nombre, opcion) => {
+  await filaStock(page, nombre).getByRole('button', { name: 'Opciones de' }).click();
+  await page.locator('.stock-menu').getByRole('button', { name: opcion }).click();
+};
+const filaStock = (page, nombre) => page.locator('#bodyStock .stock-item', { hasText: nombre });
 
 test('Stock: cargar, editar, buscar y borrar un artículo', async ({ page, taller }) => {
   await conArticulo(taller);
@@ -28,7 +32,7 @@ test('Stock: cargar, editar, buscar y borrar un artículo', async ({ page, talle
   expect(guardado).toMatchObject({ cantidad: 3, costo: 1500, precioVenta: 4500 });
   await expect(page.locator('#stockNombre')).toHaveValue('');
 
-  await filaStock(page, 'Funda silicona').getByRole('button', { name: '✏️' }).click();
+  await opcionStock(page, 'Funda silicona', 'Editar');
   await expect(page.locator('#stockPrecio')).toHaveValue('4.500');
   await page.fill('#stockCantidad', '1');
   await page.click('#btnGuardarStock');
@@ -36,13 +40,22 @@ test('Stock: cargar, editar, buscar y borrar un artículo', async ({ page, talle
   // Con el mínimo de fábrica (2), una unidad enciende la alerta.
   await expect(page.locator('#campana-stock sup')).toHaveText('1');
 
+  // "Poco stock" deja solo lo que falta; ordenar cambia cuál va primero.
+  await page.click('#btnPocoStock');
+  await expect(page.locator('#bodyStock .stock-item')).toHaveCount(1);
+  await expect(filaStock(page, 'Funda silicona')).toBeVisible();
+  await page.click('#btnPocoStock');
+  await expect(page.locator('#bodyStock .stock-item').first()).toContainText('Batería A54');
+  await page.selectOption('#stockOrden', 'cantidad');
+  await expect(page.locator('#bodyStock .stock-item').first()).toContainText('Funda silicona');
+
   await page.locator('#search-stock').pressSequentially('bater');
-  await expect(page.locator('#bodyStock tr')).toHaveCount(1);
+  await expect(page.locator('#bodyStock .stock-item')).toHaveCount(1);
   await page.locator('#search-stock').fill('');
   await page.locator('#search-stock').press('End');
-  await expect(page.locator('#bodyStock tr')).toHaveCount(2);
+  await expect(page.locator('#bodyStock .stock-item')).toHaveCount(2);
 
-  await filaStock(page, 'Funda silicona').getByRole('button', { name: '❌' }).click();
+  await opcionStock(page, 'Funda silicona', 'Borrar');
   await page.getByRole('button', { name: 'SÍ, BORRAR' }).filter({ visible: true }).click();
   await expect(filaStock(page, 'Funda silicona')).toHaveCount(0);
   expect(Object.keys(await taller.datos('stock_usuarios/' + taller.wa))).toEqual(['art1']);

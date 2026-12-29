@@ -282,9 +282,12 @@
         <ul>
         <li><b>Agregar un artículo:</b> tocá <b>➕ AGREGAR ARTÍCULO</b> y cargá nombre, cantidad, costo y precio de venta. El código de barras es opcional.</li>
         <li><b>Importar desde Excel:</b> tocá <b>📥 Importar Excel</b>. Antes de guardar ves qué se va a sumar, y lo que ya tenías no se toca.</li>
-        <li><b>Cambiar cantidad o precio:</b> tocá ✏️ en el artículo. Es mejor corregirlo que cargarlo otra vez.</li>
-        <li><b>Aviso de poco stock:</b> tocá 🔔 y elegí la cantidad mínima. Cuando queda poco, el sistema te lo marca.</li>
-        <li><b>Si quedó en negativo:</b> corregí la cantidad con ✏️.</li>
+        <li><b>Cambiar cantidad o precio:</b> tocá <b>⋮</b> en el artículo y elegí <b>✏️ Editar</b>. Es mejor corregirlo que cargarlo otra vez.</li>
+        <li><b>Aviso de poco stock:</b> tocá la 🔔 de arriba para poner una cantidad mínima para todos, o <b>⋮</b> y <b>🔔 Alerta de poco stock</b> para un solo artículo. Lo que falta se ve en rojo.</li>
+        <li><b>Ver solo lo que falta:</b> tocá <b>⚠️ Poco stock</b>, arriba de la lista. Tocalo de nuevo para ver todo.</li>
+        <li><b>Ordenar la lista:</b> tocá <b>Ordenar</b> y elegí por nombre, cantidad, precio o costo.</li>
+        <li><b>Borrar un artículo:</b> tocá <b>⋮</b> y elegí <b>🗑️ Borrar</b>.</li>
+        <li><b>Si quedó en negativo:</b> corregí la cantidad con <b>⋮</b> y <b>✏️ Editar</b>.</li>
         </ul>
         <h4>Escanear códigos de barras</h4>
         <ul>
