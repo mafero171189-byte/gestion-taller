@@ -3652,6 +3652,13 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <button type="button" class="cf-btn-save" onclick="guardarCuentaSeguridad()">💾 GUARDAR CAMBIOS</button>
       </div>
 
+      <!-- FACTURACIÓN ARCA (solo admin) -->
+      <div class="pf-card" id="cfArcaCard" style="display:none;">
+       <div class="pf-card-title">🧾 Facturación ARCA</div>
+       <p class="pf-note" style="margin-top:0;">Certificado y talleres que pueden hacer facturas.</p>
+       <button type="button" class="cf-btn-save" onclick="abrirPanelArca()">ABRIR</button>
+      </div>
+
       <!-- ACCESO VIRUS KILLER (solo admin) -->
       <div class="pf-card" id="cfVkCard" style="display:none;">
        <div class="pf-card-title cf-collapse-head" id="cfVkHead" role="button" tabindex="0" aria-expanded="false" aria-controls="cfVkBody" onclick="toggleVkCard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleVkCard();}">🛡️ Acceso Virus Killer <small>solo admin</small><span class="cf-chev" aria-hidden="true">▾</span></div>
@@ -3754,6 +3761,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
      <div style="display:flex; flex-direction:column; gap:10px;">
       <button id="btnPDFVer" style="padding:12px 13px; border:none; border-radius:10px; background:var(--secondary); color:white; font-weight:bold; font-size:14px; cursor:pointer; text-align:left; line-height:1.3;">👁️ Ver/Imprimir PDF<div style="font-weight:500; font-size:11px; opacity:0.85; margin-top:2px;">Orden completa: copia taller + copia cliente</div></button>
       <button id="btnPDFEtiqueta" style="padding:12px 13px; border:none; border-radius:10px; background:#0f766e; color:white; font-weight:bold; font-size:14px; cursor:pointer; display:none; text-align:left; line-height:1.3;">🏷️ Etiqueta para el equipo<div style="font-weight:500; font-size:11px; opacity:0.85; margin-top:2px;">Chica, con QR, para impresora térmica</div></button>
+      <button id="btnPDFFactura" style="padding:12px 13px; border:none; border-radius:10px; background:#1d4ed8; color:white; font-weight:bold; font-size:14px; cursor:pointer; display:none; text-align:left; line-height:1.3;">🧾 Factura ARCA<div style="font-weight:normal; font-size:12px; opacity:.9; margin-top:2px;">Hacer o ver la factura oficial</div></button>
       <button id="btnPDFDescargar" style="display:none;"></button>
       <button id="btnPDFCompartir" style="padding:12px 13px; border:none; border-radius:10px; background:var(--wapp); color:white; font-weight:bold; font-size:14px; cursor:pointer; display:none; text-align:left; line-height:1.3;">📲 Compartir<div style="font-weight:500; font-size:11px; opacity:0.85; margin-top:2px;">Solo la copia del cliente, para mandarle por WhatsApp</div></button>
       <button id="btnPDFRecibo" onclick="abrirReciboDesdePDFModal()" style="padding:12px 13px; border:none; border-radius:10px; background:linear-gradient(135deg,var(--purple-600),var(--purple-800)); color:white; font-weight:bold; font-size:14px; cursor:pointer; display:none; text-align:left; line-height:1.3;">🧾 Generar Recibo<div style="font-weight:500; font-size:11px; opacity:0.85; margin-top:2px;">Cuando el cliente retira/paga el equipo</div></button>
@@ -6326,6 +6334,17 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             .catch(() => showToast('No se pudo abrir la etiqueta. Revisá tu internet.', '#dc2626', 3000));
     }
 
+    // Factura electrónica de ARCA: el código está en facturar.js. Solo la ven los talleres
+    // de Argentina que el administrador activó (campo "arca" del perfil).
+    function abrirFacturar(r, conf) {
+        _cargarScriptExterno('facturar.js').then(() => window._abrirFacturar(r, conf))
+            .catch(() => showToast('No se pudo abrir la factura. Revisá tu internet.', '#dc2626', 3000));
+    }
+    function abrirPanelArca() {
+        _cargarScriptExterno('facturar.js').then(() => window._abrirPanelArca())
+            .catch(() => showToast('No se pudo abrir. Revisá tu internet.', '#dc2626', 3000));
+    }
+
     // Mi Perfil: muestra solo los campos de impresión que hacen falta.
     function _verCamposImpresion() {
         document.getElementById('confImpEtiqueta').style.display = document.getElementById('confImpModo').value === 'a4' ? 'none' : 'block';
@@ -7968,6 +7987,13 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                         abrirEtiqueta(r, conf, linkAbrir);
                     };
 
+                    const btnFactura = document.getElementById('btnPDFFactura');
+                    btnFactura.style.display = conf.arca === true && (conf.pais || _paisDeCuenta(currentUser)) === 'AR' ? 'block' : 'none';
+                    btnFactura.onclick = () => {
+                        modal.style.display = 'none';
+                        abrirFacturar(r, conf);
+                    };
+
                     btnVer.onclick = () => {
                         modal.style.display = 'none';
                         // Rasterizamos el PDF real y lo mostramos con Imprimir / Cerrar y zoom (app y navegador).
@@ -8257,6 +8283,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         if (btnRec) btnRec.style.display = 'none';
         btnVer.style.display = 'block';
         document.getElementById('btnPDFEtiqueta').style.display = 'none';
+        document.getElementById('btnPDFFactura').style.display = 'none';
 
         modal._vtaRapidaActive = true;
         modal.style.display = 'flex';
@@ -11103,6 +11130,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function abrirConfiguracion() {
         const cardVk = document.getElementById('cfVkCard');
         if (cardVk) cardVk.style.display = (typeof isUserAdmin !== 'undefined' && isUserAdmin) ? 'block' : 'none';
+        document.getElementById('cfArcaCard').style.display = isUserAdmin ? 'block' : 'none';
         toggleVkCard(false);
         const inputEmail = document.getElementById('confEmailRecuperacion');
         const notaEmail = document.getElementById('notaEmailRecuperacion');

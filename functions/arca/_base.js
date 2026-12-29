@@ -63,7 +63,7 @@ export async function controlarSesion(request, env, usuario, soloAdmin) {
   if (!admin && !/^\d{6,20}$/.test(usuario)) throw new Aviso("Taller inválido.", 400);
   const ruta = admin ? "configuracion/admin/pais" : `usuarios_registrados/${usuario}/estado`;
   let r;
-  try { r = await fetch(`${env.ARCA_FIREBASE || FIREBASE}/${ruta}.json?auth=${m[1]}`, { signal: AbortSignal.timeout(10000) }); }
+  try { r = await fetch(`${FIREBASE}/${ruta}.json?auth=${m[1]}`, { signal: AbortSignal.timeout(10000) }); }
   catch { throw new Aviso("No se pudo comprobar la sesión. Probá de nuevo.", 503); }
   if (r.status === 401 || r.status === 403) throw new Aviso("No tenés permiso para esto.", 403);
   if (!r.ok) throw new Aviso("No se pudo comprobar la sesión. Probá de nuevo.", 503);

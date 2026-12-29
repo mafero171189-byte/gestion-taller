@@ -9,3 +9,6 @@
 
 /etiquetas.js
   Cache-Control: no-cache, must-revalidate
+
+/facturar.js
+  Cache-Control: no-cache, must-revalidate
