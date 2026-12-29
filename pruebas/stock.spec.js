@@ -1,0 +1,111 @@
+const { test, expect } = require('./base');
+
+const BATERIA = { nombre: 'Batería A54', cantidad: 5, costo: 8000, precioVenta: 20000, stockMinimo: 0, codigo: '' };
+
+// Deja un artículo ya cargado y entra a la app.
+async function conArticulo(taller, datos = BATERIA) {
+  await taller.datos(`stock_usuarios/${taller.wa}/art1`, 'PUT', datos);
+  await taller.ingresar();
+}
+const cantidad = (taller) => taller.datos(`stock_usuarios/${taller.wa}/art1/cantidad`);
+const filaStock = (page, nombre) => page.locator('#bodyStock tr', { hasText: nombre });
+
+test('Stock: cargar, editar, buscar y borrar un artículo', async ({ page, taller }) => {
+  await conArticulo(taller);
+  await page.evaluate(() => showPage('stock'));
+  await expect(filaStock(page, 'Batería A54')).toContainText('20.000');
+
+  await page.fill('#stockNombre', 'Funda silicona');
+  await page.fill('#stockCantidad', '3');
+  await page.fill('#stockCosto', '1500');
+  await page.fill('#stockPrecio', '4500');
+  await page.click('#btnGuardarStock');
+  await expect(filaStock(page, 'Funda silicona')).toContainText('4.500');
+  const guardado = Object.values(await taller.datos('stock_usuarios/' + taller.wa)).find((a) => a.nombre === 'Funda silicona');
+  expect(guardado).toMatchObject({ cantidad: 3, costo: 1500, precioVenta: 4500 });
+  await expect(page.locator('#stockNombre')).toHaveValue('');
+
+  await filaStock(page, 'Funda silicona').getByRole('button', { name: '✏️' }).click();
+  await expect(page.locator('#stockPrecio')).toHaveValue('4.500');
+  await page.fill('#stockCantidad', '1');
+  await page.click('#btnGuardarStock');
+  // Con el mínimo de fábrica (2), una unidad enciende la alerta.
+  await expect(page.locator('#campana-stock sup')).toHaveText('1');
+
+  await page.locator('#search-stock').pressSequentially('bater');
+  await expect(page.locator('#bodyStock tr')).toHaveCount(1);
+  await page.locator('#search-stock').fill('');
+  await page.locator('#search-stock').press('End');
+  await expect(page.locator('#bodyStock tr')).toHaveCount(2);
+
+  await filaStock(page, 'Funda silicona').getByRole('button', { name: '❌' }).click();
+  await page.getByRole('button', { name: 'SÍ, BORRAR' }).filter({ visible: true }).click();
+  await expect(filaStock(page, 'Funda silicona')).toHaveCount(0);
+  expect(Object.keys(await taller.datos('stock_usuarios/' + taller.wa))).toEqual(['art1']);
+});
+
+test('Stock: el mínimo de alerta se guarda y se respeta al volver', async ({ page, taller }) => {
+  await conArticulo(taller);
+  await page.evaluate(() => showPage('stock'));
+  await expect(filaStock(page, 'Batería A54')).toBeVisible();
+  await expect(page.locator('#campana-stock sup')).toHaveCount(0);
+  await page.click('#campana-stock');
+  await page.fill('#inputStockMinGlobal', '9');
+  await page.click('#btnGuardarStockMinGlobal');
+  await expect(page.locator('#campana-stock sup')).toHaveText('1');
+
+  await page.reload();
+  await taller.adentro();
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => showPage('stock'));
+  await expect(page.locator('#campana-stock sup')).toHaveText('1');
+});
+
+test('Stock: una venta rápida descuenta lo vendido', async ({ page, taller }) => {
+  await conArticulo(taller);
+  await vender(page);
+  await expect.poll(() => cantidad(taller)).toBe(4);
+  const ventas = Object.values(await taller.datos('reparaciones_usuarios/' + taller.wa));
+  expect(ventas).toEqual([expect.objectContaining({ esVentaRapida: true, precio: 20000, costoRepuesto: 8000 })]);
+});
+
+test('Stock: el repuesto de una orden se descuenta y vuelve si se reabre', async ({ page, taller }) => {
+  await conArticulo(taller);
+  const o = await taller.cargarOrden({ cliente: 'Zoe Prueba', tel: '1155551234', modelo: 'A54', falla: 'Batería', precio: '45000' });
+  await usarBateria(page, taller, o);
+  await expect.poll(() => cantidad(taller)).toBe(4);
+  await expect(taller.fila(o).locator('.badge-status')).toHaveText('Reparado');
+
+  await cambiarEstado(page, taller, o, 'En reparación');
+  await expect.poll(() => cantidad(taller)).toBe(5);
+});
+
+test('si falla el archivo de Stock, órdenes y ventas siguen descontando', async ({ page, taller }) => {
+  await page.route('**/stock.js', (r) => r.abort());
+  await conArticulo(taller);
+  await page.evaluate(() => showPage('stock'));
+  await expect(page.locator('#page-stock')).toContainText('No se pudo abrir Stock');
+  await page.evaluate(() => showPage('gestion'));
+  await vender(page);
+  await expect.poll(() => cantidad(taller)).toBe(4);
+  const o = await taller.cargarOrden({ cliente: 'Zoe Prueba', tel: '1155551234', modelo: 'A54', falla: 'Batería' });
+  await usarBateria(page, taller, o);
+  await expect.poll(() => cantidad(taller)).toBe(3);
+});
+
+async function cambiarEstado(page, taller, o, nombre) {
+  await taller.fila(o).locator('.badge-status').click();
+  await page.locator('#statusModal .status-option', { hasText: nombre }).first().click();
+}
+async function usarBateria(page, taller, o) {
+  await cambiarEstado(page, taller, o, /^\W*Reparado/);
+  await page.fill('#repuestoModalUsado', 'bater');
+  await page.locator('#autocomplete-repuestoModalUsado div', { hasText: 'Batería A54' }).first().click();
+  await page.getByRole('button', { name: 'DESCONTAR (SOLO GUARDAR)' }).click();
+}
+async function vender(page) {
+  await page.click('#btn-top-vr');
+  await page.fill('#vrBusqueda', 'bater');
+  await page.locator('#vrAutocomplete div', { hasText: 'Batería A54' }).first().click();
+  await page.click('#btnRegistrarVenta');
+}
