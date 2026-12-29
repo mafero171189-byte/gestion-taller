@@ -5216,11 +5216,14 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
          <li><b>Impresora con app propia:</b> tocá <b>🖼️ Enviar imagen</b> y abrí la etiqueta desde esa app.</li>
          <li><b>La clave del equipo no aparece</b> en la etiqueta, porque queda pegada a la vista de todos.</li>
         </ul>
-        <b>📡 Modo Offline</b>
+        <b>📡 Uso sin internet</b>
         <ul>
-         <li>Si perdés conexión mientras trabajás, el sistema mostrará un cartel rojo por unos segundos y seguirá funcionando. Podés registrar y editar órdenes normalmente.</li>
-         <li>Todos los cambios que hagas sin internet se sincronizan automáticamente en cuanto la conexión se restablece. Un cartel verde confirma que los datos fueron guardados.</li>
-         <li><b>Nota:</b> las fotos requieren conexión para subirse. Si registrás una orden con fotos sin internet, la orden se guarda igual pero las fotos deben agregarse cuando vuelva la conexión.</li>
+         <li>Si se corta internet mientras trabajás, aparece un cartel rojo por unos segundos y podés seguir: cargar y editar órdenes, cambiar estados, entregar, vender, y cargar stock, presupuestos y gastos.</li>
+         <li>Un cartel naranja te dice cuántos cambios faltan subir, por ejemplo <b>💾 2 cambios guardados en este equipo</b>. Se suben solos cuando vuelve la conexión.</li>
+         <li>Si cerrás la app antes de que vuelva internet, los cambios no se pierden: se suben cuando volvés a entrar con conexión <b>desde ese mismo celular o PC y el mismo navegador</b>. No borres los datos del navegador hasta que se hayan subido.</li>
+         <li>Si mientras tanto otra persona entregó o borró la misma orden desde otro equipo, tu cambio no se aplica y el sistema te avisa.</li>
+         <li><b>Lo que sí necesita internet:</b> abrir la app, guardar fotos (agregalas a la orden cuando vuelva la conexión), importar desde Excel y ver Contabilidad si todavía no la habías abierto.</li>
+         <li>Si dos equipos cargan órdenes sin internet al mismo tiempo, pueden quedar con el mismo número. Revisalo cuando vuelva la conexión.</li>
         </ul>
         <b>🔗 Vista de Seguimiento del Cliente</b>
         <ul>
@@ -5486,6 +5489,307 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     }
 
     const db = firebase.database();
+
+    // ── COLA LOCAL: lo que se carga sin internet no se pierde ───────────────
+    // Firebase guarda las escrituras sin confirmar SOLO EN MEMORIA: si el celular
+    // cierra la app antes de reconectar, desaparecen. Acá cada escritura del taller
+    // se anota en el equipo (IndexedDB) y se borra recién cuando el servidor la
+    // confirma. Si la app se cerró en el medio, al volver a entrar se suben.
+    // No usamos localStorage porque el navegador puede tardar varios segundos en
+    // pasarlo al disco, y si lo matan antes se pierde.
+    //
+    // Sin conexión, la promesa de set/update/remove se cumple apenas el cambio
+    // quedó anotado. Así los pasos encadenados (archivar y sacar de activas,
+    // descontar stock…) también se hacen y se anotan, en vez de quedar esperando.
+    //
+    // Cada pestaña marca lo suyo con su código (s) y tiene un candado (Web Locks) que
+    // el navegador suelta cuando la pestaña muere: solo se recupera lo de esas.
+    window.colaLocal = (function () {
+        const Ref = firebase.database.Reference;
+        if (!Ref) return null; // demo: la base de mentira no usa cola
+        const ESPERA_MS = 8000;                  // sin respuesta: hay "conexión" pero no anda
+        const VENCE_MS = 60 * 24 * 60 * 60 * 1000;
+        const sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        const orig = {};
+        ['set', 'update', 'remove', 'push', 'transaction'].forEach(m => { orig[m] = Ref.prototype[m]; });
+        const nuevas = new Set();                // rutas creadas acá con push()
+        const esperando = new Set();             // promesas a cumplir si se corta la conexión
+        let cola = [], conectado = false, avisar = () => {};
+
+        const sinRed = () => !conectado || navigator.onLine === false;
+        const rutaDe = ref => decodeURIComponent(new URL(ref.toString()).pathname).replace(/^\/+/, '');
+
+        // Solo datos del taller. Licencias, perfil, fotos y panel de admin van como siempre.
+        function ubicar(ruta) {
+            if (!currentUser || isClientMode) return null;
+            const raices = { act: fbPathActivo(), arch: fbPathArchivado(), stock: fbPathStock(), pres: presPathActivo(),
+                gasto: fbPathGastos(), caja: fbPathCajas(), ind: fbPathIndice(), seg: fbPathSeguimiento() };
+            for (const r in raices) {
+                if (ruta.startsWith(raices[r] + '/')) return { r, i: ruta.slice(raices[r].length + 1).split('/')[0] };
+            }
+            return null;
+        }
+
+        const base = new Promise((ok, mal) => {
+            const r = indexedDB.open('mtw_cola', 1);
+            r.onupgradeneeded = () => r.result.createObjectStore('ops', { keyPath: 'id', autoIncrement: true });
+            r.onsuccess = () => ok(r.result);
+            r.onerror = () => mal(r.error);
+        });
+        base.catch(e => console.warn('[cola] sin almacenamiento local', e));
+        // 'strict': la promesa se cumple cuando ya está en el disco, no antes.
+        const disco = (modo, hacer) => base.then(b => new Promise((ok, mal) => {
+            const tx = b.transaction('ops', modo, { durability: 'strict' }), r = hacer(tx.objectStore('ops'));
+            tx.oncomplete = () => ok(r.result);
+            tx.onerror = tx.onabort = () => mal(tx.error);
+        }));
+        const borrar = op => op.guardada.then(() => op.id && disco('readwrite', t => t.delete(op.id))).catch(() => {});
+        function anotar(op) {
+            const { guardada, ok, ...datos } = op;
+            op.guardada = disco('readwrite', t => t.put(datos)).then(id => { op.id = id; op.ok = 1; return true; })
+                .catch(e => { console.warn('[cola] no se pudo anotar', e); return false; });
+            op.guardada.then(() => avisar());
+            return op.guardada;
+        }
+        const reanotar = op => op.guardada.then(si => { if (si && cola.includes(op)) anotar(op); });
+        function quitar(op) {
+            cola = cola.filter(o => o !== op);
+            borrar(op);
+            avisar();
+        }
+
+        // Cuántos cambios ve la persona (una orden escribe en varios lugares a la vez)
+        function contar(ops) {
+            const ids = new Set(ops.filter(o => o.t !== 'suma' && o.r !== 'ind' && o.r !== 'seg').map(o => o.i));
+            return ids.size || (ops.length ? 1 : 0);
+        }
+
+        function encolar(op, lanzar, valorSinRed) {
+            op.ts = Date.now();
+            op.s = sid;
+            op.u = currentUser;
+            if (!sinRed()) op.e = 1; // pudo haber llegado al servidor
+            cola.push(op);
+            anotar(op);
+            avisar();
+            let p;
+            try { p = lanzar(); } catch (e) { quitar(op); throw e; }
+            return new Promise((cumplir, fallar) => {
+                let hecho = false, reloj = null;
+                const soltar = () => op.guardada.then(si => {
+                    if (hecho || !si) return;
+                    listo(); cumplir(valorSinRed);
+                });
+                const listo = () => { hecho = true; clearTimeout(reloj); esperando.delete(soltar); };
+                p.then(v => { quitar(op); if (!hecho) { listo(); cumplir(v); } }, err => {
+                    if (!hecho && firebase.auth().currentUser) { quitar(op); listo(); fallar(err); return; }
+                    // Ya se había dado por guardado (o se cerró la sesión): queda anotado
+                    // y se reintenta la próxima vez que se entre.
+                    if (!hecho) { listo(); fallar(err); }
+                    cola = cola.filter(o => o !== op);
+                    avisar();
+                    console.warn('[cola] rechazado, queda para reintentar', op.r, err && err.code);
+                    if (firebase.auth().currentUser) showToast('⚠️ Un cambio hecho sin conexión no se pudo subir. Quedó guardado en este equipo y se reintenta la próxima vez que entres.', '#f59e0b', 7000);
+                });
+                if (sinRed()) soltar();
+                else { esperando.add(soltar); reloj = setTimeout(soltar, ESPERA_MS); }
+            });
+        }
+
+        const conAviso = (p, fin) => {
+            if (typeof fin === 'function') p.then(() => fin(null), e => fin(e));
+            return p;
+        };
+        const copiar = v => JSON.parse(JSON.stringify(v));
+
+        Ref.prototype.set = function (valor, fin) {
+            const ruta = rutaDe(this), u = ubicar(ruta);
+            if (!u) return orig.set.apply(this, arguments);
+            let op;
+            if (valor === null) op = { t: 'remove' };
+            else if (this._baseMTW) {
+                // Edición: se anota solo lo que cambió. Si se sube más tarde, no pisa lo
+                // que otro equipo haya cambiado en el resto de la orden.
+                const base = this._baseMTW, dif = {};
+                Object.keys(valor).forEach(c => { if (JSON.stringify(valor[c]) !== JSON.stringify(base[c])) dif[c] = valor[c]; });
+                op = { t: 'update', v: copiar(dif) };
+            } else op = { t: 'set', v: valor === undefined ? null : copiar(valor) };
+            Object.assign(op, u, { p: ruta });
+            if (nuevas.has(ruta)) op.n = 1;
+            return conAviso(encolar(op, () => orig.set.call(this, valor)), fin);
+        };
+        Ref.prototype.update = function (cambios, fin) {
+            const ruta = rutaDe(this), u = ubicar(ruta);
+            if (!u) return orig.update.apply(this, arguments);
+            return conAviso(encolar(Object.assign({ t: 'update', p: ruta, v: copiar(cambios) }, u), () => orig.update.call(this, cambios)), fin);
+        };
+        Ref.prototype.remove = function (fin) {
+            const ruta = rutaDe(this), u = ubicar(ruta);
+            if (!u) return orig.remove.apply(this, arguments);
+            return conAviso(encolar(Object.assign({ t: 'remove', p: ruta }, u), () => orig.remove.call(this)), fin);
+        };
+        Ref.prototype.push = function (valor, fin) {
+            const nueva = valor === undefined ? orig.push.call(this) : null;
+            if (nueva) { nuevas.add(rutaDe(nueva)); return nueva; }
+            const vacia = orig.push.call(this), ruta = rutaDe(vacia);
+            if (!ubicar(ruta)) return orig.push.apply(this, arguments);
+            nuevas.add(ruta);
+            const limpia = this.child(vacia.key), p = limpia.set(valor, fin).then(() => limpia);
+            const res = this.child(vacia.key);
+            res.then = p.then.bind(p);
+            res.catch = p.catch.bind(p);
+            return res;
+        };
+        // Stock: se anota cuánto sumar o restar, no el total, porque otro equipo pudo vender mientras tanto.
+        Ref.prototype.transaction = function (fn) {
+            const ruta = rutaDe(this), u = ubicar(ruta);
+            if (!u || u.r !== 'stock' || !ruta.endsWith('/cantidad')) return orig.transaction.apply(this, arguments);
+            const d = fn(0);
+            if (typeof d !== 'number' || fn(1000) - 1000 !== d) return orig.transaction.apply(this, arguments);
+            const op = Object.assign({ t: 'suma', p: ruta, d }, u);
+            const conAntes = c => { if (typeof c === 'number') op.a = c; return fn(c); };
+            const args = [conAntes].concat([].slice.call(arguments, 1));
+            const p = encolar(op, () => orig.transaction.apply(this, args), { committed: true, snapshot: null });
+            if (op.a !== undefined) reanotar(op);
+            return p;
+        };
+
+        // ── Recuperar lo que quedó de una sesión que se cerró sin subir ──────
+        async function subir(ops, res) {
+            const sacar = o => disco('readwrite', t => t.delete(o.id));
+            const viejas = ops.filter(o => Date.now() - o.ts > VENCE_MS);
+            for (const o of viejas) await sacar(o);
+            ops = ops.filter(o => !viejas.includes(o));
+            const existe = async ruta => (await db.ref(ruta).once('value')).exists();
+            const otra = { act: fbPathArchivado, arch: fbPathActivo };
+
+            // Si la orden se movió o se borró desde otro equipo, no la revivimos.
+            // Alcanza con mirar el primer cambio anotado de cada una.
+            const saltear = new Set(), vistos = new Set(), hechas = new Set();
+            for (const o of ops) {
+                if (o.t === 'suma' || !['act', 'arch', 'stock', 'pres'].includes(o.r) || vistos.has(o.i)) continue;
+                vistos.add(o.i);
+                if (o.n || o.t === 'remove') continue;
+                const origen = (o.t === 'set' && otra[o.r]) ? otra[o.r]() + '/' + o.i : o.p.split('/' + o.i)[0] + '/' + o.i;
+                if (await existe(origen)) continue;
+                // ¿La movimos nosotros y la app se cerró antes de enterarse? Seguimos desde ahí.
+                const mov = ops.find(x => x.i === o.i && x.t === 'set' && otra[x.r]);
+                const actual = mov ? (await db.ref(mov.p).once('value')).val() : null;
+                if (actual && JSON.stringify(actual.historialEstados) === JSON.stringify(mov.v.historialEstados)) {
+                    ops.slice(0, ops.indexOf(mov) + 1).forEach(x => { if (x.i === o.i && otra[x.r]) hechas.add(x); });
+                    continue;
+                }
+                saltear.add(o.i);
+                res.salteados++;
+            }
+
+            const fallaron = new Set();
+            for (const o of ops) {
+                if (hechas.has(o) || (saltear.has(o.i) && o.t !== 'suma')) { await sacar(o); continue; }
+                if (fallaron.has(o.i)) continue;
+                const ref = db.ref(o.p);
+                try {
+                    if (o.t === 'suma') {
+                        const cant = (await ref.once('value')).val();
+                        // ¿Ya había llegado antes de que se cerrara la app?
+                        const yaEsta = o.e && ops.slice(ops.indexOf(o)).some(x => x.p === o.p && x.t === 'suma' && x.a !== undefined && x.a + x.d === cant);
+                        if (!yaEsta && await existe(o.p.replace(/\/cantidad$/, ''))) await orig.transaction.call(ref, c => (c || 0) + o.d);
+                    } else if (o.t === 'remove') await orig.remove.call(ref);
+                    else if (o.t === 'set') await orig.set.call(ref, o.v);
+                    else if (Object.keys(o.v).length) await orig.update.call(ref, o.v);
+                    await sacar(o);
+                    res.subidos.push(o);
+                } catch (e) {
+                    console.warn('[cola] no se pudo subir', o.r, e && e.code);
+                    fallaron.add(o.i);
+                    res.fallados.push(o);
+                }
+            }
+        }
+
+        let recuperando = false;
+        async function recuperar() {
+            if (recuperando || !currentUser) return;
+            recuperando = true;
+            const res = { subidos: [], fallados: [], salteados: 0 };
+            try {
+                const mias = async s => (await disco('readonly', t => t.getAll())).filter(o => o.u === currentUser && o.s !== sid && (!s || o.s === s));
+                for (const s of new Set((await mias()).map(o => o.s))) {
+                    const hacer = async () => subir(await mias(s), res);
+                    if (navigator.locks) await navigator.locks.request('mtw-cola-' + s, { ifAvailable: true }, l => l ? hacer() : null);
+                    else await hacer();
+                }
+            } catch (e) { console.warn('[cola]', e); }
+            recuperando = false;
+            return res;
+        }
+
+        if (navigator.locks) navigator.locks.request('mtw-cola-' + sid, () => new Promise(() => {})).catch(() => {});
+        const soltarTodo = () => Array.from(esperando).forEach(f => f());
+        db.ref('.info/connected').on('value', s => {
+            conectado = s.val() === true;
+            if (!conectado) { soltarTodo(); return; }
+            cola.filter(o => o.t === 'suma' && !o.e).forEach(o => { o.e = 1; reanotar(o); });
+        });
+        window.addEventListener('offline', soltarTodo);
+
+        return {
+            recuperar, soltarTodo, sinRed,
+            pendientes: () => contar(cola),
+            contar,
+            durable: () => cola.every(o => o.ok),
+            alCambiar: f => { avisar = f; }
+        };
+    })();
+
+    // Al entrar: sube lo que quedó de antes y refresca la pantalla.
+    async function _recuperarSinSubir() {
+        if (!window.colaLocal) return;
+        const inicio = Date.now(), res = await colaLocal.recuperar();
+        if (!res) return;
+        if (res.subidos.length) {
+            // Los listeners ignoran los avisos de los primeros 2 s: refrescamos después.
+            setTimeout(() => {
+                if (!dbRef || !currentUser) return;
+                dbRef.once('value', snap => {
+                    const v = snap.val() || {};
+                    registros = Object.keys(v).map(k => ({ id: k, ...v[k] }));
+                    renderTable();
+                    actualizarListasAutocompletado();
+                });
+                window.cargarStockData();
+            }, Math.max(0, 2300 - (Date.now() - inicio)));
+            _tocarSyncTs();
+        }
+        const n = colaLocal.contar(res.subidos), f = colaLocal.contar(res.fallados);
+        const msj = [];
+        if (n) msj.push('✅ Se ' + (n === 1 ? 'subió 1 cambio que había' : 'subieron ' + n + ' cambios que habían') + ' quedado sin subir.');
+        if (res.salteados) msj.push('⚠️ ' + res.salteados + (res.salteados === 1 ? ' cambio no se aplicó' : ' cambios no se aplicaron') + ' porque ya se había movido o borrado desde otro equipo.');
+        if (f) msj.push('⚠️ ' + f + (f === 1 ? ' cambio sigue guardado' : ' cambios siguen guardados') + ' en este equipo: se reintenta la próxima vez que entres.');
+        if (msj.length) setTimeout(() => showToast(msj.join('\n'), (f || res.salteados) ? '#f59e0b' : '#059669', 7000), Math.max(0, 2600 - (Date.now() - inicio)));
+    }
+
+    // Número más alto de orden. Sin internet no se puede consultar, así que se usa
+    // lo que hay en pantalla y el último número que se conoció en este equipo.
+    async function _maxNroOrden() {
+        const clave = 'mtw_ultimo_nro_' + currentUser;
+        const nroDe = r => (r && r.ordenNum != null) ? Number(r.ordenNum) : parseInt(String((r && r.orden) || '').replace(/[^\d]/g, ''), 10);
+        let max = 0;
+        const ver = n => { if (!isNaN(n) && n > max) max = n; };
+        let snaps = null;
+        if (!(window.colaLocal && colaLocal.sinRed())) {
+            snaps = await Promise.race([
+                Promise.all([fbPathActivo(), fbPathArchivado()].map(p => db.ref(p).orderByChild('ordenNum').limitToLast(1).once('value'))),
+                new Promise(r => setTimeout(r, 6000, null))
+            ]).catch(() => null);
+        }
+        if (snaps) snaps.forEach(s => s.forEach(h => { ver(nroDe(h.val())); }));
+        else { try { ver(parseInt(localStorage.getItem(clave), 10)); } catch (e) {} }
+        [...registros, ...(registrosArchivados || [])].forEach(r => ver(parseInt(String(r.orden || '').replace(/[^\d]/g, ''), 10)));
+        try { localStorage.setItem(clave, max); } catch (e) {}
+        if (!isUserAdmin && max === 0) max = 99;
+        return max;
+    }
     window.db = db;
 
     // ── LOGGER DE ERRORES REMOTO ─────────────────────────────────────────
@@ -10211,6 +10515,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     // Publicar copias públicas de las órdenes activas ya existentes (una sola vez).
                     _backfillPublico();
 
+                    // Subir lo que quedó sin enviar si la app se cerró sin internet.
+                    // Después se recuerda el último número de orden, por si se corta internet.
+                    _recuperarSinSubir().then(_maxNroOrden).catch(() => {});
+
                     // Rellenar 'ordenNum' en órdenes viejas (activas + archivadas), una sola vez.
                     migrarOrdenNum();
                     
@@ -10473,6 +10781,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         // Liberamos nuestro lugar en la lista de sesiones activas ANTES de
         // cerrar la sesión de Firebase Auth — una vez deslogueado, ya no
         // tenemos permiso para escribir en nuestro propio registro.
+        if (window.colaLocal) colaLocal.soltarTodo(); // lo que falte subir queda anotado
         try {
             if (currentUser && currentUser !== 'admin') {
                 const miToken = _miTokenSesion();
@@ -11511,31 +11820,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const nombresStr = _vrCarrito.map(x => `${x.cantidad > 1 ? x.cantidad + 'x ' : ''}${x.nombre}`).join(', ');
 
         // Número correlativo real: máximo entre todas las órdenes + 1
-        const _pathActVR    = fbPathActivo();
-        const _pathArchVR   = fbPathArchivado();
-        let nroVta;
-        try {
-            const snaps = await Promise.all([
-                db.ref(_pathActVR).orderByChild('ordenNum').limitToLast(1).once('value'),
-                db.ref(_pathArchVR).orderByChild('ordenNum').limitToLast(1).once('value')
-            ]);
-            let maxNum = 0;
-            snaps.forEach(snap => snap.forEach(child => {
-                const cv = child.val();
-                const val = (cv && cv.ordenNum != null) ? cv.ordenNum
-                          : parseInt(String(cv && cv.orden).replace(/[^\d]/g, ''), 10);
-                if (!isNaN(val) && val > maxNum) maxNum = val;
-            }));
-            const enMemoria = [...registros, ...(registrosArchivados || [])];
-            enMemoria.forEach(r => {
-                const val = parseInt(String(r.orden || '').replace(/[^\d]/g, ''), 10);
-                if (!isNaN(val) && val > maxNum) maxNum = val;
-            });
-            if (!isUserAdmin && maxNum === 0) maxNum = 99;
-            nroVta = 'VTA-' + (maxNum + 1);
-        } catch(e) {
-            nroVta = 'VTA-' + String(Date.now()).slice(-5);
-        }
+        const nroVta = 'VTA-' + (await _maxNroOrden() + 1);
 
         // Serializar items (JSON string para Firebase que no soporta arrays anidados bien)
         const itemsJSON = JSON.stringify(_vrCarrito.map(x => ({
@@ -13513,40 +13798,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 const inputNro = document.getElementById('nroOrden');
                 inputNro.placeholder = '⏳ calculando...';
 
-                const pathActivo   = fbPathActivo();
-                const pathArchivado = fbPathArchivado();
-
-                Promise.all([
-                    db.ref(pathActivo).orderByChild('ordenNum').limitToLast(1).once('value'),
-                    db.ref(pathArchivado).orderByChild('ordenNum').limitToLast(1).once('value')
-                ]).then(function(snaps) {
-                    let maxNum = 0;
-                    snaps.forEach(function(snap) {
-                        snap.forEach(function(child) {
-                            const cv = child.val();
-                            const val = (cv && cv.ordenNum != null) ? cv.ordenNum
-                                      : parseInt(String(cv && cv.orden).replace(/[^\d]/g, ''), 10);
-                            if (!isNaN(val) && val > maxNum) maxNum = val;
-                        });
-                    });
-                    const enMemoria = [...registros, ...registrosArchivados];
-                    enMemoria.forEach(function(r) {
-                        const val = parseInt(String(r.orden || '').replace(/[^\d]/g, ''), 10);
-                        if (!isNaN(val) && val > maxNum) maxNum = val;
-                    });
-                    if (!inputNro.value) {
-                        if (!isUserAdmin && maxNum === 0) maxNum = 99;
-                        inputNro.value = maxNum + 1;
-                    }
-                    inputNro.placeholder = '';
-                }).catch(function() {
-                    const enMemoria = [...registros, ...registrosArchivados];
-                    let maxNum = 0;
-                    enMemoria.forEach(function(r) {
-                        const val = parseInt(String(r.orden || '').replace(/[^\d]/g, ''), 10);
-                        if (!isNaN(val) && val > maxNum) maxNum = val;
-                    });
-                    if (!isUserAdmin && maxNum === 0) maxNum = 99;
+                _maxNroOrden().then(function(maxNum) {
                     if (!inputNro.value) inputNro.value = maxNum + 1;
                     inputNro.placeholder = '';
                 });
@@ -14609,10 +14861,11 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 subirFotosYFinalizar(idEditando, pathParaUpdate, esOrdenArchivada, "ACTUALIZADO ✅", "#059669");
             };
 
-            if (window._marcarPendiente) window._marcarPendiente();
-            db.ref(pathParaUpdate).child(idEditando).set(dataCompleto)
-            .then(() => { if (window._resolverPendiente) window._resolverPendiente(); finalizarEdit(); })
-            .catch(err => { if (window._resolverPendiente) window._resolverPendiente(); if (_hecho) return; ocultarLoader(); showToast("Error al actualizar: " + err.message, "#dc2626"); });
+            const refEdit = db.ref(pathParaUpdate).child(idEditando);
+            refEdit._baseMTW = rEdit; // la cola local anota solo lo que cambió
+            refEdit.set(dataCompleto)
+            .then(() => { finalizarEdit(); })
+            .catch(err => { if (_hecho) return; ocultarLoader(); showToast("Error al actualizar: " + err.message, "#dc2626"); });
 
             // Sin conexión: RTDB encola la escritura, pero el .then() no dispara
             // hasta reconectar. Finalizamos optimista para no colgar la UI.
@@ -14636,10 +14889,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 subirFotosYFinalizar(nuevaRef.key, pathActivo, false, "REGISTRADO ✅", "#059669");
             };
 
-            if (window._marcarPendiente) window._marcarPendiente();
             nuevaRef.set(data)
-            .then(() => { if (window._resolverPendiente) window._resolverPendiente(); finalizarNueva(); })
-            .catch(err => { if (window._resolverPendiente) window._resolverPendiente(); if (_hecho) return; ocultarLoader(); showToast("Error al registrar: " + err.message, "#dc2626"); });
+            .then(() => { finalizarNueva(); })
+            .catch(err => { if (_hecho) return; ocultarLoader(); showToast("Error al registrar: " + err.message, "#dc2626"); });
 
             // Sin conexión: finalizamos optimista; la escritura sube al reconectar.
             if (window.estaOnline === false) finalizarNueva();
@@ -14674,7 +14926,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
     // --- FUNCIÓN ACTUALIZADA PARA GUARDAR LA ORDEN ---
     async function subirFotosYFinalizar(idRef, pathRef, esArchivado, msg, color) {
-        function postGuardado() {
+        function postGuardado(aviso) {
             modoArchivo = false;
             modoPendientes = false;
             modoCobro = false;
@@ -14683,7 +14935,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             
             clickLimpiar(true);
             ocultarLoader();
-            showToast(msg, color);
+            if (aviso) showToast(aviso, "#f59e0b", 6000); else showToast(msg, color);
             if (typeof actualizarOnboarding === "function") actualizarOnboarding();
             renderTable();
             cargarDatosContabilidad();
@@ -14698,8 +14950,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         // Sin conexión no se puede subir a Cloudinary: finalizamos la orden
         // local y avisamos para agregar las fotos cuando vuelva internet.
         if (window.estaOnline === false) {
-            showToast(msg + " (sin conexión · agregá las fotos cuando vuelva internet)", "#f59e0b");
-            postGuardado();
+            postGuardado(msg + " (sin conexión: las fotos NO se guardaron, agregalas cuando vuelva internet)");
             return;
         }
 
@@ -16247,7 +16498,14 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         // OJO: no usamos historialDescargado / registrosArchivados acá porque
         // el historial de Ventas los pisa con un solo mes.
         if (!contaDescargado) {
-            mostrarLoader("Calculando finanzas...");
+            // También se llama al guardar una orden o una venta: ahí no hay que tapar
+            // la pantalla, y sin internet el archivo no llega nunca.
+            const enPantalla = document.getElementById('page-contabilidad').style.display === 'block';
+            if (window.colaLocal && colaLocal.sinRed()) {
+                if (enPantalla) showToast('🔌 Sin internet no se pueden calcular las finanzas. Probá cuando vuelva la conexión.', '#f59e0b', 4000);
+                return;
+            }
+            if (enPantalla) mostrarLoader("Calculando finanzas...");
             const pathArchivado = fbPathArchivado();
             
             obtenerArchivoCompleto().then(arr => {
@@ -19865,63 +20123,54 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     }
 
     // ── MÓDULO DE ESCRITURAS PENDIENTES ──────────────────────────────────
-    // Problema real detectado: la UI confirma "REGISTRADO ✅" de forma
-    // optimista, pero RTDB encola la escritura SOLO EN MEMORIA. Si el
-    // celular congela o mata la pestaña antes de reconectar, esas órdenes
-    // nunca llegan al servidor (y otra PC no las ve, o se pierden).
-    // Este módulo cuenta las escrituras sin confirmar y avisa al usuario.
+    // Muestra cuántos cambios faltan subir. La cola local (colaLocal) los anota en
+    // el equipo, así que se puede cerrar la app; solo se avisa que no la cierren
+    // si el navegador no dejó anotarlos (memoria llena o modo privado).
     (function initPendientes() {
-        if (window._pendInit) return;
+        if (window._pendInit || !window.colaLocal) return;
         window._pendInit = true;
-        window._escriturasPendientes = 0;
 
         const badgeP = document.createElement('div');
         badgeP.id = 'sync-pending-indicator';
-        badgeP.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:58px;z-index:99999;padding:9px 18px;border-radius:999px;font-size:13px;font-weight:600;font-family:Outfit,"Segoe UI",sans-serif;box-shadow:0 6px 22px rgba(0,0,0,0.28);display:none;align-items:center;gap:8px;background:#d97706;color:#fff;max-width:92vw;text-align:center;line-height:1.25;';
+        badgeP.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:84px;width:max-content;box-sizing:border-box;pointer-events:none;z-index:99999;padding:9px 18px;border-radius:999px;font-size:13px;font-weight:600;font-family:Outfit,"Segoe UI",sans-serif;box-shadow:0 6px 22px rgba(0,0,0,0.28);display:none;align-items:center;gap:8px;background:#d97706;color:#fff;max-width:92vw;text-align:center;line-height:1.25;';
         const ponerBadgeP = () => { if (!badgeP.isConnected && document.body) document.body.appendChild(badgeP); };
 
         let _mostrarTimer = null;
 
         window._pintarPendientes = function() {
             ponerBadgeP();
-            const n = window._escriturasPendientes;
+            const n = colaLocal.pendientes();
             if (n > 0) {
-                badgeP.innerHTML = '⏳ ' + n + (n === 1 ? ' cambio' : ' cambios') + ' por subir · no cierres la app todavía';
+                badgeP.innerHTML = colaLocal.durable()
+                    ? '💾 ' + n + (n === 1 ? ' cambio guardado' : ' cambios guardados') + ' en este equipo · se ' + (n === 1 ? 'sube' : 'suben') + ' al volver internet'
+                    : '⏳ ' + n + (n === 1 ? ' cambio' : ' cambios') + ' por subir · no cierres la app todavía';
                 badgeP.style.display = 'flex';
             } else {
                 badgeP.style.display = 'none';
             }
         };
 
-        window._marcarPendiente = function() {
-            window._escriturasPendientes++;
-            // Demora de 1.2s antes de mostrar el badge: un guardado normal
-            // con buena conexión confirma en menos de eso y no molesta.
-            if (!_mostrarTimer) {
-                _mostrarTimer = setTimeout(() => { _mostrarTimer = null; window._pintarPendientes(); }, 1200);
-            }
-        };
-
-        window._resolverPendiente = function() {
-            if (window._escriturasPendientes > 0) window._escriturasPendientes--;
-            if (window._escriturasPendientes === 0) {
+        colaLocal.alCambiar(() => {
+            if (colaLocal.pendientes() === 0) {
                 clearTimeout(_mostrarTimer); _mostrarTimer = null;
                 window._pintarPendientes();
             } else if (badgeP.style.display === 'flex') {
                 window._pintarPendientes(); // actualizar el número si ya está visible
+            } else if (!_mostrarTimer) {
+                // Demora de 1.2s antes de mostrar el badge: un guardado normal
+                // con buena conexión confirma en menos de eso y no molesta.
+                _mostrarTimer = setTimeout(() => { _mostrarTimer = null; window._pintarPendientes(); }, 1200);
             }
-        };
+        });
 
-        // Aviso nativo del navegador si intenta cerrar con cambios sin subir
+        // Aviso nativo del navegador solo si hay cambios que no se pudieron anotar
         window.addEventListener('beforeunload', (e) => {
-            if (window._escriturasPendientes > 0) { e.preventDefault(); e.returnValue = ''; }
+            if (colaLocal.pendientes() > 0 && !colaLocal.durable()) { e.preventDefault(); e.returnValue = ''; }
         });
 
         // Al volver a la app con pendientes, refrescar el badge al instante
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && window._escriturasPendientes > 0) {
-                window._pintarPendientes();
-            }
+            if (document.visibilityState === 'visible') window._pintarPendientes();
         });
     })();
     // ─────────────────────────────────────────────────────────────────────
@@ -20586,6 +20835,13 @@ function guardarPresupuesto() {
         showToast(presupuestoEditandoId ? '✅ Presupuesto actualizado' : '✅ Presupuesto guardado', '#059669');
         // Primero recargar el cache desde Firebase, y recién después resetear el form
         // para que autoNroPresupuesto() calcule el siguiente número con datos frescos
+        if (window.colaLocal && colaLocal.sinRed()) {
+            // Sin internet no se puede recargar la lista: la actualizamos acá.
+            presupuestosCache = [{ id: ref.key, ...data }].concat(presupuestosCache.filter(p => p.id !== ref.key));
+            renderListaPresupuestos();
+            cerrarFormPresupuesto();
+            return;
+        }
         db.ref(presPathActivo()).orderByChild('timestamp').once('value', snap => {
             const v = snap.val() || {};
             presupuestosCache = Object.keys(v).map(k => ({ id: k, ...v[k] })).reverse();
