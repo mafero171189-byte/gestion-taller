@@ -17,19 +17,19 @@ const LIBRERIAS = {
 const leer = (f) => fs.readFileSync(path.join(__dirname, 'node_modules', f));
 
 // Se agrega apenas carga Firebase: manda todo a la base de mentira en vez de la real.
-const DESVIO = `;(() => { const iniciar = firebase.initializeApp; firebase.initializeApp = function (conf, ...resto) {
-  const app = iniciar.call(firebase, { ...conf, projectId: '${PROYECTO}', databaseURL: 'https://${NS}.firebaseio.com' }, ...resto);
+const desvio = (ns) => `;(() => { const iniciar = firebase.initializeApp; firebase.initializeApp = function (conf, ...resto) {
+  const app = iniciar.call(firebase, { ...conf, projectId: '${PROYECTO}', databaseURL: 'https://${ns}.firebaseio.com' }, ...resto);
   app.auth().useEmulator('${AUTH}', { disableWarnings: true }); app.database().useEmulator('127.0.0.1', 9000); return app; }; })();`;
 
-async function datos(ruta, metodo = 'GET', valor) {
-  const r = await fetch(`${BASE}/${ruta}.json?ns=${NS}`, {
+const conBase = (ns) => async (ruta, metodo = 'GET', valor) => {
+  const r = await fetch(`${BASE}/${ruta}.json?ns=${ns}`, {
     method: metodo, headers: { Authorization: 'Bearer owner' }, body: valor === undefined ? undefined : JSON.stringify(valor),
   });
   if (!r.ok) throw new Error(`Base de mentira: ${r.status} en ${ruta}`);
   return r.json();
-}
+};
 
-async function crearCuenta() {
+async function crearCuenta(datos) {
   const local = '11' + String(randomInt(1e8)).padStart(8, '0');
   const wa = '549' + local;
   const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=x`, {
@@ -44,15 +44,29 @@ async function crearCuenta() {
   return { wa, local, sesion: (await r.json()).idToken };
 }
 
+// La cuenta de admin es una sola para todas las pruebas.
+async function crearAdmin() {
+  const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=x`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'admin@mitallerweb.com', password: CLAVE }),
+  });
+  const error = r.ok ? '' : await r.text();
+  if (error && !error.includes('EMAIL_EXISTS')) throw new Error('No se pudo crear el admin de prueba: ' + error);
+}
+
 const test = base.extend({
+  // Con aparte: true cada prueba usa su propia base. Hace falta para las del panel de admin:
+  // lo que cambia ahí (precios, bloqueo total, avisos) les llega a todos los talleres.
+  aparte: [false, { option: true }],
   // Una ARCA de mentira para todas las pruebas de un mismo proceso (el servidor prepara la base una sola vez).
   arca: [async ({}, use) => {
     const arca = await (await import('./arca-falsa.mjs')).crearArca();
     await use(arca);
     arca.cerrar();
   }, { scope: 'worker' }],
-  taller: async ({ context, page }, use) => {
-    const cuenta = await crearCuenta();
+  taller: async ({ context, page, aparte }, use) => {
+    const ns = aparte ? `${PROYECTO}-${randomInt(1e9)}` : NS, datos = conBase(ns);
+    const cuenta = await crearCuenta(datos);
     const errores = [], servidor = { arca: null };
     context.on('weberror', (e) => errores.push(e.error().message));
 
@@ -70,7 +84,7 @@ const test = base.extend({
       }
       const nombre = u.pathname.split('/').pop(), js = (body) => ruta.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body });
       if (u.hostname === 'www.gstatic.com' && /^firebase-[a-z-]+-compat\.js$/.test(nombre)) {
-        return js(leer('firebase/' + nombre) + (nombre === 'firebase-app-check-compat.js' ? DESVIO : ''));
+        return js(leer('firebase/' + nombre) + (nombre === 'firebase-app-check-compat.js' ? desvio(ns) : ''));
       }
       if (LIBRERIAS[nombre]) return js(leer(LIBRERIAS[nombre]));
       return ruta.abort();   // nada más sale a internet
@@ -92,6 +106,14 @@ const test = base.extend({
         await page.fill('#userIn', cuenta.local);
         await page.fill('#passIn', clave);
         await page.click('.btn-login');
+      },
+      async ingresarAdmin() {
+        await crearAdmin();
+        await taller.abrir();
+        await page.fill('#userIn', 'admin');
+        await page.fill('#passIn', CLAVE);
+        await page.click('.btn-login');
+        await taller.adentro();
       },
       async adentro() {
         await expect(page.locator('#app-content')).toBeVisible({ timeout: 20000 });

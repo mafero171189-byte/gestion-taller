@@ -1,0 +1,138 @@
+const { test, expect } = require('./base');
+
+test.use({ aparte: true });
+const ir = (page, seccion) => page.evaluate((s) => showPage(s), seccion);
+const filaTaller = (page, taller) => page.locator('#userTableBody tr', { hasText: taller.wa });
+
+test('Licencias: lista los talleres, cambia el plan y suspende', async ({ page, taller }) => {
+  await taller.datos('solicitudes_reset/' + taller.wa, 'PUT', { estado: 'pendiente', fecha: 'hoy' });
+  await taller.ingresarAdmin();
+  await ir(page, 'usuarios');
+  await expect(filaTaller(page, taller)).toContainText('PERMANENTE · Anual');
+  await expect(page.locator('#resetRequestsPanel')).toContainText(taller.wa);
+
+  await filaTaller(page, taller).getByTitle('Gestionar Licencia').click();
+  await page.click('#btnPlanMensual');
+  await page.locator('#licenciaModal').getByRole('button', { name: /guardar/i }).click();
+  await expect(filaTaller(page, taller)).toContainText('PERMANENTE · Mensual');
+
+  await filaTaller(page, taller).getByTitle('Dispositivos').click();
+  await page.locator('#dispositivosModal').getByRole('button', { name: '+1' }).click();
+  await expect.poll(() => taller.datos(`usuarios_registrados/${taller.wa}/dispositivosExtra`)).toBe(1);
+  await page.evaluate(() => cerrarDispositivosModal());
+
+  await filaTaller(page, taller).getByTitle('Suspender').click();
+  await page.click('#confirmSuspendBtn');
+  await expect(filaTaller(page, taller)).toContainText('SUSPENDIDA');
+  await filaTaller(page, taller).getByTitle('Reactivar').click();
+  await expect(filaTaller(page, taller)).toContainText('PERMANENTE');
+});
+
+test('Licencias: borrar un taller se lleva todos sus datos', async ({ page, taller }) => {
+  await taller.datos(`stock_usuarios/${taller.wa}/art1`, 'PUT', { nombre: 'Funda' });
+  await taller.ingresarAdmin();
+  await ir(page, 'usuarios');
+  await filaTaller(page, taller).getByTitle('Borrar').click();
+  await page.click('#confirmDeleteLicenseBtn');
+  await expect(filaTaller(page, taller)).toHaveCount(0);
+  expect(await taller.datos('usuarios_registrados/' + taller.wa)).toBeNull();
+  expect(await taller.datos('stock_usuarios/' + taller.wa)).toBeNull();
+});
+
+test('Licencias: planes y precios muestran lo guardado y guardan los cambios', async ({ page, taller }) => {
+  await taller.datos('configuracion', 'PATCH', {
+    limites: { dispositivos: { prueba: 1, mensual: 2, anual: 4 }, fotos: { prueba: 2, mensual: 6, anual: 16 }, facturas: { prueba: 3, mensual: 31, anual: -1 } },
+    sistema: { diasPrueba: 12, planesVisibles: { anual: false } },
+    mp_precio: 15000, paypal_precio: 10, mp_precio_anual: 150000, paypal_precio_anual: 100,
+  });
+  await taller.ingresarAdmin();
+  await ir(page, 'usuarios');
+  await page.click('#licTab-planes');
+  await expect(page.locator('#inputDispMensual')).toHaveValue('2');
+  await expect(page.locator('#inputFactMensual')).toHaveValue('31');
+  await expect(page.locator('#inputFactAnual')).toHaveValue('');
+  await expect(page.locator('#inputDiasPrueba')).toHaveValue('12');
+  await expect(page.locator('#chkPlanVisibleAnual')).not.toBeChecked();
+  await page.fill('#inputFotosMensual', '7');
+  await page.click('#btnGuardarLimites');
+  await expect.poll(() => taller.datos('configuracion/limites/fotos/mensual')).toBe(7);
+  await page.fill('#inputDiasPrueba', '20');
+  await page.click('#btnGuardarDiasPrueba');
+  await expect.poll(() => taller.datos('configuracion/sistema/diasPrueba')).toBe(20);
+
+  await page.click('#licTab-precios');
+  await expect(page.locator('#inputPrecioMP')).toHaveValue('15.000');
+  await expect(page.locator('#sugerenciaAnual')).toContainText('30.000');
+  await page.fill('#inputPrecioMP', '16000');
+  await expect(page.locator('#preciosSinGuardar')).toBeVisible();
+  await page.click('#btnGuardarPrecios');
+  await expect.poll(() => taller.datos('configuracion/mp_precio')).toBe(16000);
+  await expect(page.locator('#global-loader')).toBeHidden();
+});
+
+test('Mantenimiento: aviso, soporte, errores y bloqueo total', async ({ page, taller }) => {
+  await taller.datos('configuracion/sistema', 'PUT', { soporteWhatsapp: '5491100000000' });
+  await taller.datos('error_logs/' + taller.wa + '/e1', 'PUT', { mensaje: 'error inventado', ts: Date.now(), fecha: 'hoy' });
+  await taller.ingresarAdmin();
+  await ir(page, 'mantenimiento');
+  await expect(page.locator('#inputWhatsappSoporte')).toHaveValue('5491100000000');
+  await page.locator('button[onclick="cargarErrorLogs()"]').click();
+  await expect(page.locator('#errorLogsContenido')).toContainText('error inventado');
+  await page.fill('#inputWhatsappSoporte', '5491122222222');
+  await page.click('#btnGuardarWhatsappSoporte');
+  await expect.poll(() => taller.datos('configuracion/sistema/soporteWhatsapp')).toBe('5491122222222');
+
+  page.on('dialog', (d) => d.accept());
+  await page.fill('#inputMensajeGlobal', 'Aviso inventado');
+  await page.locator('#inputMensajeGlobal ~ button').click();
+  await expect(page.locator('#global-announcement-text')).toHaveText('Aviso inventado');
+
+  await expect(page.locator('#btnToggleBloqueo')).toHaveText('ACTIVAR BLOQUEO TOTAL');
+  await page.click('#btnToggleBloqueo');
+  await page.locator('#modalConfirmarBloqueo').getByRole('button', { name: /^activar/i }).click();
+  await expect(page.locator('#btnToggleBloqueo')).toHaveText('DESACTIVAR BLOQUEO TOTAL');
+  expect(await taller.datos('configuracion/sistema/bloqueoTotal')).toBe(true);
+  await page.click('#btnToggleBloqueo');
+  await expect(page.locator('#btnToggleBloqueo')).toHaveText('ACTIVAR BLOQUEO TOTAL');
+});
+
+test('Programas extras: muestra los del sitio y crea uno nuevo', async ({ page, taller }) => {
+  await taller.ingresarAdmin();
+  await ir(page, 'extras');
+  await expect(page.locator('#listaProgramasExtras .pex-card').first()).toBeVisible();
+  const antes = await page.locator('#listaProgramasExtras .pex-card').count();
+  await page.getByRole('button', { name: /nuevo programa|agregar programa/i }).click();
+  await expect(page.locator('#listaProgramasExtras .pex-card')).toHaveCount(antes + 1);
+  await page.fill('#inputAliasArsExtras', 'alias.inventado');
+  await page.click('#btnGuardarAliasExtras');
+  await expect.poll(() => taller.datos('configuracion/sistema/extrasAlias/ars')).toBe('alias.inventado');
+});
+
+test('un taller nunca baja el panel de admin ni puede abrirlo', async ({ page, taller }) => {
+  const bajados = [];
+  page.on('request', (r) => bajados.push(new URL(r.url()).pathname));
+  await taller.ingresar();
+  await ir(page, 'usuarios');
+  await expect(page.locator('#page-usuarios')).toBeHidden();
+  await expect.poll(() => bajados, { timeout: 15000 }).toContain('/stock.js');
+  expect(bajados).not.toContain('/admin.js');
+});
+
+test('si falla el archivo del panel, el admin sigue cargando órdenes y se arregla al volver a entrar', async ({ page, taller }) => {
+  let cortado = true;
+  await page.route('**/admin.js', (r) => (cortado ? r.abort() : r.fallback()));
+  await taller.datos('configuracion/sistema', 'PUT', { diasPrueba: 12 });
+  await taller.ingresarAdmin();
+  await ir(page, 'usuarios');
+  await expect(page.locator('#page-usuarios')).toContainText('No se pudo abrir esta sección');
+
+  await ir(page, 'gestion');
+  for (const [campo, valor] of Object.entries({ cliente: 'Ivo Prueba', tel: '1155551234', modelo: 'A54', falla: 'No carga', precio: '1000' })) await page.fill('#' + campo, valor);
+  await page.locator('#btnSubmit:visible, #btnSubmitMobile:visible').click();
+  await expect.poll(async () => Object.keys(await taller.datos('reparaciones') || {}).length).toBe(1);
+
+  cortado = false;
+  await ir(page, 'usuarios');
+  await expect(filaTaller(page, taller)).toContainText('PERMANENTE · Anual');
+  await expect(page.locator('#inputDiasPrueba')).toHaveValue('12');
+});
