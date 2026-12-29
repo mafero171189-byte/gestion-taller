@@ -60,6 +60,48 @@
         document.body.appendChild(ov);
         return cuerpo;
     }
+    // Pregunta con el diseño de la app. Devuelve true si la persona acepta.
+    // op: { icono, titulo, puntos: [[icono, texto]], si, no, color }
+    function preguntar(op) {
+        return new Promise(listo => {
+            const antes = document.activeElement;
+            const fin = (r) => { document.removeEventListener('keydown', tecla, true); ov.remove(); if (antes && antes.isConnected) antes.focus(); listo(r); };
+            const tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); fin(false); } };
+            const bt = (id, t, estilo, r) => el('button', { id: id, type: 'button', textContent: t, onclick: () => fin(r), style: 'flex:1; margin:0; padding:13px 8px; border:none; border-radius:12px; font-weight:800; font-size:14px; cursor:pointer; font-family:inherit;' + estilo });
+            const no = bt('arcaNo', op.no || 'Cancelar', 'background:#e2e8f0; color:#334155;', false);
+            const ov = el('div', { id: 'arcaPregunta', style: 'position:fixed; inset:0; z-index:20500; display:flex; align-items:center; justify-content:center; background:rgba(8,12,24,.82); backdrop-filter:blur(6px); font-family:Outfit,sans-serif;', onclick: (e) => { if (e.target === ov) fin(false); } }, [
+                el('div', { role: 'alertdialog', ariaModal: 'true', ariaLabel: op.titulo, style: 'background:#fff; border-radius:20px; width:92%; max-width:380px; max-height:90vh; overflow:auto; box-shadow:0 30px 80px rgba(0,0,0,.45); animation:slideUpModal .22s cubic-bezier(.34,1.4,.64,1); text-align:left;' }, [
+                    el('div', { style: 'background:' + op.color + '; padding:20px 22px 16px; border-radius:20px 20px 0 0; color:#fff; text-align:center;' }, [
+                        el('div', { textContent: op.icono, style: 'width:58px; height:58px; margin:0 auto 10px; border-radius:50%; background:rgba(255,255,255,.18); font-size:28px; line-height:58px;' }),
+                        el('div', { textContent: op.titulo, style: 'font-size:18px; font-weight:800; line-height:1.25;' })
+                    ]),
+                    el('div', { style: 'padding:18px 20px 4px;' }, op.puntos.map(p => el('div', { style: 'display:flex; gap:11px; margin-bottom:13px; font-size:14px; line-height:1.45; color:#334155;' }, [
+                        el('span', { textContent: p[0], style: 'flex:0 0 22px; font-size:17px; line-height:1.2; text-align:center;' }), el('span', { textContent: p[1] })
+                    ]))),
+                    el('div', { style: 'display:flex; gap:10px; padding:8px 20px 20px;' }, op.si ? [no, bt('arcaSi', op.si, 'background:' + op.color + '; color:#fff;', true)] : [bt('arcaSi', 'Listo', 'background:' + op.color + '; color:#fff;', true)])
+                ])
+            ]);
+            document.addEventListener('keydown', tecla, true);
+            document.body.appendChild(ov);
+            (op.si ? no : document.getElementById('arcaSi')).focus();
+        });
+    }
+    const ROJO = 'linear-gradient(135deg,#dc2626,#991b1b)', VERDE = 'linear-gradient(135deg,#0f766e,#115e59)';
+
+    // Cuántas facturas van en el mes, según el plan. Sin límite no muestra nada.
+    function contador(c) {
+        if (!c || c.tope < 0) return null;
+        const quedan = Math.max(0, c.tope - c.usadas);
+        const poco = quedan <= Math.max(1, Math.ceil(c.tope * 0.2));
+        const color = !quedan ? '#b91c1c' : poco ? '#b45309' : '#0f766e';
+        const texto = !c.tope ? 'Tu plan no incluye facturas.' : !quedan ? 'Llegaste a las ' + c.tope + ' facturas de este mes.'
+            : 'Facturas de este mes: ' + c.usadas + ' de ' + c.tope + (poco ? '. Te ' + (quedan === 1 ? 'queda 1.' : 'quedan ' + quedan + '.') : '');
+        return el('div', { id: 'arcaCupo', style: 'margin:0 0 12px; padding:10px 12px; border-radius:10px; border:1.5px solid ' + color + '; font-size:13px; line-height:1.4; font-weight:700; color:' + color + ';' }, [
+            texto,
+            el('div', { style: 'height:6px; margin-top:7px; border-radius:3px; background:#e2e8f0; overflow:hidden;' }, [el('div', { style: 'height:100%; border-radius:3px; background:' + color + '; width:' + (c.tope ? Math.min(100, c.usadas / c.tope * 100) : 100) + '%;' })]),
+            !quedan ? el('div', { textContent: (c.tope ? 'El 1 del mes que viene vas a poder hacer más. ' : '') + 'Las que ya hiciste las podés ver y anular igual.' + (c.plan === 'anual' ? '' : ' Para hacer más, mirá los planes en 💳 Suscripción.'), style: 'margin-top:8px; font-weight:500;' }) : null
+        ]);
+    }
     const nota = (t, color) => el('p', { textContent: t, style: 'font-size:13px; line-height:1.45; margin:0 0 10px; color:' + (color || 'var(--gray-600)') + ';' });
     const boton = (t, color, fn, id) => el('button', { id: id || '', type: 'button', textContent: t, onclick: fn, style: 'width:100%; margin:0 0 8px; padding:12px 13px; border:none; border-radius:10px; background:' + color + '; color:#fff; font-weight:bold; font-size:14px; cursor:pointer;' });
     function campo(texto, id, props, opciones) {
@@ -120,10 +162,14 @@
                 });
                 if (res.repetida) showToast('Esta orden ya tenía factura', '#f59e0b', 3500);
                 await mostrar(caja, res.comprobante, r, conf);
+                // Aviso cuando queda poco: a la quinta parte del plan y en las últimas tres.
+                const q = res.cupo && res.cupo.tope >= 0 ? res.cupo.tope - res.cupo.usadas : -1;
+                if (q >= 0 && (q <= 3 || q === Math.ceil(res.cupo.tope * 0.2))) showToast(q ? 'Te ' + (q === 1 ? 'queda 1 factura' : 'quedan ' + q + ' facturas') + ' este mes' : 'Era la última factura de este mes de tu plan', '#b45309', 4500);
             });
         }, 'arcaEmitir');
         caja.replaceChildren(...[
             avisoPrueba(d.ambiente),
+            contador(d.cupo),
             campo('Importe total ($)', 'arcaImporte', { value: total ? String(total).replace('.', ',') : '', inputMode: 'decimal' }),
             campo('Qué se factura', 'arcaDetalle', { value: detalle, maxLength: 300 }),
             campo('Cliente', 'arcaCliente', { value: r.cliente || '', maxLength: 120 }),
@@ -133,6 +179,7 @@
             anuladas.length ? el('div', { style: 'margin-top:8px;' }, [nota('Comprobantes anteriores de esta orden:')].concat(anuladas.map(c =>
                 boton(nombreTipo(c) + ' ' + numero(c), 'var(--gray-600)', () => mostrar(caja, c, r, conf))))) : null
         ].filter(Boolean));
+        if (d.cupo && d.cupo.tope >= 0 && d.cupo.usadas >= d.cupo.tope) { btn.disabled = true; btn.style.opacity = '.45'; btn.style.cursor = 'not-allowed'; }
         document.getElementById('arcaCond').onchange = (e) => {
             document.querySelector('#arcaDocCaja label').textContent = e.target.value === '5' ? 'DNI o CUIT (opcional)' : 'CUIT del cliente';
         };
@@ -154,8 +201,11 @@
             el('a', { href: url, download: archivo }).click();
             setTimeout(() => URL.revokeObjectURL(url), 30000);
         };
-        const btnAnular = boton('Anular esta factura', '#b91c1c', () => {
-            if (!confirm('Una factura no se borra: se anula con una nota de crédito por el total.\n\n¿Anular la ' + nombreTipo(c) + ' ' + numero(c) + '?')) return;
+        const btnAnular = boton('Anular esta factura', '#b91c1c', async () => {
+            if (!await preguntar({ icono: '🧾', titulo: '¿Anular la ' + nombreTipo(c) + ' ' + numero(c) + '?', color: ROJO, si: 'Anular', puntos: [
+                ['📝', 'Una factura no se borra: se hace una nota de crédito por el total, ' + plata(c.importe) + '.'],
+                ['⚠️', 'Una vez hecha, no se puede deshacer.']
+            ] })) return;
             conEspera(btnAnular, 'Pidiendo la nota de crédito…', async () => {
                 const res = await pedir('anular', { id: c.id });
                 showToast('Factura anulada ✅', '#059669');
@@ -296,8 +346,8 @@
 
     function pintarPanel(caja, p, activa) {
         const area = 'width:100%; height:110px; font-family:monospace; font-size:11px; margin-bottom:8px;';
-        const btnPedido = boton(p.pedido ? 'Crear un pedido nuevo' : p.vence ? 'Cambiar el certificado' : '1. Crear el pedido de certificado', p.pedido || p.vence ? 'var(--gray-600)' : '#0f766e', () => {
-            if (p.pedido && !confirm('El pedido anterior deja de servir. ¿Crear uno nuevo?')) return;
+        const btnPedido = boton(p.pedido ? 'Crear un pedido nuevo' : p.vence ? 'Cambiar el certificado' : '1. Crear el pedido de certificado', p.pedido || p.vence ? 'var(--gray-600)' : '#0f766e', async () => {
+            if (p.pedido && !await preguntar({ icono: '📄', titulo: '¿Crear un pedido nuevo?', color: VERDE, si: 'Crear', puntos: [['⚠️', 'El pedido anterior deja de servir. Si ya lo subiste a ARCA, vas a tener que subir el nuevo.']] })) return;
             conEspera(btnPedido, 'Creando…', async () => { await pedir('pedido', { cuit: v('arcaMiCuit') }); await recargar(caja); });
         }, 'arcaPedido');
         const btnCert = boton('3. Guardar el certificado', '#0f766e', () => conEspera(btnCert, 'Guardando…', async () => {
@@ -326,13 +376,20 @@
             showToast(activa ? 'Facturación desactivada. Tus datos quedan guardados.' : 'Facturación activada ✅', '#059669', 3500);
             await recargar(caja);
         }), 'arcaActivar');
-        const btnQuitar = boton('🗑️ Quitar mi CUIT y mis datos', '#b91c1c', () => {
-            if (!confirm('Se borran de la app tu CUIT, tu certificado y los datos de tu taller para facturar.\n\nLas facturas que ya hiciste siguen valiendo en ARCA, pero no vas a poder verlas ni anularlas desde la app. Para volver a facturar vas a tener que sacar otro certificado.\n\n¿Quitar todo?')) return;
+        const btnQuitar = boton('🗑️ Quitar mi CUIT y mis datos', '#b91c1c', async () => {
+            if (!await preguntar({ icono: '🗑️', titulo: '¿Quitar tu CUIT y tus datos?', color: ROJO, si: 'Sí, quitar', puntos: [
+                ['🔑', 'Se borran de la app tu CUIT, tu certificado y los datos de tu taller para facturar.'],
+                ['🧾', 'Las facturas que ya hiciste siguen valiendo en ARCA, pero no vas a poder verlas ni anularlas desde la app.'],
+                ['🔄', 'Para volver a facturar vas a tener que sacar otro certificado.']
+            ] })) return;
             conEspera(btnQuitar, 'Quitando…', async () => {
                 await pedir('quitar', {});
                 await activarArca(false);
-                showToast('Listo, se quitó tu CUIT ✅', '#059669', 3500);
                 await recargar(caja);
+                preguntar({ icono: '✅', titulo: 'Listo, se quitó tu CUIT', color: VERDE, puntos: [
+                    ['🔒', 'Ya no queda guardado tu certificado ni tus datos para facturar.'],
+                    ['📋', 'Tus órdenes siguen como siempre, sin el botón "Factura ARCA".']
+                ] });
             });
         }, 'arcaQuitar');
         const d = p.datos || {};
@@ -342,6 +399,7 @@
             p.ambiente === 'real' ? nota('Las facturas salen con tu CUIT, valen y quedan registradas en ARCA.', '#b91c1c') : avisoPrueba('prueba'),
             el('a', { id: 'arcaGuia', href: 'guia-arca.html', target: '_blank', rel: 'noopener', textContent: '📖 Ver la guía paso a paso', style: 'display:block; text-align:center; padding:11px; margin-bottom:10px; border:1.5px solid #1d4ed8; border-radius:10px; color:#1d4ed8; background:#eff6ff; font-weight:800; font-size:14px; text-decoration:none;' }),
             soloMono ? nota('Por ahora es solo para monotributistas (factura C). Responsables inscriptos: próximamente.', '#92400e') : null,
+            p.vence ? contador(p.cupo) : null,
             titulo('Tu certificado de ARCA'),
             p.vence ? nota('✅ Cargado. Vence el ' + new Date(p.vence).toLocaleDateString('es-AR') + '.', '#059669') : null,
             campo('Tu CUIT', 'arcaMiCuit', { value: p.cuit || '', inputMode: 'numeric', maxLength: 13 }),

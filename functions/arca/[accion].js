@@ -4,7 +4,7 @@
 // En modo prueba solo entra el administrador, para que ningún taller haga facturas sin validez.
 import { crearPedido, leerCertificado } from "./_firma.js";
 import { ErrorArca, consultar, estadoServidor, pedirAcceso, solicitarCAE, ultimoNumero } from "./_arca.js";
-import { Aviso, ambienteDe, cifrar, controlarSesion, cuitValido, descifrar, prepararTablas } from "./_base.js";
+import { Aviso, ambienteDe, cifrar, controlarSesion, cuitValido, descifrar, prepararTablas, topeDelPlan } from "./_base.js";
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -63,16 +63,20 @@ async function resolverPendiente(env, amb, acceso, f) {
 }
 
 // Reserva el número, pide el CAE y guarda el resultado.
-async function emitir(env, amb, acceso, d, asociado) {
+async function emitir(env, amb, acceso, d, asociado, tope = -1) {
   for (let intento = 0; ; intento++) {
     const numero = (await ultimoNumero(amb, acceso, d)) + 1;
     const n = { ...d, ambiente: amb, numero, estado: "pendiente", creada: Date.now(), fecha: hoy() };
     const cols = Object.keys(n);
     let id;
     try {
-      id = (await env.DB.prepare(`INSERT INTO arca_comprobantes (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`)
-        .bind(...Object.values(n)).run()).meta.last_row_id;
+      // El tope se controla en la misma escritura: varios pedidos a la vez no lo pueden pasar.
+      const { meta } = await env.DB.prepare(`INSERT INTO arca_comprobantes (${cols.join(", ")}) SELECT ${cols.map(() => "?").join(", ")} WHERE ? < 0 OR (${DEL_MES}) < ?`)
+        .bind(...Object.values(n), tope, ...delMes(amb, d.usuario, d.cuit), tope).run();
+      if (!meta.changes) throw avisoLleno(tope);
+      id = meta.last_row_id;
     } catch (e) {
+      if (e instanceof Aviso) throw e;
       if (!/UNIQUE/i.test(String(e && e.message))) throw e;
       const ocupa = await env.DB.prepare("SELECT * FROM arca_comprobantes WHERE ambiente = ? AND cuit = ? AND pto = ? AND tipo = ? AND numero = ? AND estado = 'pendiente'")
         .bind(amb, d.cuit, d.pto, d.tipo, numero).first();
@@ -106,16 +110,33 @@ const facturaVigente = (env, amb, usuario, orden) =>
   env.DB.prepare("SELECT * FROM arca_comprobantes WHERE ambiente = ? AND usuario = ? AND orden = ? AND asociada IS NULL AND anulada = 0")
     .bind(amb, usuario, orden).first();
 
+// Facturas del mes contra el tope del plan. No cuentan las anuladas ni las notas de crédito.
+// Se suman las de la cuenta y las del CUIT.
+const DEL_MES = "SELECT count(*) FROM arca_comprobantes WHERE ambiente = ? AND (usuario = ? OR cuit = ?) AND asociada IS NULL AND anulada = 0 AND fecha LIKE ?";
+const delMes = (amb, usuario, cuit) => [amb, usuario, cuit || "", hoy().slice(0, 6) + "%"];
+const avisoLleno = (tope) => new Aviso(tope ? `Llegaste a las ${tope} facturas de este mes de tu plan. El 1 del mes que viene vas a poder hacer más.` : "Tu plan no incluye facturas.", 403);
+async function cupoDe(env, amb, usuario, request) {
+  const [p, c] = await Promise.all([topeDelPlan(request, usuario), certDe(env, amb, usuario)]);
+  const n = await env.DB.prepare(DEL_MES).bind(...delMes(amb, usuario, c && c.cuit)).first("count(*)");
+  return { plan: p.plan, tope: p.tope, vencida: p.vencida, usadas: n };
+}
+// Para mostrar: si no se puede saber, la pantalla sigue andando sin el contador.
+const cupoVisible = (...a) => cupoDe(...a).catch(() => null);
+const lleno = (c) => c.tope >= 0 && c.usadas >= c.tope;
+
 const TALLER = {
-  async orden(env, amb, usuario, q) {
+  async orden(env, amb, usuario, q, request) {
     const [t, c] = await Promise.all([datosDe(env, amb, usuario), certDe(env, amb, usuario)]);
     if (!t || !c || !c.cert) return { falta: true };
     const { results } = await env.DB.prepare("SELECT * FROM arca_comprobantes WHERE ambiente = ? AND usuario = ? AND orden = ? ORDER BY id")
       .bind(amb, usuario, ordenDe(q)).all();
-    return { ambiente: amb, condicion: t.condicion, comprobantes: results.map(publico) };
+    const cupo = await cupoVisible(env, amb, usuario, request);
+    // Si la factura de esta orden quedó a medias, su lugar ya está tomado: se tiene que poder terminar.
+    if (cupo && results.some((f) => f.estado === "pendiente" && !f.asociada && f.fecha.startsWith(hoy().slice(0, 6)))) cupo.usadas--;
+    return { ambiente: amb, condicion: t.condicion, comprobantes: results.map(publico), cupo };
   },
 
-  async facturar(env, amb, usuario, q) {
+  async facturar(env, amb, usuario, q, request) {
     const t = await datosCompletos(env, amb, usuario);
     const orden = ordenDe(q);
     const importe = Math.round(Number(q.importe) * 100);
@@ -139,13 +160,16 @@ const TALLER = {
       const r = await resolverPendiente(env, amb, acceso, previa);
       if (r) return { comprobante: publico(r), repetida: true };
     }
+    const cupo = await cupoDe(env, amb, usuario, request);
+    if (cupo.vencida) throw new Aviso("Tu licencia está vencida. Renovala para seguir facturando.", 403);
+    if (lleno(cupo)) throw avisoLleno(cupo.tope);
     const f = await emitir(env, amb, acceso, {
       usuario, orden, cuit: acceso.cuit, pto: t.pto, tipo, concepto: q.venta ? 1 : 3, importe, neto, iva: importe - neto,
       doc_tipo: !doc ? 99 : doc.length === 11 ? 80 : 96, doc_nro: doc || "0", cond_iva: cond,
       cliente: texto(q.cliente, 120), detalle,
       emisor: JSON.stringify({ razon: t.razon, domicilio: t.domicilio, iibb: t.iibb, inicio: t.inicio, condicion: t.condicion }),
-    });
-    return { comprobante: publico(f) };
+    }, null, cupo.tope);
+    return { comprobante: publico(f), cupo: { ...cupo, usadas: cupo.usadas + 1 } };
   },
 
   // Una factura no se borra: se anula con una nota de crédito por el total.
@@ -175,11 +199,11 @@ function ordenDe(q) {
 }
 
 Object.assign(TALLER, {
-  async panel(env, amb, usuario) {
-    const [c, t, algo] = await Promise.all([certDe(env, amb, usuario), datosDe(env, amb, usuario),
-      env.DB.prepare("SELECT 1 FROM arca_certs WHERE usuario = ? LIMIT 1").bind(usuario).first()]);
+  async panel(env, amb, usuario, q, request) {
+    const [c, t, algo, cupo] = await Promise.all([certDe(env, amb, usuario), datosDe(env, amb, usuario),
+      env.DB.prepare("SELECT 1 FROM arca_certs WHERE usuario = ? LIMIT 1").bind(usuario).first(), cupoVisible(env, amb, usuario, request)]);
     return {
-      cargado: !!algo, ambiente: amb, cuit: (c && (c.cuit_nuevo || c.cuit)) || null, vence: (c && c.cert && c.vence) || null, pedido: (c && c.csr_nuevo) || null,
+      cupo, cargado: !!algo, ambiente: amb, cuit: (c && (c.cuit_nuevo || c.cuit)) || null, vence: (c && c.cert && c.vence) || null, pedido: (c && c.csr_nuevo) || null,
       datos: t && { pto: t.pto, condicion: t.condicion, razon: t.razon, domicilio: t.domicilio, iibb: t.iibb, inicio: t.inicio },
     };
   },
@@ -254,7 +278,7 @@ export async function onRequestPost({ request, env, params }) {
     const amb = ambienteDe(request.url, env);
     if (amb === "prueba" && usuario !== "Admin") throw new Aviso("La facturación todavía está en prueba.", 403);
     await prepararTablas(env);
-    return json(await TALLER[accion](env, amb, usuario, q));
+    return json(await TALLER[accion](env, amb, usuario, q, request));
   } catch (e) {
     if (e instanceof Aviso || e instanceof ErrorArca) return json({ error: e.message }, e.status);
     console.error("arca:", e && e.stack);
