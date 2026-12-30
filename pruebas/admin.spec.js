@@ -250,6 +250,13 @@ test('Extras: los pesos salen del dólar en automático, y a mano no se mueven',
   await page.click('#btnGuardarModoExtras');
   await expect.poll(async () => (await precios('uno')).ars).toBe('36.000');
 
+  // Cada programa guarda su propio precio y no cambia el del otro.
+  await dos.locator('[data-f="usd"]').fill('7');
+  await guardar(dos);
+  await expect.poll(async () => (await precios('dos')).ars).toBe('21.000');
+  expect(await precios('uno')).toEqual({ ars: '36.000', usd: '12' });
+  await dos.locator('[data-f="usd"]').fill('');
+
   // Vaciar los dólares saca el precio.
   await dos.locator('[data-f="usdMensual"]').fill('');
   await guardar(dos);
