@@ -188,6 +188,84 @@ test('Programas extras: muestra los del sitio y crea uno nuevo', async ({ page, 
   await expect.poll(() => taller.datos('configuracion/sistema/extrasAlias/ars')).toBe('alias.inventado');
 });
 
+test('Extras: los pesos salen del dólar en automático, y a mano no se mueven', async ({ page, taller }) => {
+  let dolar = 1500;
+  await page.route('**/dolar?casa=*', (r) => (dolar ? r.fulfill({ json: { casa: new URL(r.request().url()).searchParams.get('casa'), valor: dolar, fecha: new Date().toISOString() } }) : r.fulfill({ status: 502, json: { error: 'x' } })));
+  const PRECIOS = 'configuracion/sistema/extrasPrecios', precios = (id) => taller.datos(PRECIOS + '/' + id);
+  await taller.datos('extras_catalogo', 'PUT', { uno: { nombre: 'Primero-X', creado: 1 }, dos: { nombre: 'Segundo-X', creado: 2 } });
+  await taller.datos(PRECIOS, 'PUT', { uno: { ars: '15000', usd: '10' }, dos: { usdMensual: '3,5', arsAnual: '40000' } });
+  await taller.ingresarAdmin();
+  const abrir = async () => {
+    await ir(page, 'extras');
+    await expect(page.locator('.pex-card', { hasText: 'Primero-X' })).toBeVisible();
+    await page.evaluate(() => document.querySelectorAll('.pex-card').forEach((c) => { c.open = /-X/.test(c.querySelector('summary').textContent); }));
+  };
+  const alDia = () => page.evaluate(() => exPreciosAlDia());
+  const uno = page.locator('.pex-card', { hasText: 'Primero-X' }), dos = page.locator('.pex-card', { hasText: 'Segundo-X' });
+  const usd = uno.locator('[data-f="usd"]'), estado = page.locator('#exDolarEstado');
+  const guardar = (c) => c.getByRole('button', { name: /guardar programa/i }).click();
+  await abrir();
+
+  // Al publicar queda a mano, con los precios de siempre.
+  await expect(uno.locator('[data-f="ars"]')).toHaveValue('15.000');
+  await expect(page.locator('#btnGuardarModoExtras')).toBeHidden();
+
+  // Elegir Automático muestra la cuenta y no guarda nada hasta tocar el botón.
+  await page.click('#exModo-auto');
+  await usd.fill('12');
+  await expect(uno.locator('[data-per="Unico"] .precio-res')).toContainText('AR$ 18.000');
+  await expect(uno.locator('[data-f="ars"]')).toBeHidden();
+  expect(await precios('uno')).toEqual({ ars: '15000', usd: '10' });
+  await guardar(uno);
+  await expect.poll(() => precios('uno')).toEqual({ ars: '18.000', usd: '12' });
+  // El otro programa también queda al día; lo cargado solo en pesos no se toca.
+  expect(await precios('dos')).toEqual({ usdMensual: '3,5', arsMensual: '5.300', arsAnual: '40000' });
+  expect(await taller.datos('configuracion/admin/extras_dolar')).toMatchObject({ auto: true, casa: 'oficial', valor: 1500 });
+  await expect(page.locator('#btnGuardarModoExtras')).toBeHidden();
+
+  // Sube un poco: se actualiza solo, sin borrar lo que se está escribiendo.
+  dolar = 1600;
+  await uno.locator('[data-f="resumen"]').fill('escribiendo');
+  await alDia();
+  expect((await precios('uno')).ars).toBe('19.200');
+  await expect(uno.locator('[data-f="resumen"]')).toHaveValue('escribiendo');
+
+  // Sin cotización quedan los últimos precios; se puede guardar otro dato, pero no otro precio.
+  dolar = 0;
+  await alDia();
+  await expect(estado).toContainText('quedan como están');
+  await guardar(uno);
+  await expect.poll(() => taller.datos('extras_catalogo/uno/resumen')).toBe('escribiendo');
+  expect(await precios('uno')).toEqual({ ars: '19.200', usd: '12' });
+  await usd.fill('20');
+  await guardar(uno);
+  await expect(uno.getByRole('button', { name: /guardar programa/i })).toBeEnabled();
+  expect(await precios('uno')).toEqual({ ars: '19.200', usd: '12' });
+
+  // Un salto grande espera el visto bueno.
+  dolar = 3000;
+  await alDia();
+  await expect(estado).toContainText('cambió mucho');
+  expect((await precios('uno')).ars).toBe('19.200');
+  await page.click('#btnGuardarModoExtras');
+  await expect.poll(async () => (await precios('uno')).ars).toBe('36.000');
+
+  // Vaciar los dólares saca el precio.
+  await dos.locator('[data-f="usdMensual"]').fill('');
+  await guardar(dos);
+  await expect.poll(() => precios('dos')).toEqual({ arsAnual: '40000' });
+
+  // A mano no se mueve más.
+  await page.click('#exModo-mano');
+  await uno.locator('[data-f="ars"]').fill('25000');
+  await guardar(uno);
+  await expect.poll(async () => (await precios('uno')).ars).toBe('25.000');
+  dolar = 3100;
+  await alDia();
+  expect((await precios('uno')).ars).toBe('25.000');
+  expect((await taller.datos('configuracion/admin/extras_dolar')).auto).toBe(false);
+});
+
 test('un taller nunca baja el panel de admin ni puede abrirlo', async ({ page, taller }) => {
   const bajados = [];
   page.on('request', (r) => bajados.push(new URL(r.url()).pathname));
