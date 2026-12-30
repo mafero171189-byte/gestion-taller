@@ -134,6 +134,14 @@ const test = base.extend({
         return nueva;
       },
       fila: (o) => page.locator('#tableBody tr', { hasText: o.cliente }),
+      // En el celular los botones aparecen al abrir el renglón. Devuelve la fila abierta.
+      async abrirOrden(o) {
+        const fila = taller.fila(o);
+        await expect(fila).toBeVisible();
+        if (page.viewportSize().width < 800 && !(await fila.getAttribute('class') || '').includes('abierta')) await fila.locator('.ges-falla').click();
+        await expect(fila.getByRole('button', { name: '❌' })).toBeVisible();
+        return fila;
+      },
     };
     await use(taller);
     expect(errores, 'la app no tiene que tirar errores').toEqual([]);

@@ -535,6 +535,43 @@
             #page-ventas[data-vista="lista"] .rep-pago { text-align: right; }
         }
         .action-btns { display: flex; gap: 4px; }
+        /* Órdenes de Gestión: en la computadora es una tabla; en el celular, renglones que se abren al tocarlos (ver abrirFila) */
+        .solo-cel, .ges-dos { display: none; }
+        @media (max-width: 799px) {
+            .solo-cel { display: inline; }
+            .solo-pc, #mainTable thead { display: none; }
+            #mainTable, #tableBody { display: block; min-width: 0; }
+            #tableBody tr { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; padding: 10px 40px 10px 8px; border-bottom: 1px solid var(--gray-200); font-family: 'Outfit', sans-serif; cursor: pointer; }
+            #tableBody tr.abierta { background: var(--gray-50); border-radius: 12px; }
+            #tableBody td { display: contents; }
+            #tableBody td > br, #tableBody .ges-pc { display: none; }
+            #tableBody .link-historial-cliente { grid-area: 1 / 1 / 2 / 3; font-size: 16px; }
+            #tableBody .badge-status { grid-area: 1 / 3; justify-self: end; }
+            #tableBody .ges-equipo { grid-area: 2 / 1 / 3 / 3; font-size: 14px; }
+            #tableBody .ges-saldo { grid-area: 2 / 3 / 4 / 4; align-self: start; justify-self: end; max-width: 45vw; font-size: 15px; font-weight: 700; text-align: right; }
+            #tableBody .ges-nro { grid-area: 3 / 1; font-size: 13px; }
+            #tableBody .ges-falla { grid-area: 3 / 2; margin-left: -3px; font-size: 13px !important; }
+            #tableBody .ges-fecha { grid-area: 4 / 1 / 5 / 4; font-size: 13px !important; }
+            #tableBody .ges-dos { grid-area: 5 / 1 / 6 / 4; display: flex; gap: 8px; margin: 6px -32px 0 0; }
+            #tableBody .ges-dos button { flex: 1; min-height: 42px; margin: 0; padding: 6px; border: none; border-radius: 8px; background: var(--gray-600); color: white; font: 700 13px 'Outfit', sans-serif; cursor: pointer; }
+            #tableBody .ges-dos .btn-wapp { background: var(--wapp); }
+            #tableBody .ges-btns { grid-area: 6 / 1 / 7 / 4; display: flex; gap: 6px; margin: 6px -32px 2px 0; }
+            #tableBody .ges-btns button { flex: 1; min-width: 0; min-height: 46px; margin: 0; padding: 5px 0; font-family: 'Outfit', sans-serif; font-size: 15px; }
+            #tableBody .ges-btns .solo-cel { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--gray-900); }
+            #tableBody tr:not(.abierta) :is(.ges-fecha, .ges-dos, .ges-btns, .ges-tipo) { display: none; }
+            #tableBody tr:not(.abierta) :is(.link-historial-cliente, .ges-equipo, .ges-falla) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+            #tableBody tr:not(.abierta) .link-historial-cliente { color: var(--gray-900) !important; text-decoration: none !important; }
+            #tableBody tr.abierta :is(.link-historial-cliente, .ges-equipo, .ges-falla) { overflow-wrap: anywhere; }
+            body.dark-mode #tableBody tr { border-color: var(--navy-850); color: var(--gray-200); }
+            body.dark-mode #tableBody tr.abierta { background: var(--navy-900); }
+            body.dark-mode #tableBody .link-historial-cliente { color: var(--slate-50) !important; }
+            body.dark-mode #tableBody :is(.ges-falla, .ges-fecha) { color: var(--slate-200) !important; }
+            body.dark-mode #tableBody .fila-mas { background: none !important; }
+            body.dark-mode #tableBody .ges-dos button { background: var(--navy-850) !important; }
+            body.dark-mode #tableBody .ges-dos .btn-wapp { background: #15803d !important; }
+            body.dark-mode #tableBody .ges-btns .solo-cel { color: var(--gray-200); }
+        }
+        @media (min-width: 800px) { .ges-btns { display: contents; } }
         .action-btns button { border: 1px solid var(--gray-200); background: white; padding: 8px; border-radius: 8px; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
         .action-btns button:hover { background: var(--indigo-25); border-color: var(--secondary); }
         
@@ -3832,7 +3869,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     <div id="top-search-bar"><div class="tsb-inner"><span class="tsb-ico">🔎</span><input type="text" id="search" placeholder="Buscar en órdenes activas e historial..." onkeyup="busquedaGlobal()" autocomplete="off"><button type="button" class="tsb-close" onclick="cerrarBuscadorTop()" aria-label="Cerrar búsqueda">✕</button></div></div>
    </div>
    <div class="container">
-    <div id="page-gestion" class="page active" style="display:block;">
+    <div id="page-gestion" class="page active" data-vista="lista" style="display:block;">
 
      <!-- ── ONBOARDING PANEL (solo usuarios nuevos) ── -->
      <div id="onboarding-panel" style="display:none; background:linear-gradient(135deg,var(--indigo-75),var(--purple-25)); border:1.5px solid #c7d2fe; border-radius:16px; padding:20px; margin-bottom:20px;">
@@ -6007,6 +6044,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function abrirFila(fila, e) {
         const pagina = fila.closest('.page'); // no está si el botón tocado ya redibujó la lista
         if (innerWidth >= 800 || !pagina || pagina.dataset.vista !== 'lista') return;
+        if (e.target.closest('#tableBody :is(.badge-status[onclick], .ges-saldo[data-toca])')) return; // abren su propia ventana
         const abrir = !fila.classList.contains('abierta');
         if (!abrir && e.target.closest('button:not(.fila-mas), select, .link-historial-cliente')) return;
         e.stopPropagation(); // con la fila cerrada, tocar el nombre también la abre
@@ -9206,6 +9244,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                             if (searchInput) {
                                 searchInput.value = reg.orden || _pAbrir;
                                 if (window.topSearchSync) topSearchSync(true);
+                                filaAbierta = reg.id;
                                 renderTable();
                                 // Scroll a la orden filtrada
                                 setTimeout(() => {
@@ -12741,29 +12780,41 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             let badgeVentaRapida = r.esVentaRapida ? `<br><span style="background:var(--purple-700); color:white; font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold; display:inline-block; margin-top:3px;">🛒 VENTA DIRECTA</span>` : '';
             let badgeHistorial = (r.archivado && !modoArchivo && bus.length > 0) ? `<br><span style="background:var(--gray-600); color:white; font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold; display:inline-block; margin-top:2px;">📁 HISTORIAL</span>` : '';
 
-            _filasHTML.push(`<tr>
-                <td><b>${nroLimpio}</b> <span style="cursor:pointer;" onclick="openHistory('${r.id}')">🕒</span><br>
-                <span style="font-size:10px; color:var(--gray-600);"><b>${fechaMostrar}</b></span></td>
+            const abierta = filaAbierta === r.id;
+            // El tipo de equipo no entra en el renglón cerrado del celular: se ve al abrirlo.
+            const marcaModelo = `${r.marca || ''} ${r.modelo || ''}`.trim();
+            const equipoHTML = r.equipo && marcaModelo ? `<span class="ges-tipo">${escaparHTML(r.equipo)} </span>${escaparHTML(marcaModelo)}` : escaparHTML(equipoCompleto);
+            const tocaSaldo = !r.esVentaRapida && !r.archivado;
+
+            _filasHTML.push(`<tr${abierta ? ' class="abierta"' : ''} data-fila="${r.id}" onclick="abrirFila(this, event)">
+                <td><b class="ges-nro">${nroLimpio}</b> <span class="ges-pc" style="cursor:pointer;" onclick="openHistory('${r.id}')">🕒</span><br>
+                <span class="ges-fecha" style="font-size:10px; color:var(--gray-600);"><span class="solo-cel">📅 </span><b>${fechaMostrar}</b></span></td>
                 <td>
                     <b style="cursor:pointer; color:var(--secondary); text-decoration:underline;" class="link-historial-cliente" data-cliente="${escaparHTML(r.cliente)}" data-tel="${escaparHTML(String(r.tel || ''))}" title="Ver Historial">${escaparHTML(r.cliente)}</b><br>
-                    ${!r.esVentaRapida ? `<button class="btn-wapp" onclick="enviarWhatsApp('${r.id}')">📲 WhatsApp</button>` : ''}
+                    ${!r.esVentaRapida ? `<button class="btn-wapp ges-pc" onclick="enviarWhatsApp('${r.id}')">📲 WhatsApp</button>` : ''}
                 </td>
                 <td>
-                    ${escaparHTML(equipoCompleto)} ${badgeVentaRapida}${badgeHistorial}<br>
-                    <span style="font-size:11px; color:var(--gray-600); font-style:italic;">🛠️ ${escaparHTML(fallaLimpia)}</span>
+                    <span class="ges-equipo">${equipoHTML} ${badgeVentaRapida}${badgeHistorial}</span><br>
+                    <span class="ges-falla" style="font-size:11px; color:var(--gray-600); font-style:italic;"><span class="solo-pc">🛠️ </span><span class="solo-cel">·&nbsp;</span>${escaparHTML(fallaLimpia)}</span>
                 </td>
                 <td><span class="badge-status ${r.entregadoSinCobrar && !r.archivado ? 'st-entregado-sin-cobrar' : 'st-' + (r.estado || 'Pendiente').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-')}" ${!r.esVentaRapida ? `onclick="openStatusModal('${r.id}')"` : ''}>${r.entregadoSinCobrar && !r.archivado ? '📦 Entregado s/c' : (r.estado || 'Pendiente')}</span></td>
-                <td ${(!r.esVentaRapida && !r.archivado) ? `onclick="openPriceModal('${r.id}')" style="cursor: pointer;"` : (r.archivado ? 'title="Usá el lápiz ✏️ para editar"' : '')}>
-                    ${estadoPagoHTML}
+                <td ${tocaSaldo ? `onclick="openPriceModal('${r.id}')" style="cursor: pointer;"` : (r.archivado ? 'title="Usá el lápiz ✏️ para editar"' : '')}>
+                    <div class="ges-saldo"${tocaSaldo ? ' data-toca' : ''}>${estadoPagoHTML}</div>
                 </td>
                 <td class="action-btns">
-                    ${!r.esVentaRapida ? `<button onclick="abrirFotos('${r.id}')">🖼️</button>` : ''}
-                    ${!r.esVentaRapida ? `<button onclick="imprimir('${r.id}')">📄</button>` : `<button onclick="abrirModalNombreRecibo('${r.id}')" title="Recibo de venta">📄</button>`}
-                    ${!r.esVentaRapida ? `` : ''}
-                    ${!r.esVentaRapida ? `<button onclick="editar('${r.id}')">✏️</button>` : ''}
-                    ${!r.esVentaRapida ? `<button onclick="archivar('${r.id}')">${r.archivado ? '🔙' : '📁'}</button>` : ''}
-                    ${(r.archivado && !r.esVentaRapida) ? `<button onclick="abrirModalGarantia('${r.id}')" title="Reingresar por Garantía" style="color:var(--purple-600);">🔄</button>` : ''}
-                    <button onclick="openDeleteModal('${r.id}')" style="color:red;">❌</button>
+                    <button type="button" class="fila-mas" aria-label="Ver más" aria-expanded="${abierta}">⌄</button>
+                    <div class="ges-dos">
+                        ${!r.esVentaRapida ? `<button class="btn-wapp" onclick="enviarWhatsApp('${r.id}')">📲 WhatsApp</button>` : ''}
+                        <button onclick="openHistory('${r.id}')">🕒 Historial</button>
+                    </div>
+                    <div class="ges-btns">
+                    ${!r.esVentaRapida ? `<button onclick="abrirFotos('${r.id}')">🖼️<span class="solo-cel">Fotos</span></button>` : ''}
+                    ${!r.esVentaRapida ? `<button onclick="imprimir('${r.id}')">📄<span class="solo-cel">Ticket</span></button>` : `<button onclick="abrirModalNombreRecibo('${r.id}')" title="Recibo de venta">📄<span class="solo-cel">Ticket</span></button>`}
+                    ${!r.esVentaRapida ? `<button onclick="editar('${r.id}')">✏️<span class="solo-cel">Editar</span></button>` : ''}
+                    ${!r.esVentaRapida ? `<button onclick="archivar('${r.id}')">${r.archivado ? '🔙' : '📁'}<span class="solo-cel">${r.archivado ? 'Volver' : 'Archivar'}</span></button>` : ''}
+                    ${(r.archivado && !r.esVentaRapida) ? `<button onclick="abrirModalGarantia('${r.id}')" title="Reingresar por Garantía" style="color:var(--purple-600);">🔄<span class="solo-cel">Garantía</span></button>` : ''}
+                    <button onclick="openDeleteModal('${r.id}')" style="color:red;">❌<span class="solo-cel">Borrar</span></button>
+                    </div>
                 </td></tr>`);
         });
 
