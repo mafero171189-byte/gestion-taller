@@ -3,6 +3,13 @@ const { test, expect } = require('./base');
 test.use({ aparte: true });
 const ir = (page, seccion) => page.evaluate((s) => showPage(s), seccion);
 const filaTaller = (page, taller) => page.locator('#userTableBody tr', { hasText: taller.wa });
+// En el celular los botones aparecen al abrir el renglón.
+async function abrirTaller(page, taller) {
+  const fila = filaTaller(page, taller);
+  await expect(fila).toBeVisible();
+  if (page.viewportSize().width < 800 && !(await fila.getAttribute('class') || '').includes('abierta')) await fila.locator('.lic-wa').click();
+  await expect(fila.getByTitle('Borrar')).toBeVisible();
+}
 
 test('Licencias: lista los talleres, cambia el plan y suspende', async ({ page, taller }) => {
   await taller.datos('solicitudes_reset/' + taller.wa, 'PUT', { estado: 'pendiente', fecha: 'hoy' });
@@ -11,6 +18,7 @@ test('Licencias: lista los talleres, cambia el plan y suspende', async ({ page, 
   await expect(filaTaller(page, taller)).toContainText('PERMANENTE · Anual');
   await expect(page.locator('#resetRequestsPanel')).toContainText(taller.wa);
 
+  await abrirTaller(page, taller);
   await filaTaller(page, taller).getByTitle('Gestionar Licencia').click();
   await page.click('#btnPlanMensual');
   await page.locator('#licenciaModal').getByRole('button', { name: /guardar/i }).click();
@@ -28,10 +36,53 @@ test('Licencias: lista los talleres, cambia el plan y suspende', async ({ page, 
   await expect(filaTaller(page, taller)).toContainText('PERMANENTE');
 });
 
+test('Licencias: en el celular son renglones que se abren, sin deslizar al costado', async ({ page, taller }) => {
+  const dia = 864e5, otro = (wa, datos) => taller.datos('usuarios_registrados/' + wa, 'PUT', { whatsapp: wa, estado: 'activo', ...datos });
+  await otro('5491100002468', { tipoLicencia: 'permanente', fechaExpiracion: Date.now() - 3 * dia, fechaAlta: '20/9/2026, 10:00' });
+  await otro('5491100001234', { tipoLicencia: 'prueba', fechaExpiracion: Date.now() + 5 * dia, fechaAlta: '12/12/2026, 10:00', authEmail: 'un.taller.con.nombre.largo@ejemplo.com' });
+  await otro('5491100003141', { estado: 'suspendido', tipoLicencia: 'permanente', fechaExpiracion: Date.now() + 37 * dia, fechaAlta: '5/7/2026, 10:00' });
+  await taller.ingresarAdmin();
+  await ir(page, 'usuarios');
+  const filas = page.locator('#userTableBody tr');
+  await expect(filas).toHaveCount(4);
+  const celular = page.viewportSize().width < 800;
+  await expect(page.locator('#licBarra')).toBeVisible({ visible: celular });
+  await expect(page.locator('#licTabla thead')).toBeVisible({ visible: !celular });
+  if (!celular) {
+    await expect(filas.first().getByTitle('Borrar')).toBeVisible();
+    await expect(page.locator('#userTableBody .solo-cel:visible, #userTableBody .fila-mas:visible')).toHaveCount(0);
+    return;
+  }
+
+  await expect(page.locator('#licCuantos')).toHaveText('4 talleres');
+  await expect(filas.first()).toContainText('5491100002468');   // la vencida, arriba
+  await expect(page.locator('#userTableBody .lic-btns:visible')).toHaveCount(0);
+  const prueba = filas.filter({ hasText: '5491100001234' });
+  await prueba.click();
+  await expect(prueba.getByTitle('Dispositivos')).toBeVisible();
+  await expect(prueba.getByText('un.taller.con.nombre.largo@ejemplo.com')).toBeVisible();
+  expect(await page.locator('#licTabla').evaluate((t) => t.scrollWidth - t.clientWidth)).toBe(0);
+
+  // Abrir otro cierra el anterior, y sigue abierto cuando llega un cambio de la base.
+  await filas.first().click();
+  await expect(page.locator('#userTableBody .lic-btns:visible')).toHaveCount(1);
+  await taller.datos('usuarios_registrados/5491100001234/ultimoIngreso', 'PUT', Date.now());
+  await expect(prueba).toContainText('hace');
+  await expect(filas.first().getByTitle('Borrar')).toBeVisible();
+  await filas.first().locator('.fila-mas').click();
+  await expect(page.locator('#userTableBody .lic-btns:visible')).toHaveCount(0);
+
+  await page.selectOption('#licOrdenar', 'alta');
+  await expect(filas.first()).toContainText('5491100001234');
+  await page.selectOption('#licOrdenar', 'licencia');
+  await expect(filas.last()).toContainText('5491100003141');
+});
+
 test('Licencias: borrar un taller se lleva todos sus datos', async ({ page, taller }) => {
   await taller.datos(`stock_usuarios/${taller.wa}/art1`, 'PUT', { nombre: 'Funda' });
   await taller.ingresarAdmin();
   await ir(page, 'usuarios');
+  await abrirTaller(page, taller);
   await filaTaller(page, taller).getByTitle('Borrar').click();
   await page.click('#confirmDeleteLicenseBtn');
   await expect(filaTaller(page, taller)).toHaveCount(0);
@@ -188,6 +239,7 @@ test('Licencias: borrar un taller elimina sus fotos de la nube', async ({ page, 
   await taller.datos(`fotos_ordenes/${taller.wa}/ord1`, 'PUT', { fotos: [nube.link('a')] });
   await taller.ingresarAdmin();
   await ir(page, 'usuarios');
+  await abrirTaller(page, taller);
   await filaTaller(page, taller).getByTitle('Borrar').click();
   await page.click('#confirmDeleteLicenseBtn');
   await expect.poll(nube.quedan).toEqual(['ajena']);

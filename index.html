@@ -6005,7 +6005,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     // Se guarda cuál está abierta porque las listas se redibujan solas al llegar cambios.
     let filaAbierta = null;
     function abrirFila(fila, e) {
-        if (innerWidth >= 800 || fila.closest('.page').dataset.vista !== 'lista') return;
+        const pagina = fila.closest('.page'); // no está si el botón tocado ya redibujó la lista
+        if (innerWidth >= 800 || !pagina || pagina.dataset.vista !== 'lista') return;
         const abrir = !fila.classList.contains('abierta');
         if (!abrir && e.target.closest('button:not(.fila-mas), select, .link-historial-cliente')) return;
         e.stopPropagation(); // con la fila cerrada, tocar el nombre también la abre
