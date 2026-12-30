@@ -317,7 +317,7 @@
         </ul>
         <h4>Anotar un gasto</h4>
         <ul>
-        <li>Tocá <b>🧾 ANOTAR GASTO</b> y cargá qué fue, el monto, la fecha y cómo lo pagaste. Si te equivocás, lo borrás desde la tabla de movimientos.</li>
+        <li>Tocá <b>🧾 ANOTAR GASTO</b> y cargá qué fue, el monto, la fecha y cómo lo pagaste. Si te equivocás, lo borrás desde el detalle de movimientos.</li>
         </ul>
         <h4>Caja del día</h4>
         <ul>
@@ -327,6 +327,12 @@
         <li><b>Si te equivocaste,</b> tocá <b>🔓 REABRIR CAJA</b>.</li>
         <li><b>Repuestos pagados con plata del cajón:</b> tildá <b>Descontar del efectivo los repuestos del día</b>.</li>
         <li>Más abajo están las cajas de los últimos 10 días.</li>
+        </ul>
+        <h4>Detalle de movimientos</h4>
+        <ul>
+        <li>En el celular están agrupados por día, con el total que entró cada día. <b>Ver más</b> trae los anteriores.</li>
+        <li>Tocá un movimiento para ver el equipo, la forma de pago y la ganancia. Ahí también se anula o se borra.</li>
+        <li>En la computadora es una tabla: tocá el título de una columna para ordenarla.</li>
         </ul>
         <h4>Señas y Excel</h4>
         <ul>

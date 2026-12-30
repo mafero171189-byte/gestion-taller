@@ -198,7 +198,7 @@ function _calcConta(diaFiltro, targetMonthStr, targetYearStr) {
         if (coincideIngreso || coincideSaldo || coincideEntrega) {
             if (!movsMap[r.id]) {
                 let equipoCompleto = `${r.equipo || ''} ${r.marca || ''} ${r.modelo || ''}`.trim();
-                movsMap[r.id] = { id: r.id, orden: r.orden, cliente: r.esVentaRapida ? (r.cliente && r.cliente !== 'Venta de Mostrador' ? r.cliente : 'Venta de Mostrador') : r.cliente, desc: new Set(), metodo: new Set(), ingreso: 0, egreso: 0, fechaRaw: r.fecha, esVentaRapida: r.esVentaRapida, equipo: equipoCompleto };
+                movsMap[r.id] = { id: r.id, orden: r.orden, cliente: r.esVentaRapida ? (r.cliente && r.cliente !== 'Venta de Mostrador' ? r.cliente : 'Venta de Mostrador') : r.cliente, desc: new Set(), metodo: new Set(), cobros: [], ingreso: 0, egreso: 0, fechaRaw: r.fecha, esVentaRapida: r.esVentaRapida, equipo: equipoCompleto };
             }
         
             let mov = movsMap[r.id];
@@ -221,6 +221,7 @@ function _calcConta(diaFiltro, targetMonthStr, targetYearStr) {
                     if (pActual > 0) {
                         mov.ingreso += pActual;
                         mov.desc.add('Venta Directa');
+                        mov.cobros.push({ que: 'Venta Directa', monto: pActual, fecha: r.fecha });
                         if(r.metodoPagoSena && r.metodoPagoSena !== '-') mov.metodo.add(r.metodoPagoSena);
                     
                         addIngreso(r.metodoPagoSena, pActual);
@@ -230,6 +231,7 @@ function _calcConta(diaFiltro, targetMonthStr, targetYearStr) {
                     if (senaOrig > 0) {
                         mov.ingreso += senaOrig;
                         mov.desc.add('Seña');
+                        mov.cobros.push({ que: 'Seña', monto: senaOrig, fecha: r.fecha });
                         if(r.metodoPagoSena && r.metodoPagoSena !== '-' && r.metodoPagoSena !== 'A Cotizar' && r.metodoPagoSena !== 'No pagó') mov.metodo.add(r.metodoPagoSena);
                     
                         addIngreso(r.metodoPagoSena, senaOrig);
@@ -257,6 +259,7 @@ function _calcConta(diaFiltro, targetMonthStr, targetYearStr) {
                     mov.desc.add('Saldo');
                     if(r.metodoPagoSaldo && r.metodoPagoSaldo !== '-') mov.metodo.add(r.metodoPagoSaldo);
                     mov.fechaRaw = fechaSaldoRef || estadoEntregado.fecha; 
+                    mov.cobros.push({ que: 'Saldo', monto: cobro, fecha: mov.fechaRaw });
                 
                     addIngreso(r.metodoPagoSaldo, cobro);
                 } else if (r.entregadoSinCobrar) {
@@ -336,7 +339,7 @@ function _calcConta(diaFiltro, targetMonthStr, targetYearStr) {
 
         return {
             id: m.id, orden: m.orden, cliente: m.cliente, 
-            descStr: Array.from(m.desc).join(' + '),
+            descStr: Array.from(m.desc).join(' + '), cobros: m.cobros,
             metodoStr: metodoDetallado,
             ingreso: m.ingreso, egreso: m.egreso, fechaRaw: m.fechaRaw,
             esVentaRapida: m.esVentaRapida, equipo: m.equipo,
@@ -643,6 +646,90 @@ function ordenarConta(col) {
     renderTablaContabilidad();
 }
 
+// Borrar el gasto, anular el movimiento o cobrar la deuda.
+function botonMovimiento(v) {
+    return v.esGastoExtra ? `<button onclick="eliminarGastoExtra('${v.id}')" style="background:white; color:var(--danger); border:1px solid var(--danger); padding:6px; border-radius:6px; cursor:pointer;" title="Eliminar Gasto">🗑️ Borrar</button>` : (!v.deudaPendiente ? `<button onclick="eliminarMovimiento('${v.id}', '${v.descStr}')" style="background:white; color:var(--danger); border:1px solid var(--danger); padding:6px; border-radius:6px; cursor:pointer;" title="Eliminar Movimiento">🗑️ Anular</button>` : `<button onclick="cobrarDeudaPendiente('${v.id}')" style="background:var(--green-600); color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:12px;">💰 Cobrar</button>`);
+}
+
+// ═══ Movimientos en el celular: renglones agrupados por día ═══
+// Mismo ancho que cambia Fichas o Lista en las otras pantallas. En la computadora queda la tabla.
+const contaAngosta = matchMedia('(max-width: 799px)');
+contaAngosta.addEventListener('change', () => renderTablaContabilidad());
+const CONTA_TANDA = 10;
+let contaVistos = CONTA_TANDA, contaFiltro = '', contaAbierto = null;
+
+function verMasMovimientos() {
+    contaVistos += CONTA_TANDA;
+    renderTablaContabilidad();
+}
+
+// Se guarda cuál está abierto porque la lista se redibuja sola. El renglón lo abre el navegador
+// después de este toque: acá todavía está como antes.
+function abrirMovimiento(fila) {
+    contaAbierto = fila.open ? null : fila.dataset.clave;
+    document.querySelectorAll('#contabilidad-diaria .mov[open]').forEach(f => { if (f !== fila) f.open = false; });
+}
+
+function movimientosPorDia(movs, busqueda) {
+    // Al cambiar de período o de búsqueda se empieza otra vez por los últimos.
+    const filtro = [document.getElementById('selectMes').value, document.getElementById('inputDia').value, busqueda].join('|');
+    if (filtro !== contaFiltro) { contaFiltro = filtro; contaVistos = CONTA_TANDA; contaAbierto = null; }
+
+    const titulo = '<h3 class="mov-titulo">📋 Detalle de Movimientos Financieros</h3>';
+    if (!movs.length) return titulo + '<p style="color:var(--gray-600); font-style:italic;">No se encontraron movimientos.</p>';
+
+    const diaDe = (fecha) => { const d = parseFechaAR(fecha); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+    // La seña y el saldo van cada uno en el día en que entraron: así el total de cada día coincide
+    // con las tarjetas y la caja. El repuesto y la deuda van una sola vez, en el día del movimiento.
+    const dias = new Map();
+    movs.forEach(m => {
+        const propio = diaDe(m.fechaRaw), partes = new Map();
+        const parte = (dia, fecha) => {
+            if (!partes.has(dia)) partes.set(dia, { m, dia, fecha, entro: 0, que: [], principal: dia === propio });
+            return partes.get(dia);
+        };
+        (m.cobros || []).forEach(c => { const p = parte(diaDe(c.fecha), c.fecha); p.entro += c.monto; p.que.push(c.que); });
+        const deCobros = (m.cobros || []).map(c => c.que), resto = m.descStr.split(' + ').filter(q => !deCobros.includes(q));
+        if (resto.length || !partes.size) {
+            const p = parte(propio, m.fechaRaw);
+            p.que = resto.concat(p.que);
+        }
+        partes.forEach(p => { if (!dias.has(p.dia)) dias.set(p.dia, []); dias.get(p.dia).push(p); });
+    });
+
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    const ayer = new Date(hoy); ayer.setDate(ayer.getDate() - 1);
+    const nombre = (dia) => dia === hoy.getTime() ? 'Hoy' : dia === ayer.getTime() ? 'Ayer' : new Date(dia).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' });
+    const total = [...dias.values()].reduce((n, filas) => n + filas.length, 0);
+    let html = titulo, vistos = 0;
+    for (const dia of [...dias.keys()].sort((a, b) => b - a)) {
+        if (vistos >= contaVistos) break;   // siempre días enteros, para que el total cierre con lo que se ve
+        const filas = dias.get(dia).sort((a, b) => parseFechaAR(b.fecha) - parseFechaAR(a.fecha));
+        html += `<div class="mov-dia"><span>${nombre(dia)}</span><span>Entró ${fmt.format(filas.reduce((t, p) => t + p.entro, 0))}</span></div>` + filas.map(filaMovimiento).join('');
+        vistos += filas.length;
+    }
+    if (vistos < total) html += `<button type="button" class="mov-mas" onclick="verMasMovimientos()">Ver más (quedan ${total - vistos})</button>`;
+    return html;
+}
+
+function filaMovimiento(p) {
+    const m = p.m, clave = m.id + '|' + p.dia, egreso = p.principal ? m.egreso : 0, debe = p.principal ? m.deudaPendiente : 0;
+    const hora = ((p.fecha || '').split(',')[1] || '').trim().split(':').slice(0, 2).join(':');
+    const ganancia = m.ingreso - m.egreso;
+    const monto = p.entro > 0 ? `<b class="entra">+${fmt.format(p.entro)}</b>`
+        : debe > 0 ? `<b class="debe">${fmt.format(debe)}</b>`
+        : egreso > 0 ? `<b class="sale">-${fmt.format(egreso)}</b>` : `<b>${fmt.format(0)}</b>`;
+    const abajo = debe > 0 ? (p.entro > 0 ? 'debe ' + fmt.format(debe) : 'sin cobrar') : p.entro > 0 && egreso > 0 ? 'repuesto -' + fmt.format(egreso) : '';
+    const dato = (nombre, valor) => valor ? `<p><span>${nombre}</span><b>${valor}</b></p>` : '';
+    return `<details class="mov" ${contaAbierto === clave ? 'open' : ''} data-clave="${escaparHTML(clave)}">
+        <summary onclick="abrirMovimiento(this.parentElement)"><span class="mov-quien"><b>${escaparHTML(m.cliente)}</b><small>${m.esGastoExtra ? '' : escaparHTML(m.orden) + ' · '}${escaparHTML(p.que.join(' + '))}</small></span>
+        <span class="mov-monto">${monto}<small>${abajo}</small></span></summary>
+        <div class="mov-detalle">${dato('Equipo', escaparHTML(m.equipo))}${dato('Hora', escaparHTML(hora))}${dato('Método', m.metodoStr === '-' || (debe > 0 && !m.ingreso) ? '' : escaparHTML(m.metodoStr))}
+        ${p.entro !== m.ingreso ? dato('Cobrado en total', fmt.format(m.ingreso)) : ''}${m.egreso > 0 && !m.esGastoExtra ? dato('Repuesto', '-' + fmt.format(m.egreso)) : ''}
+        ${m.esGastoExtra || m.deudaPendiente > 0 ? '' : dato('Ganancia', fmt.format(ganancia))}${botonMovimiento(m)}</div>
+    </details>`;
+}
+
 function renderTablaContabilidad() {
     let bus = document.getElementById('search-conta').value.toLowerCase();
     let arr = [...movimientosActuales];
@@ -681,6 +768,11 @@ function renderTablaContabilidad() {
         if (valA > valB) return sortAscConta ? 1 : -1;
         return 0;
     });
+
+    if (contaAngosta.matches) {
+        document.getElementById('contabilidad-diaria').innerHTML = movimientosPorDia(arr, bus);
+        return;
+    }
 
     let listHtml = `<h3 style="margin-top:0px; border-bottom:2px solid var(--gray-200); padding-bottom:10px;">📋 Detalle de Movimientos Financieros</h3>`;
     
@@ -728,7 +820,7 @@ function renderTablaContabilidad() {
                     if (gan < 0) return `<b style="color:var(--danger);">${fmt.format(gan)}</b>`;
                     return '<span style="color:var(--gray-500);">$0</span>';
                 })()}</td>
-                <td class="action-btns">${v.esGastoExtra ? `<button onclick="eliminarGastoExtra('${v.id}')" style="background:white; color:var(--danger); border:1px solid var(--danger); padding:6px; border-radius:6px; cursor:pointer;" title="Eliminar Gasto">🗑️ Borrar</button>` : (!v.deudaPendiente ? `<button onclick="eliminarMovimiento('${v.id}', '${v.descStr}')" style="background:white; color:var(--danger); border:1px solid var(--danger); padding:6px; border-radius:6px; cursor:pointer;" title="Eliminar Movimiento">🗑️ Anular</button>` : `<button onclick="cobrarDeudaPendiente('${v.id}')" style="background:var(--green-600); color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:12px;">💰 Cobrar</button>`)}</td>
+                <td class="action-btns">${botonMovimiento(v)}</td>
             </tr>`;
         });
         listHtml += `</tbody></table></div>`;
@@ -1102,6 +1194,31 @@ function exportarExcel() {
         .caja-warning { border-bottom: 4px solid var(--amber-500); }
         .caja-danger { border-bottom: 4px solid var(--red-500); }
         .caja-primary { border-bottom: 4px solid var(--secondary); }
+        /* Movimientos agrupados por día (celular) */
+        .mov-titulo { margin: 0; padding-bottom: 10px; border-bottom: 2px solid var(--gray-200); }
+        .mov-dia { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 6px 10px; border-radius: 8px; background: var(--gray-100); font-size: 13px; font-weight: 700; color: var(--gray-900); }
+        .mov { border-bottom: 1px solid var(--gray-200); }
+        .mov summary { display: flex; justify-content: space-between; gap: 10px; padding: 9px 2px; list-style: none; cursor: pointer; }
+        .mov summary::-webkit-details-marker { display: none; }
+        .mov summary span { min-width: 0; }
+        .mov summary b { display: block; font-size: 15px; line-height: 1.25; color: var(--gray-900); overflow-wrap: anywhere; }
+        .mov summary small { display: block; font-size: 12px; line-height: 1.35; color: var(--gray-600); overflow-wrap: anywhere; }
+        .mov summary .mov-monto { flex: none; text-align: right; white-space: nowrap; }
+        .mov .mov-monto .entra { color: #047857; }
+        .mov .mov-monto .sale { color: #dc2626; }
+        .mov .mov-monto .debe { color: #b45309; }
+        .mov-detalle { margin-bottom: 9px; padding: 9px 12px; border-radius: 10px; background: var(--gray-100); font-size: 13px; }
+        .mov-detalle p { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 3px 0; color: var(--gray-600); }
+        .mov-detalle p b { text-align: right; color: var(--gray-900); overflow-wrap: anywhere; }
+        .mov-detalle button { width: 100%; min-height: 40px; margin: 8px 0 0; font-family: inherit; }
+        .mov-mas { width: 100%; min-height: 44px; margin-top: 12px; border: 1.5px solid var(--gray-200); border-radius: 10px; background: none; font: 700 14px 'Outfit', sans-serif; color: var(--gray-900); cursor: pointer; }
+        body.dark-mode .mov-dia, body.dark-mode .mov-detalle { background: var(--navy-850); }
+        body.dark-mode .mov, body.dark-mode .mov-mas { border-color: var(--navy-850); }
+        body.dark-mode .mov-dia, body.dark-mode .mov summary b, body.dark-mode .mov-detalle p b, body.dark-mode .mov-mas { color: var(--slate-50); }
+        body.dark-mode .mov summary small, body.dark-mode .mov-detalle p { color: var(--slate-200); }
+        body.dark-mode .mov .mov-monto .entra { color: #34d399; }
+        body.dark-mode .mov .mov-monto .sale { color: #f87171; }
+        body.dark-mode .mov .mov-monto .debe { color: #fbbf24; }
         .badge-metodo { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-block; white-space: nowrap; transition: background-color 0.3s, color 0.3s; font-family: 'Outfit', sans-serif; letter-spacing: 0.2px; }
         .bm-efectivo { background: var(--green-100); color: var(--green-800); }
         .bm-transferencia { background: #dbeafe; color: #1e3a8a; }
