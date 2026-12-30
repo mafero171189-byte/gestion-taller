@@ -267,6 +267,7 @@
         <div class="faq-content">
         <p>Podés vender desde <b>🛒 VENTA RÁPIDA</b>, en Gestión, o desde <b>Ventas y Reparaciones → 🛒 Vender</b>. Las dos hacen lo mismo.</p>
         <ul>
+        <li>En el celular, deslizá el dedo hacia los costados para pasar entre <b>🛒 Vender</b>, <b>🧾 Ventas</b> y <b>📁 Reparaciones</b>.</li>
         <li>Buscá el artículo por nombre o escaneá su código con 📷. Podés agregar varios y cambiar las cantidades.</li>
         <li><b>🏷️ Desc.</b> aplica un descuento y <b>💳 Rec.</b> un recargo, por ejemplo por pago con tarjeta. Se usa uno o el otro.</li>
         <li>Elegí cómo paga y registrá la venta. El stock se descuenta y la venta aparece en Contabilidad.</li>
