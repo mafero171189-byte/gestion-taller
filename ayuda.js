@@ -171,7 +171,7 @@
         <ul>
         <li><b>Buscar:</b> tocá la lupa 🔍 en Gestión. Busca en las órdenes activas y en el historial. Con ✕ se cierra.</li>
         <li><b>Filtrar:</b> con el botón <b>👀 VER TODO</b> ves todas o solo las que están en <b>⏳ Pendientes</b>, <b>📱 En reparación</b>, <b>🔋 Esperando repuesto</b> o <b>💰 Pendiente de Cobro</b>.</li>
-        <li><b>Órdenes entregadas:</b> están en <b>🛒 Ventas y Reparaciones → 📁 Reparaciones</b>. Cambiás de mes con las flechas o tocando 📅. En la computadora las ves una por renglón o en fichas, con los botones de al lado del buscador.</li>
+        <li><b>Órdenes entregadas:</b> están en <b>🛒 Ventas y Reparaciones → 📁 Reparaciones</b>. Cambiás de mes con las flechas o tocando 📅. Las ves una por renglón o en fichas, con los botones <b>Fichas</b> y <b>Lista</b>. En el celular, tocá el renglón para abrirlo y ver los botones.</li>
         <li><b>Todo lo de un cliente:</b> tocá su nombre en cualquier orden y ves sus trabajos anteriores. Con <b>+</b> le cargás una orden nueva.</li>
         </ul>
         <h4>Botones de cada orden</h4>
@@ -246,7 +246,7 @@
         <li><b>Repuestos de tu stock:</b> podés buscarlos ahí mismo para agregarlos.</li>
         <li><b>Descuento y vencimiento:</b> son opcionales. Con 💵 aclarás que el descuento es por pago en efectivo.</li>
         <li><b>Enviarlo:</b> tocá <b>🖨️ PDF</b> y después <b>📲 Enviar por WhatsApp</b>.</li>
-        <li><b>Fichas o lista:</b> en la computadora podés ver los presupuestos en fichas o uno por renglón, con los botones de arriba.</li>
+        <li><b>Fichas o lista:</b> con los botones de arriba ves los presupuestos en fichas o uno por renglón. En el celular, tocá el renglón para abrirlo y ver los botones.</li>
         </ul>
         <h4>Respuesta del cliente</h4>
         <ul>
@@ -290,7 +290,7 @@
         <li><b>Aviso de poco stock:</b> tocá la 🔔 de arriba para poner una cantidad mínima para todos, o <b>⋮</b> y <b>🔔 Alerta de poco stock</b> para un solo artículo. Lo que falta se ve en rojo.</li>
         <li><b>Ver solo lo que falta:</b> tocá <b>⚠️ Poco stock</b>, arriba de la lista. Tocalo de nuevo para ver todo.</li>
         <li><b>Ordenar la lista:</b> tocá <b>Ordenar</b> y elegí por nombre, cantidad, precio o costo.</li>
-        <li><b>Fichas o lista:</b> en la computadora, con los botones de arriba elegís ver los artículos en fichas o uno debajo del otro. Queda guardado en ese equipo.</li>
+        <li><b>Fichas o lista:</b> con los botones de arriba elegís ver los artículos en fichas o uno debajo del otro. Queda guardado en ese equipo.</li>
         <li><b>Borrar un artículo:</b> tocá <b>⋮</b> y elegí <b>🗑️ Borrar</b>.</li>
         <li><b>Si quedó en negativo:</b> corregí la cantidad con <b>⋮</b> y <b>✏️ Editar</b>.</li>
         </ul>

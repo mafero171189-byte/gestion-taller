@@ -145,8 +145,21 @@ test('Reparaciones entregadas: en renglón o en fichas, con sus botones', async 
   for (const b of ['Historial de la orden', 'WhatsApp', 'Fotos', 'Imprimir', 'Editar', 'Devolver a Gestión', 'Garantía', 'Eliminar']) await expect(fila.getByRole('button', { name: b, exact: true })).toBeVisible();
 
   const fichas = page.locator('#rep-barra').getByRole('button', { name: 'Fichas' });
-  if (page.viewportSize().width < 800) await expect(fichas).toBeHidden();
-  else {
+  if (page.viewportSize().width < 800) {
+    // En el celular el renglón muestra lo justo, y al tocarlo se abre con los botones.
+    await expect(fichas).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#rep-barra').getByRole('button', { name: 'Lista' }).click();
+    const editar = fila.getByRole('button', { name: 'Editar' });
+    await expect(editar).toBeHidden();
+    expect((await fila.boundingBox()).height).toBeLessThan(65);
+    await fila.locator('.link-historial-cliente').click();
+    await expect(editar).toBeVisible();
+    await page.evaluate(() => renderHistorialEnVentas(registrosArchivados)); // al redibujarse sigue abierto
+    await expect(editar).toBeVisible();
+    await fila.getByRole('button', { name: 'Ver más' }).click();
+    await expect(editar).toBeHidden();
+    await fila.click();
+  } else {
     await expect(page.locator('#rep-barra').getByRole('button', { name: 'Lista' })).toHaveAttribute('aria-pressed', 'true');
     expect((await fila.boundingBox()).height).toBeLessThan(75);
     await fichas.click();

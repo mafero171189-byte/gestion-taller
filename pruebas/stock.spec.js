@@ -213,12 +213,12 @@ test.describe('límite de fotos', () => {
   });
 });
 
-test('Stock y Presupuesto: en pantallas anchas se elige fichas o lista y queda guardado', async ({ page, taller }) => {
+test('Stock y Presupuesto: se elige fichas o lista y queda guardado', async ({ page, taller }) => {
   await conArticulo(taller);
   await page.evaluate(() => showPage('stock'));
   await expect(filaStock(page, 'Batería A54')).toBeVisible();
   const lista = page.locator('#page-stock').getByRole('button', { name: 'Lista' });
-  if (page.viewportSize().width < 800) return expect(lista).toBeHidden();
+  if (page.viewportSize().width < 800) await expect(lista).toHaveAttribute('aria-pressed', 'false');
   await lista.click();
   await expect(lista).toHaveAttribute('aria-pressed', 'true');
   await page.reload();

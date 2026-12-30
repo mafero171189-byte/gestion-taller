@@ -448,15 +448,20 @@
         /* Ventas hechas: una burbuja chica por venta */
         .ventas-total { display: flex; justify-content: space-between; margin: 0 4px 10px; font-size: 14px; color: var(--gray-600); }
         .ventas-total b { color: var(--gray-900); }
-        /* Fichas o Lista (Stock, Presupuesto y Reparaciones): solo en pantallas anchas */
-        .vista-btns { display: none; }
-        @media (min-width: 800px) {
+        /* Fichas o Lista (Stock, Presupuesto y Reparaciones) */
             .vista-btns { display: inline-flex; gap: 4px; padding: 3px; border-radius: 20px; background: var(--gray-100); }
             .vista-btns button { min-height: 32px; margin: 0; padding: 0 12px; border: none; border-radius: 16px; background: none; font: 700 13px 'Outfit', sans-serif; color: var(--gray-600); cursor: pointer; }
             .vista-btns button[aria-pressed="true"] { background: white; color: var(--gray-900); box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
             body.dark-mode .vista-btns { background: var(--navy-900); }
             body.dark-mode .vista-btns button { color: var(--slate-200); }
             body.dark-mode .vista-btns button[aria-pressed="true"] { background: var(--navy-850); color: var(--slate-50); }
+        /* En el celular, la fila de la Lista se abre al tocarla (ver abrirFila) */
+        .fila-mas { display: none; }
+        @media (max-width: 799px) {
+            .vista-btns button { min-height: 38px; }
+            [data-vista="lista"] .fila-mas { display: block; position: absolute; top: 6px; right: 2px; width: 38px; height: 38px; margin: 0; padding: 0; border: none; background: none; font-size: 20px; line-height: 1; color: var(--gray-600); cursor: pointer; }
+            [data-vista="lista"] .abierta .fila-mas { transform: rotate(180deg); }
+            body.dark-mode [data-vista="lista"] .fila-mas { color: var(--slate-200); }
         }
         .ventas-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
         .venta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 10px 8px 10px 14px; background: white; border: 1px solid var(--gray-200); border-radius: 14px; font-family: 'Outfit', sans-serif; }
@@ -498,6 +503,22 @@
         body.dark-mode .rep-pago .pagado { color: #6ee7b7; }
         body.dark-mode .rep-pago .cotizar { color: #fbbf24; }
         body.dark-mode .rep-btns button:hover, body.dark-mode .rep-orden button:hover { background: var(--navy-850); }
+        @media (max-width: 799px) {
+            .rep-barra { flex-wrap: wrap; justify-content: flex-end; }
+            .rep-barra input { flex: 1 0 100%; }
+            #page-ventas[data-vista="lista"] .rep-lista { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--gray-200); border-radius: 14px; }
+            #page-ventas[data-vista="lista"] .rep-item { position: relative; padding: 8px 40px 8px 12px; border: none; border-bottom: 1px solid var(--gray-200); border-radius: 0; background: none; cursor: pointer; }
+            #page-ventas[data-vista="lista"] .rep-item:last-child { border-bottom: none; }
+            #page-ventas[data-vista="lista"] .rep-item.abierta { background: var(--gray-50); }
+            body.dark-mode #page-ventas[data-vista="lista"] .rep-lista, body.dark-mode #page-ventas[data-vista="lista"] .rep-item { border-color: var(--navy-850); }
+            body.dark-mode #page-ventas[data-vista="lista"] .rep-item.abierta { background: var(--navy-900); }
+            #page-ventas[data-vista="lista"] .rep-item:not(.abierta) { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'quien pago'; }
+            #page-ventas[data-vista="lista"] .rep-item:not(.abierta) :is(.rep-orden, .badge-status, .rep-btns, .rep-metodo) { display: none; }
+            #page-ventas[data-vista="lista"] .rep-item:not(.abierta) .rep-quien > * { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-decoration: none; }
+            #page-ventas[data-vista="lista"] .rep-item.abierta .rep-btns { margin-right: -30px; }
+            #page-ventas[data-vista="lista"] .rep-item .rep-pago, #page-ventas[data-vista="lista"] .rep-item .badge-status { margin-right: 0; padding-right: 0; }
+            #page-ventas[data-vista="lista"] .rep-item .badge-status { padding: 4px 10px; }
+        }
         @media (min-width: 800px) {
             #page-ventas[data-vista="lista"] .rep-lista { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--gray-200); border-radius: 14px; }
             #page-ventas[data-vista="lista"] .rep-item { grid-template-columns: 130px minmax(0, 1fr) 105px 238px; grid-template-areas: 'orden quien estado btns' 'orden pago estado btns'; gap: 0 14px; padding: 6px 8px 6px 14px; border: none; border-bottom: 1px solid var(--gray-200); border-radius: 0; background: none; }
@@ -5965,12 +5986,13 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     }
 
     // Fichas o Lista en Stock, Presupuesto y Reparaciones (pantalla 'ventas'). Cada dispositivo recuerda la suya.
+    // Mientras no se elija, en el celular van en fichas.
     const _vistaInicial = { stock: 'fichas', presupuesto: 'lista', ventas: 'lista' };
     function elegirVista(pantalla, vista) {
         const clave = 'mtw_vista_' + pantalla;
         if (vista) { try { localStorage.setItem(clave, vista); } catch (e) {} }
         else { try { vista = localStorage.getItem(clave); } catch (e) {} }
-        if (vista !== 'fichas' && vista !== 'lista') vista = _vistaInicial[pantalla];
+        if (vista !== 'fichas' && vista !== 'lista') vista = innerWidth < 800 ? 'fichas' : _vistaInicial[pantalla];
         const pagina = document.getElementById('page-' + pantalla);
         pagina.dataset.vista = vista;
         pagina.querySelectorAll('.vista-btns button').forEach(b => b.setAttribute('aria-pressed', b.value === vista));
@@ -5979,6 +6001,22 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <button type="button" value="fichas" onclick="elegirVista('${pantalla}', this.value)">▦ Fichas</button>
        <button type="button" value="lista" onclick="elegirVista('${pantalla}', this.value)">☰ Lista</button>
       </div>`;
+    // Lista en el celular: tocar una fila la abre y muestra el resto de los datos y los botones.
+    // Se guarda cuál está abierta porque las listas se redibujan solas al llegar cambios.
+    let filaAbierta = null;
+    function abrirFila(fila, e) {
+        if (innerWidth >= 800 || fila.closest('.page').dataset.vista !== 'lista') return;
+        const abrir = !fila.classList.contains('abierta');
+        if (!abrir && e.target.closest('button:not(.fila-mas), select, .link-historial-cliente')) return;
+        e.stopPropagation(); // con la fila cerrada, tocar el nombre también la abre
+        fila.parentElement.querySelectorAll('.abierta').forEach(f => marcarFila(f, false));
+        marcarFila(fila, abrir);
+        filaAbierta = abrir ? fila.dataset.fila : null;
+    }
+    function marcarFila(fila, abierta) {
+        fila.classList.toggle('abierta', abierta);
+        fila.querySelector('.fila-mas').setAttribute('aria-expanded', abierta);
+    }
     document.getElementById('rep-barra').insertAdjacentHTML('beforeend', botonesVista('ventas'));
     elegirVista('ventas');
 
@@ -13444,8 +13482,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             if (r.archivado && r.estado === 'Entregado') {
                 var sVal = parseFloat(r.senaOriginal !== undefined ? r.senaOriginal : r.sena) || 0;
                 var bVal = parseFloat(r.saldoCobrado) || 0;
-                if (sVal > 0) estadoPagoHTML += `<div>Seña <b>${fmt.format(sVal)}</b> ${escaparHTML(r.metodoPagoSena || 'S/D')}</div>`;
-                if (bVal > 0) estadoPagoHTML += `<div>Saldo <b>${fmt.format(bVal)}</b> ${escaparHTML(r.metodoPagoSaldo || 'S/D')}</div>`;
+                if (sVal > 0) estadoPagoHTML += `<div>Seña <b>${fmt.format(sVal)}</b> <span class="rep-metodo">${escaparHTML(r.metodoPagoSena || 'S/D')}</span></div>`;
+                if (bVal > 0) estadoPagoHTML += `<div>Saldo <b>${fmt.format(bVal)}</b> <span class="rep-metodo">${escaparHTML(r.metodoPagoSaldo || 'S/D')}</span></div>`;
             } else if (precioActual === 0) {
                 estadoPagoHTML = senaActual > 0 ? `<b class="pagado">A favor: ${fmt.format(senaActual)}</b>` : '<b class="cotizar">A COTIZAR</b>';
             } else if (saldo > 0) {
@@ -13457,12 +13495,14 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             var estadoClass = 'st-' + (r.estado || 'Pendiente').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-');
             var boton = (accion, titulo, icono) => `<button type="button" onclick="${accion}('${r.id}')" title="${titulo}" aria-label="${titulo}">${icono}</button>`;
 
-            cards += `<div class="rep-item">
+            var abierta = filaAbierta === String(r.id);
+            cards += `<div class="rep-item${abierta ? ' abierta' : ''}" data-fila="${r.id}" onclick="abrirFila(this, event)">
               <div class="rep-orden"><b>ORD-${escaparHTML(nroLimpio)}</b> ${boton('openHistory', 'Historial de la orden', '🕒')}<div>${escaparHTML(String(fechaMostrar).replace(/(:\d\d):\d\d/, '$1'))}</div></div>
               <div class="rep-quien"><b class="link-historial-cliente" data-cliente="${escaparHTML(r.cliente)}" data-tel="${escaparHTML(String(r.tel || ''))}">${escaparHTML(r.cliente)}</b><div>${escaparHTML(equipoCompleto)} · ${escaparHTML(fallaLimpia)}</div></div>
               <div class="rep-pago">${estadoPagoHTML}</div>
               <span class="badge-status ${escaparHTML(estadoClass)}">${escaparHTML(r.estado || 'Pendiente')}</span>
               <div class="rep-btns">${boton('enviarWhatsApp', 'WhatsApp', '📲')}${boton('abrirFotos', 'Fotos', '🖼️')}${boton('imprimir', 'Imprimir', '📄')}${boton('editar', 'Editar', '✏️')}${boton('archivar', 'Devolver a Gestión', '🔙')}${boton('abrirModalGarantia', 'Garantía', '🔄')}${boton('openDeleteModal', 'Eliminar', '❌')}</div>
+              <button type="button" class="fila-mas" aria-label="Ver más" aria-expanded="${abierta}">⌄</button>
             </div>`;
         });
 

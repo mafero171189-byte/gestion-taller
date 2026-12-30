@@ -82,6 +82,20 @@
         body.dark-mode .stock-cant { background: rgba(16,185,129,0.15); color: #6ee7b7; }
         body.dark-mode .stock-cant.bajo { background: rgba(239,68,68,0.18); color: #fca5a5; }
         body.dark-mode .stock-menu button.borrar { color: #fca5a5; }
+        @media (max-width: 799px) {
+            /* Vista Lista en el celular: cantidad, nombre, foto y precio; el resto está al tocar el artículo */
+            #page-stock[data-vista="lista"] .stock-lista { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--gray-200); border-radius: 14px; }
+            #page-stock[data-vista="lista"] .stock-item { grid-template-columns: 42px minmax(0, 1fr) auto auto 36px; column-gap: 8px; padding: 4px 2px 4px 8px; border: none; border-bottom: 1px solid var(--gray-200); border-radius: 0; background: none; }
+            #page-stock[data-vista="lista"] .stock-item:last-child { border-bottom: none; }
+            #page-stock[data-vista="lista"] .stock-item > *:not(.stock-menu) { grid-row: 1; align-self: center; }
+            #page-stock[data-vista="lista"] .stock-cant { min-width: 0; height: 32px; border-radius: 8px; font-size: 15px; }
+            #page-stock[data-vista="lista"] .stock-cant small, #page-stock[data-vista="lista"] .stock-codigo, #page-stock[data-vista="lista"] .stock-datos > span + span { display: none; }
+            #page-stock[data-vista="lista"] .stock-nombre { grid-column: 2; font-size: 14px; }
+            #page-stock[data-vista="lista"] .stock-foto { grid-column: 3; width: 34px; height: 34px; border-radius: 8px; }
+            #page-stock[data-vista="lista"] .stock-datos { grid-column: 4; white-space: nowrap; }
+            #page-stock[data-vista="lista"] .stock-mas { width: 36px; }
+            body.dark-mode #page-stock[data-vista="lista"] .stock-lista, body.dark-mode #page-stock[data-vista="lista"] .stock-item { border-color: var(--navy-850); }
+        }
         @media (min-width: 800px) {
             /* Vista Lista: un artículo por renglón, con los datos en columnas */
             #page-stock[data-vista="lista"] .stock-lista { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--gray-200); border-radius: 14px; }

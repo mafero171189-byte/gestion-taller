@@ -204,13 +204,15 @@ function renderListaPresupuestos() {
         }
         const boton = (accion, titulo, texto, clase = '') => `<button type="button" data-pres-action="${accion}" data-pres-id="${p.id}" class="${clase}" title="${titulo}" aria-label="${titulo}">${texto}</button>`;
         const opcion = (valor, icono) => `<option value="${valor}"${estado === valor ? ' selected' : ''}>${icono} ${valor}</option>`;
-        return `<div class="pres-item ${estado.toLowerCase()}">
+        const abierta = filaAbierta === String(p.id);
+        return `<div class="pres-item ${estado.toLowerCase()}${abierta ? ' abierta' : ''}" data-fila="${p.id}" onclick="abrirFila(this, event)">
             <div class="pres-datos">${datos.filter(Boolean).map(d => `<span>${d}</span>`).join(' ')}</div>
             <div class="pres-quien"><b>${escaparHTML(p.cliente || '-')}</b><div>${escaparHTML([p.equipo, p.marca, p.modelo].filter(Boolean).join(' ') || '-')}</div>${respuesta}</div>
             <div class="pres-total">${fmt.format(total)}${tieneDescCarta ? `<div><s>${fmt.format(totalBruto)}</s> ${descuento}</div>` : ''}</div>
             <select data-pres-estado="${p.id}" aria-label="Estado del presupuesto">${opcion('Pendiente', '🕐')}${opcion('Aprobado', '✅')}${opcion('Rechazado', '❌')}</select>
             ${estado === 'Aprobado' ? boton('crear-orden', 'Crear la orden', '▶ CREAR ORDEN', 'crear') : ''}
             <div class="pres-btns">${boton('editar', 'Editar', '✏️')}${boton('pdf', 'PDF', '🖨️ PDF')}${boton('eliminar', 'Eliminar', '🗑️')}</div>
+            <button type="button" class="fila-mas" aria-label="Ver más" aria-expanded="${abierta}">⌄</button>
         </div>`;
     }).join('');
 }
@@ -1020,7 +1022,7 @@ function _getPresMarcastParaEquipo(equipo) {
             background-color: var(--navy-900) !important;
             border-color: var(--navy-850) !important;
         }
-        /* Lista: una ficha chica por presupuesto; en pantallas anchas también puede ir en renglones */
+        /* Lista: una ficha chica por presupuesto o, en la vista Lista, un renglón */
         .pres-barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
         #lista-presupuestos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 10px; font-family: 'Outfit', sans-serif; }
         #lista-presupuestos > p { grid-column: 1 / -1; }
@@ -1045,6 +1047,20 @@ function _getPresMarcastParaEquipo(equipo) {
         .pres-btns button:hover { background: var(--gray-100); }
         .pres-item .crear { grid-area: crear; min-height: 36px; margin: 0 6px 4px 0; padding: 0 12px; border: none; border-radius: 8px; background: #047857; color: white; font: 700 12px 'Outfit', sans-serif; white-space: nowrap; cursor: pointer; }
         .pres-item .crear:hover { background: #065f46; }
+        @media (max-width: 799px) {
+            #page-presupuesto[data-vista="lista"] #lista-presupuestos { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--gray-200); border-radius: 14px; }
+            #page-presupuesto[data-vista="lista"] .pres-item { position: relative; padding: 8px 40px 8px 12px; border: none; border-bottom: 1px solid var(--gray-200); border-radius: 0; background: none; cursor: pointer; }
+            #page-presupuesto[data-vista="lista"] .pres-item:last-child { border-bottom: none; }
+            #page-presupuesto[data-vista="lista"] .pres-item.abierta { background: var(--gray-50); }
+            body.dark-mode #page-presupuesto[data-vista="lista"] #lista-presupuestos, body.dark-mode #page-presupuesto[data-vista="lista"] .pres-item { border-color: var(--navy-850); }
+            body.dark-mode #page-presupuesto[data-vista="lista"] .pres-item.abierta { background: var(--navy-900); }
+            #page-presupuesto[data-vista="lista"] .pres-item:not(.abierta) { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'quien total' 'quien estado'; gap: 0 10px; }
+            #page-presupuesto[data-vista="lista"] .pres-item:not(.abierta) :is(.pres-datos, .pres-respuesta, .pres-btns, .crear, .pres-total div) { display: none; }
+            #page-presupuesto[data-vista="lista"] .pres-item:not(.abierta) .pres-quien > * { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+            #page-presupuesto[data-vista="lista"] .pres-item:not(.abierta) select { justify-self: end; min-height: 0; height: 20px; padding: 0 8px; font-size: 11px !important; appearance: none; pointer-events: none; }
+            #page-presupuesto[data-vista="lista"] .pres-item .pres-total { padding-right: 0; }
+            #page-presupuesto[data-vista="lista"] .pres-item.abierta .pres-btns { margin-right: -30px; }
+        }
         @media (min-width: 800px) {
             #page-presupuesto[data-vista="lista"] #lista-presupuestos { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--gray-200); border-radius: 14px; }
             #page-presupuesto[data-vista="lista"] .pres-item { grid-template-columns: 125px minmax(0, 1fr) auto 115px 130px 135px; grid-template-areas: 'datos quien crear total estado btns'; column-gap: 14px; padding: 7px 8px 7px 14px; border: none; border-bottom: 1px solid var(--gray-200); border-radius: 0; background: none; }
