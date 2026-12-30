@@ -13353,6 +13353,58 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         }
     }
 
+    // Deslizar el dedo a los costados pasa a la pestaña de al lado. Sirve para toda página
+    // con una barra role="tablist" (Ventas y Reparaciones, Licencias y Mantenimiento).
+    (function() {
+        var gesto = null;
+        // ¿Se tocó algo que ya usa ese movimiento? (el campo donde se escribe o una tabla que corre de costado)
+        function ocupado(el, haciaLaDerecha) {
+            for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+                if (el === document.activeElement && el.matches('input, textarea, select')) return true;
+                if (el.matches('input[type="range"], canvas')) return true;
+                var sobra = el.scrollWidth - el.clientWidth;
+                if (sobra > 1 && /auto|scroll/.test(getComputedStyle(el).overflowX) &&
+                    (haciaLaDerecha ? el.scrollLeft > 1 : el.scrollLeft < sobra - 1)) return true;
+            }
+            return false;
+        }
+        document.addEventListener('touchstart', function(e) {
+            gesto = null;
+            if (e.touches.length !== 1) return;
+            var t = e.touches[0];
+            // El borde de la pantalla es del gesto "volver" del celular
+            if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return;
+            var barra = Array.from(document.querySelectorAll('.page [role="tablist"]')).find(function(b) { return b.offsetParent; });
+            if (!barra) return;
+            // Vale en la página y en el espacio vacío de abajo, no en el menú ni en las ventanas
+            var pagina = barra.closest('.page');
+            if (!pagina.contains(e.target) && !e.target.contains(pagina)) return;
+            gesto = { barra: barra, x: t.clientX, y: t.clientY, hora: Date.now(),
+                      izq: ocupado(e.target, false), der: ocupado(e.target, true) };
+        }, { passive: true });
+        document.addEventListener('touchcancel', function() { gesto = null; }, { passive: true });
+        document.addEventListener('touchend', function(e) {
+            var g = gesto; gesto = null;
+            if (!g || e.touches.length) return;
+            var dx = e.changedTouches[0].clientX - g.x, dy = e.changedTouches[0].clientY - g.y;
+            if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - g.hora > 800) return;
+            if (dx > 0 ? g.der : g.izq) return;
+            if (String(window.getSelection())) return; // estaba seleccionando texto
+            var tabs = Array.from(g.barra.querySelectorAll('[role="tab"]'));
+            var actual = tabs.findIndex(function(b) { return b.getAttribute('aria-selected') === 'true'; });
+            var nueva = tabs[actual + (dx > 0 ? -1 : 1)];
+            if (actual < 0 || !nueva) return;
+            nueva.click();
+            // Si había bajado en la lista, volver arriba para que se vea en qué pestaña quedó
+            if (g.barra.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+            var panel = document.getElementById(nueva.getAttribute('aria-controls'));
+            if (panel && panel.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                panel.animate([{ transform: 'translateX(' + (dx > 0 ? -40 : 40) + 'px)', opacity: 0.3 }, { transform: 'none', opacity: 1 }],
+                    { duration: 180, easing: 'ease-out' });
+            }
+        }, { passive: true });
+    })();
+
     var historialMesOffsetVentas = 0;
     var historialMesesCargadosVentas = {};
 
