@@ -401,6 +401,8 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
       #page-extras .pex-body input[type=text], #page-extras .pex-body input[type=number], #page-extras .pex-body textarea{ width:100%; box-sizing:border-box; padding:9px 10px; border:1.5px solid var(--blue-200); border-radius:8px; font-size:14px; font-family:'Outfit',sans-serif; }
       #page-extras .pex-body textarea{ min-height:84px; resize:vertical; }
       #page-extras .pex-2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      #page-extras .pex-auto .pex-usd{ order:-1; }
+      #page-extras .pex-body .precio-res{ margin:10px 0 0; overflow-wrap:anywhere; }
       #page-extras .pex-h{ font-size:13px; font-weight:900; color:var(--slate-700,#334155); margin:16px 0 2px; padding-top:12px; border-top:1px dashed var(--blue-200); }
       #page-extras .pex-imgs{ display:flex; flex-wrap:wrap; gap:10px; margin:8px 0; }
       #page-extras .pex-img{ position:relative; width:104px; }
@@ -425,6 +427,23 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
        <div><label style="display:block; white-space:nowrap; margin-bottom:4px; font-size:11px; font-weight:800; color:var(--blue-700); text-transform:uppercase;">Alias dólares (USD)</label><input type="text" id="inputAliasUsdExtras" placeholder="alias, CBU o PayPal" style="width:100%; box-sizing:border-box; padding:9px 10px; border:1.5px solid var(--blue-200); border-radius:8px; font-size:14px; font-weight:700; font-family:'Outfit',sans-serif;"></div>
       </div>
       <button id="btnGuardarAliasExtras" onclick="guardarAliasExtras()" class="btn" style="background:var(--blue-700); color:white; padding:12px 18px; font-weight:bold; border:none; border-radius:8px; width:100%; margin-top:12px;">💾 GUARDAR ALIAS</button>
+     </div>
+
+     <div class="pf-card" style="margin-bottom:14px;">
+      <div class="pf-card-title">💵 Precio en pesos (para todos los programas)</div>
+      <div class="lic-tabs" style="margin-bottom:10px;">
+       <button type="button" id="exModo-auto" aria-pressed="false" onclick="exElegirModo(true)">Automático</button>
+       <button type="button" id="exModo-mano" aria-pressed="true" onclick="exElegirModo(false)">A mano</button>
+      </div>
+      <div id="exDolarFila" class="dolar-fila" style="display:none;">
+       <span>1 dólar = <b id="exDolarValor">…</b></span>
+       <select id="exDolarCasa" aria-label="Qué dólar usar en los programas extras" onchange="exElegirCasa(this.value)">
+        <option value="oficial">Dólar oficial</option>
+        <option value="blue">Dólar blue</option>
+       </select>
+      </div>
+      <p id="exDolarEstado" class="precio-nota" role="status"></p>
+      <button type="button" id="btnGuardarModoExtras" onclick="exGuardarModo()" class="cf-btn-save" style="display:none; margin-top:12px;">💾 GUARDAR Y ACTUALIZAR PRECIOS</button>
      </div>
 
      <div id="listaProgramasExtras"><div style="font-size:12px; color:var(--gray-600);">Cargando programas…</div></div>
@@ -1734,8 +1753,8 @@ function restaurarBackup(input) {
             // El backup solo trae configuracion/admin: precios y límites no se tocan.
             if (data.configuracion && data.configuracion.admin) {
                 // Tampoco si los pesos siguen al dólar: vale lo que hay ahora, no lo del backup.
-                promesas.push(db.ref(RUTA_DOLAR).once('value').then(s =>
-                    db.ref('configuracion/admin').set(Object.assign({}, data.configuracion.admin, { precios_dolar: s.val() }))));
+                promesas.push(Promise.all([RUTA_DOLAR, RUTA_DOLAR_EXTRAS].map(r => db.ref(r).once('value'))).then(([planes, extras]) =>
+                    db.ref('configuracion/admin').set(Object.assign({}, data.configuracion.admin, { precios_dolar: planes.val(), extras_dolar: extras.val() }))));
             }
 
             return Promise.all(promesas);
@@ -1951,7 +1970,190 @@ function cargarProgramasExtras() {
         });
         _EX.progs = lista;
         exRender();
+        exPreciosAlDia();
     });
+}
+
+// ── PESOS SEGÚN EL DÓLAR EN LOS EXTRAS ──────────────────────────────────
+// Igual que en los planes (ver _pesosDesdeUsd), con su propia configuración: Automático o
+// A mano vale para todos los programas. Los pesos se calculan y se GUARDAN en extrasPrecios,
+// que es lo que muestra la página. Un precio cargado solo en pesos queda como está.
+// El modo queda en configuracion/admin/extras_dolar: { auto, casa, valor, fecha }
+const RUTA_DOLAR_EXTRAS = 'configuracion/admin/extras_dolar';
+const RUTA_PRECIOS_EXTRAS = 'configuracion/sistema/extrasPrecios';
+// cfg: lo guardado (null hasta leerlo). auto y casa: lo elegido en pantalla. salto: el dólar
+// se movió demasiado y espera el visto bueno.
+const _EXD = { cfg: null, auto: false, casa: 'oficial', hoy: null, salto: false, pedido: 0 };
+
+// La página del programa lee los precios con punto de mil y coma decimal.
+const _exTexto = n => n.toLocaleString('es-AR', { maximumFractionDigits: 2 });
+const _exEsNumero = t => /^[\d.,\s]+$/.test(String(t || ''));
+const _exMostrar = t => _exEsNumero(t) ? mostrarMonto(parseMoney(t)) : String(t || '');
+const _exNumero = t => _exEsNumero(t) ? parseMoney(t) : 0;
+const _exModoSinGuardar = () => !!_EXD.cfg && (_EXD.auto !== !!_EXD.cfg.auto || (_EXD.auto && _EXD.casa !== _EXD.cfg.casa) || _EXD.salto);
+
+function exPintarPrecios(aviso) {
+    const $ = id => document.getElementById(id), auto = _EXD.auto, hoy = _EXD.hoy;
+    $('exModo-auto').setAttribute('aria-pressed', auto);
+    $('exModo-mano').setAttribute('aria-pressed', !auto);
+    $('exDolarFila').style.display = auto ? '' : 'none';
+    $('exDolarCasa').value = _EXD.casa;
+    $('exDolarValor').textContent = hoy ? '$ ' + mostrarMonto(hoy.valor) : '…';
+    $('btnGuardarModoExtras').style.display = _exModoSinGuardar() ? '' : 'none';
+    const est = $('exDolarEstado');
+    est.textContent = aviso || (!auto ? 'Escribís vos los pesos de cada programa.'
+        : _EXD.salto ? '⚠️ El dólar cambió mucho: de $ ' + mostrarMonto(_EXD.cfg.valor) + ' a $ ' + mostrarMonto(hoy.valor) + '. No toqué los precios. Si está bien, tocá GUARDAR Y ACTUALIZAR PRECIOS.'
+        : 'Ponés los dólares y los pesos se calculan solos. Se actualizan cuando entrás a la app con esta cuenta.');
+    est.classList.toggle('ojo', !!aviso && aviso[0] === '⚠' || (auto && _EXD.salto));
+    document.querySelectorAll('#listaProgramasExtras .pex-card').forEach(card => {
+        const x = (_EX.progs[card.dataset.i] || {})._precios || {};
+        _EX_PER.forEach(([suf]) => {
+            const fila = card.querySelector('[data-per="' + (suf || 'Unico') + '"]'), res = fila.querySelector('.precio-res');
+            const usd = _exNumero(fila.querySelector('[data-f="usd' + suf + '"]').value), hoyArs = _exNumero(x['ars' + suf]);
+            fila.classList.toggle('pex-auto', auto);
+            fila.querySelector('.pex-ars').style.display = auto ? 'none' : '';
+            res.style.display = auto ? '' : 'none';
+            if (!auto) return;
+            const nuevo = usd && hoy ? _pesosDesdeUsd(usd, hoy.valor) : 0;
+            const queda = nuevo || (hoy && usd ? 0 : (usd || !x['usd' + suf]) ? hoyArs : 0);
+            const b = document.createElement('b'), chico = document.createElement('small');
+            b.textContent = queda ? 'AR$ ' + mostrarMonto(queda) : '—';
+            chico.textContent = usd && hoy && !nuevo ? 'Da menos de $ ' + REDONDEO_PESOS
+                : nuevo && hoyArs && nuevo !== hoyArs ? 'Hoy se muestra AR$ ' + mostrarMonto(hoyArs)
+                : !usd && queda ? 'Poné los dólares para que siga al dólar' : '';
+            res.replaceChildren('En pesos: ', b, chico);
+        });
+    });
+}
+
+// Trae la cotización elegida y muestra cuánto daría. No guarda nada.
+async function _exTraerDolar() {
+    const pedido = ++_EXD.pedido, casa = _EXD.casa;
+    _EXD.hoy = null; _EXD.salto = false;
+    exPintarPrecios('Buscando el dólar de hoy…');
+    let hoy = null;
+    try { hoy = await _pedirDolar(casa); } catch (e) {}
+    if (pedido !== _EXD.pedido) return false;
+    _EXD.hoy = hoy;
+    const c = _EXD.cfg;
+    _EXD.salto = !!(hoy && _EXD.auto && c.auto && c.casa === casa && c.valor && Math.abs(hoy.valor / c.valor - 1) > SALTO_MAXIMO_DOLAR);
+    exPintarPrecios(hoy || !_EXD.auto ? '' : '⚠️ No se pudo traer el dólar de hoy. Los precios quedan como están.');
+    return !!hoy;
+}
+
+// Si la cotización en pantalla es vieja se pide otra. Falso: el valor cambió y hay que mirar antes de guardar.
+async function _exDolarFresco() {
+    const antes = _EXD.hoy;
+    if (!_EXD.auto || (antes && Date.now() - antes.pedida < 10 * 60000)) return true;
+    if (!await _exTraerDolar() || (antes && antes.valor === _EXD.hoy.valor)) return true;
+    showToast('El dólar está a $ ' + mostrarMonto(_EXD.hoy.valor) + '. Revisá los precios y guardá de nuevo.', '#f59e0b', 7000);
+    return false;
+}
+
+function exElegirModo(auto) {
+    if (!_EXD.cfg) { showToast('Todavía no se cargaron los precios. Probá en unos segundos.', '#f59e0b'); exPreciosAlDia(); return; }
+    if (auto === _EXD.auto) return;
+    _EXD.auto = auto;
+    if (auto) return _exTraerDolar();
+    _EXD.pedido++; _EXD.salto = false;
+    exPintarPrecios();
+}
+
+function exElegirCasa(casa) { _EXD.casa = casa; return _exTraerDolar(); }
+
+// Lo que hay que escribir para dejar guardado el modo elegido y, en automático, los pesos de
+// todos los programas (menos el que se está guardando, que se escribe entero aparte).
+async function _exCambiosModo(menos) {
+    const hoy = _EXD.hoy, up = {};
+    if (!_EXD.auto) {
+        up[RUTA_DOLAR_EXTRAS] = { auto: false, casa: _EXD.casa };
+        return up;
+    }
+    const todos = (await db.ref(RUTA_PRECIOS_EXTRAS).once('value')).val() || {};
+    Object.keys(todos).filter(id => id !== menos).forEach(id => _EX_PER.forEach(([suf]) => {
+        const pesos = _pesosDesdeUsd(_exNumero(todos[id]['usd' + suf]), hoy.valor);
+        if (pesos && _exTexto(pesos) !== todos[id]['ars' + suf]) up[RUTA_PRECIOS_EXTRAS + '/' + id + '/ars' + suf] = _exTexto(pesos);
+    }));
+    up[RUTA_DOLAR_EXTRAS] = { auto: true, casa: hoy.casa, valor: hoy.valor, fecha: hoy.fecha };
+    return up;
+}
+
+// Después de guardar: pasa a la pantalla lo que quedó en la base, sin tocar lo que se esté escribiendo.
+function _exModoGuardado(up) {
+    _EXD.cfg = up[RUTA_DOLAR_EXTRAS];
+    _EXD.salto = false;
+    _EX.progs.forEach((p, i) => _EX_PER.forEach(([suf]) => {
+        const nuevo = up[RUTA_PRECIOS_EXTRAS + '/' + p.id + '/ars' + suf];
+        if (!nuevo) return;
+        p._precios['ars' + suf] = nuevo;
+        const campo = document.querySelector('#listaProgramasExtras .pex-card[data-i="' + i + '"] [data-f="ars' + suf + '"]');
+        if (campo) campo.value = _exMostrar(nuevo);
+    }));
+}
+
+async function exGuardarModo() {
+    const btn = document.getElementById('btnGuardarModoExtras');
+    btn.disabled = true;
+    try {
+        if (!await _exDolarFresco()) return;
+        if (_EXD.auto && !_EXD.hoy) throw new Error('no se pudo consultar el dólar. Podés usar "A mano"');
+        const up = await _exCambiosModo();
+        await db.ref().update(up);
+        _exModoGuardado(up);
+        exPintarPrecios();
+        showToast(_EXD.auto ? '✅ Guardado. Los pesos ya siguen al dólar.' : '✅ Guardado. Los pesos los escribís vos.', '#059669');
+    } catch (e) {
+        showToast('No se cambió ningún precio: ' + (e.code ? mensajeFirebaseAmigable(e) : e.message), '#dc2626', 7000);
+    } finally { btn.disabled = false; }
+}
+
+// Al entrar como admin y al abrir Programas extras. En automático, pone los pesos al día.
+async function exPreciosAlDia() {
+    if (_exModoSinGuardar() && !_EXD.salto) { exPintarPrecios(); return; } // no pisar lo que se está eligiendo
+    try {
+        const leer = async () => (await db.ref(RUTA_DOLAR_EXTRAS).once('value')).val() || {};
+        const cfg = await leer();
+        if (_exModoSinGuardar() && !_EXD.salto) return;
+        _EXD.cfg = cfg; _EXD.auto = !!cfg.auto; _EXD.casa = cfg.casa || 'oficial';
+        if (!cfg.auto) { _EXD.salto = false; exPintarPrecios(); return; }
+        if (!await _exTraerDolar() || _exModoSinGuardar()) return;
+        // Se vuelve a leer por si se cambió algo desde otro dispositivo mientras tanto.
+        const otra = await leer();
+        if (!otra.auto || otra.casa !== _EXD.casa) return;
+        const up = await _exCambiosModo();
+        if (_exModoSinGuardar()) return;
+        await db.ref().update(up);
+        _exModoGuardado(up);
+        exPintarPrecios();
+        if (Object.keys(up).length > 1) showToast('💵 Programas extras: pesos al día, dólar a $ ' + mostrarMonto(_EXD.cfg.valor), '#059669');
+    } catch (e) {
+        exPintarPrecios('⚠️ No se pudieron actualizar los precios. Siguen los anteriores.');
+    }
+}
+
+// Los precios de un programa según los campos. Tira error si falta el dólar para calcularlos.
+function _exLeerPrecios(v, antes) {
+    const pr = {}, hoy = _EXD.salto ? null : _EXD.hoy;
+    _EX_PER.forEach(([suf, nom]) => {
+        const kA = 'ars' + suf, kU = 'usd' + suf, usd = _exNumero(v(kU));
+        if (!_EXD.auto) {
+            [kA, kU].forEach(k => { const t = v(k); if (t) pr[k] = _exNumero(t) ? _exTexto(_exNumero(t)) : t; });
+        } else if (!usd) {
+            if (!antes[kU] && antes[kA]) pr[kA] = antes[kA]; // cargado solo en pesos
+        } else {
+            pr[kU] = _exTexto(usd);
+            if (hoy) {
+                const pesos = _pesosDesdeUsd(usd, hoy.valor);
+                if (!pesos) throw new Error('El precio ' + nom.toLowerCase() + ' da menos de $ ' + REDONDEO_PESOS);
+                pr[kA] = _exTexto(pesos);
+            } else if (usd === _exNumero(antes[kU])) {
+                if (antes[kA]) pr[kA] = antes[kA];
+            } else {
+                throw new Error(_EXD.salto ? 'Primero confirmá arriba el dólar de hoy' : 'No se pudo consultar el dólar. Probá en unos minutos o usá "A mano"');
+            }
+        }
+    });
+    return pr;
 }
 
 function exTagPrecio(p) {
@@ -1968,9 +2170,10 @@ function exRender() {
         const abierto = _EX.abiertos[p.id || ('n' + i)] ? ' open' : '';
         const precios = _EX_PER.map(([suf, nom]) => `
             <div style="font-size:12px; font-weight:900; margin:10px 0 2px;">${nom}</div>
-            <div class="pex-2">
-              <div><label>Pesos (ARS)</label><input type="text" inputmode="decimal" data-f="ars${suf}" value="${_exEsc(x['ars' + suf])}" placeholder="ej: 15000"></div>
-              <div><label>Dólares (USD)</label><input type="text" inputmode="decimal" data-f="usd${suf}" value="${_exEsc(x['usd' + suf])}" placeholder="ej: 10"></div>
+            <div class="pex-2" data-per="${suf || 'Unico'}">
+              <div class="pex-ars"><label for="exArs${suf}${i}">Pesos (ARS)</label><input type="text" inputmode="decimal" id="exArs${suf}${i}" data-f="ars${suf}" value="${_exEsc(_exMostrar(x['ars' + suf]))}" placeholder="ej: 15.000" oninput="formatInput(this)"></div>
+              <div class="pex-usd"><label for="exUsd${suf}${i}">Dólares (USD)</label><input type="text" inputmode="decimal" id="exUsd${suf}${i}" data-f="usd${suf}" value="${_exEsc(_exMostrar(x['usd' + suf]))}" placeholder="ej: 10" oninput="formatInput(this); exPintarPrecios()"></div>
+              <div class="precio-res" style="display:none;"></div>
             </div>`).join('');
         return `
         <details class="pex-card" data-i="${i}"${abierto} ontoggle="exToggle(${i}, this)">
@@ -2012,6 +2215,7 @@ function exRender() {
         </details>`;
     }).join('');
     _EX.progs.forEach((p, i) => exRenderImgs(i));
+    exPintarPrecios();
 }
 
 function exToggle(i, el) {
@@ -2097,13 +2301,22 @@ function _exSlug(t) {
     return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'programa';
 }
 
-function exGuardar(i) {
+async function exGuardar(i) {
     const p = _EX.progs[i]; if (!p) return;
     const card = document.querySelector('#listaProgramasExtras .pex-card[data-i="' + i + '"]');
     const v = (f) => { const el = card.querySelector('[data-f="' + f + '"]'); return el ? (el.type === 'checkbox' ? el.checked : el.value.trim()) : ''; };
     const nombre = v('nombre');
     if (!nombre) { showToast('Ponele un nombre al programa', '#f59e0b'); return; }
-            if (!p.id) {
+    const btn = document.getElementById('exGuardar' + i);
+    const soltar = () => { btn.disabled = false; btn.textContent = '💾 GUARDAR PROGRAMA'; };
+    btn.disabled = true; btn.textContent = '⏳ Guardando…';
+    let pr;
+    try {
+        if (!await _exDolarFresco()) { soltar(); return; }
+        pr = _exLeerPrecios(v, p._precios || {});
+        if (_EXD.auto && !_EXD.hoy && _exModoSinGuardar()) throw new Error('No se pudo consultar el dólar. Podés usar "A mano"');
+    } catch (e) { soltar(); showToast(e.message, '#f59e0b', 5000); return; }
+    if (!p.id) {
         let id = _exSlug(nombre), n = 2;
         while (_EX.progs.some((q, j) => j !== i && q.id === id)) id = _exSlug(nombre) + '-' + (n++);
         p.id = id;
@@ -2121,14 +2334,17 @@ function exGuardar(i) {
         funciones: lineas('funciones'), pasos: lineas('pasos'), requisitos: lineas('requisitos'),
         capturas: caps, portada, oculto: !!v('oculto'), creado: p.creado || Date.now()
     };
-    const pr = {};
-    ['ars', 'usd', 'arsMensual', 'usdMensual', 'arsAnual', 'usdAnual'].forEach(k => { const x = v(k); if (x) pr[k] = x; });
-    const up = {};
-    up['extras_catalogo/' + id] = cat;
-    up['configuracion/sistema/extrasPrecios/' + id] = Object.keys(pr).length ? pr : null;
-    const btn = document.getElementById('exGuardar' + i);
-    if (btn) { btn.disabled = true; btn.textContent = '⏳ Guardando…'; }
-    db.ref().update(up).then(() => {
+    let modo = null;
+    // Se guarda lo que se ve: también el modo elegido arriba, si estaba sin guardar.
+    const conModo = _EXD.cfg && !_EXD.salto && (_EXD.auto ? !!_EXD.hoy : _exModoSinGuardar());
+    return Promise.resolve(conModo ? _exCambiosModo(id) : null).then(m => {
+        modo = m;
+        return db.ref().update(Object.assign({}, m, {
+            ['extras_catalogo/' + id]: cat,
+            [RUTA_PRECIOS_EXTRAS + '/' + id]: Object.keys(pr).length ? pr : null
+        }));
+    }).then(() => {
+        if (modo) _exModoGuardado(modo);
         borrarFotosNube(p._quitadas); p._quitadas = [];
         p.creado = cat.creado;
         Object.assign(p, cat, { capturas: p.capturas, funciones: lineas('funciones').filter(Boolean), pasos: lineas('pasos').filter(Boolean), requisitos: lineas('requisitos').filter(Boolean), _precios: pr, _nuevo: false });
@@ -2136,7 +2352,7 @@ function exGuardar(i) {
         showToast('✅ ' + nombre + ' guardado. Ya se ve en Extras.', '#059669');
         exRender();
     }).catch(() => {
-        if (btn) { btn.disabled = false; btn.textContent = '💾 GUARDAR PROGRAMA'; }
+        soltar();
         showToast('Error al guardar. ¿Actualizaste las reglas de Firebase?', '#dc2626');
         const av = document.getElementById('exAvisoReglas'); if (av) av.style.display = 'block';
     });
@@ -2567,3 +2783,4 @@ limpiarFotosAntiguas(false);
 limpiarLicenciasExpiradas();
 cargarSolicitudesReset();
 cargarPreciosAdmin();
+exPreciosAlDia();
