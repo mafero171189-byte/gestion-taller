@@ -448,7 +448,7 @@
         /* Ventas hechas: una burbuja chica por venta */
         .ventas-total { display: flex; justify-content: space-between; margin: 0 4px 10px; font-size: 14px; color: var(--gray-600); }
         .ventas-total b { color: var(--gray-900); }
-        /* Fichas o Lista (Stock y Presupuesto): solo en pantallas anchas */
+        /* Fichas o Lista (Stock, Presupuesto y Reparaciones): solo en pantallas anchas */
         .vista-btns { display: none; }
         @media (min-width: 800px) {
             .vista-btns { display: inline-flex; gap: 4px; padding: 3px; border-radius: 20px; background: var(--gray-100); }
@@ -469,6 +469,50 @@
         body.dark-mode .venta { background: var(--navy-900); border-color: var(--navy-850); }
         body.dark-mode .venta-que, body.dark-mode .venta-total, body.dark-mode .ventas-total b { color: var(--slate-50); }
         body.dark-mode .venta-datos, body.dark-mode .ventas-total { color: var(--slate-200); }
+        /* Reparaciones entregadas: una ficha chica, o un renglón en pantallas anchas */
+        .rep-barra { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .rep-barra input { flex: 1; min-width: 0; margin: 0; padding: 11px 14px; border: 1.5px solid var(--gray-200); border-radius: 10px; box-sizing: border-box; font: 14px 'Outfit', sans-serif; outline: none; }
+        .rep-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 8px; }
+        .rep-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'quien quien estado' 'orden pago pago' 'btns btns btns'; gap: 3px 10px; align-items: center; align-content: start; padding: 10px 8px 5px 14px; background: white; border: 1px solid var(--gray-200); border-radius: 14px; font-family: 'Outfit', sans-serif; }
+        .rep-orden { grid-area: orden; font-size: 12px; color: var(--gray-600); }
+        .rep-orden b { font-size: 13px; color: var(--gray-900); }
+        .rep-orden button { min-width: 28px; min-height: 26px; margin: 0; padding: 0; border: none; background: none; font-size: 13px; cursor: pointer; }
+        .rep-orden div { white-space: nowrap; }
+        .rep-quien { grid-area: quien; font-size: 13px; color: var(--gray-600); overflow-wrap: anywhere; }
+        .rep-quien b { font-size: 15px; color: var(--secondary); text-decoration: underline; cursor: pointer; }
+        .rep-pago { grid-area: pago; padding-right: 6px; font-size: 12px; text-align: right; color: var(--gray-600); }
+        .rep-pago > div { white-space: nowrap; }
+        .rep-pago b { font-size: 14px; color: var(--gray-900); }
+        .rep-pago .debe { color: #dc2626; }
+        .rep-pago .pagado { color: #047857; }
+        .rep-pago .cotizar { color: #b45309; }
+        .rep-item .badge-status { grid-area: estado; align-self: start; justify-self: end; margin-right: 6px; cursor: default; text-align: center; }
+        .rep-btns { grid-area: btns; display: flex; justify-content: space-between; }
+        .rep-btns button { width: 38px; min-height: 36px; margin: 0; padding: 0; border: none; border-radius: 8px; background: none; font-size: 15px; cursor: pointer; }
+        .rep-btns button:hover, .rep-orden button:hover { background: var(--gray-100); }
+        body.dark-mode .rep-item { background: var(--navy-900); border-color: var(--navy-850); }
+        body.dark-mode .rep-orden b, body.dark-mode .rep-pago b { color: var(--slate-50); }
+        body.dark-mode .rep-item, body.dark-mode .rep-orden, body.dark-mode .rep-quien, body.dark-mode .rep-pago { color: var(--slate-200); }
+        body.dark-mode .rep-quien b { color: #93c5fd; }
+        body.dark-mode .rep-pago .debe { color: #fca5a5; }
+        body.dark-mode .rep-pago .pagado { color: #6ee7b7; }
+        body.dark-mode .rep-pago .cotizar { color: #fbbf24; }
+        body.dark-mode .rep-btns button:hover, body.dark-mode .rep-orden button:hover { background: var(--navy-850); }
+        @media (min-width: 800px) {
+            #page-ventas[data-vista="lista"] .rep-lista { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--gray-200); border-radius: 14px; }
+            #page-ventas[data-vista="lista"] .rep-item { grid-template-columns: 130px minmax(0, 1fr) 105px 238px; grid-template-areas: 'orden quien estado btns' 'orden pago estado btns'; gap: 0 14px; padding: 6px 8px 6px 14px; border: none; border-bottom: 1px solid var(--gray-200); border-radius: 0; background: none; }
+            #page-ventas[data-vista="lista"] .rep-item:last-child { border-bottom: none; }
+            #page-ventas[data-vista="lista"] .rep-item:hover { background: var(--gray-50); }
+            #page-ventas[data-vista="lista"] .rep-pago { text-align: left; }
+            #page-ventas[data-vista="lista"] .badge-status { align-self: center; justify-self: center; margin: 0; }
+            #page-ventas[data-vista="lista"] .rep-btns button { width: 34px; }
+            body.dark-mode #page-ventas[data-vista="lista"] .rep-lista, body.dark-mode #page-ventas[data-vista="lista"] .rep-item { border-color: var(--navy-850); }
+            body.dark-mode #page-ventas[data-vista="lista"] .rep-item:hover { background: var(--navy-900); }
+        }
+        @media (min-width: 1100px) {
+            #page-ventas[data-vista="lista"] .rep-item { grid-template-columns: 130px minmax(0, 1fr) 210px 105px 238px; grid-template-areas: 'orden quien pago estado btns'; }
+            #page-ventas[data-vista="lista"] .rep-pago { text-align: right; }
+        }
         .action-btns { display: flex; gap: 4px; }
         .action-btns button { border: 1px solid var(--gray-200); background: white; padding: 8px; border-radius: 8px; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
         .action-btns button:hover { background: var(--indigo-25); border-color: var(--secondary); }
@@ -4151,9 +4195,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <!-- Barra de navegación por mes -->
         <div id="historial-mes-nav-ventas" style="display:flex;justify-content:space-between;align-items:center;padding:10px 4px;margin-bottom:10px;gap:8px;"></div>
         <!-- Buscador -->
-        <input type="text" id="historial-reparaciones-search" placeholder="🔎 Buscar por cliente, equipo, N° orden..."
-          oninput="_debounced('histVentas', () => buscarHistorialVentasGlobal())"
-          style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid var(--gray-200);box-sizing:border-box;font-size:14px;font-family:'Outfit',sans-serif;outline:none;margin-bottom:12px;">
+        <div class="rep-barra" id="rep-barra">
+          <input type="text" id="historial-reparaciones-search" placeholder="🔎 Buscar por cliente, equipo, N° orden..."
+            oninput="_debounced('histVentas', () => buscarHistorialVentasGlobal())">
+        </div>
         <!-- Cards del historial -->
         <div id="historial-tabla-ventas-wrap"></div>
       </div>
@@ -5919,8 +5964,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         return r.fechaEntrega || null;
     }
 
-    // Fichas o Lista en Stock y Presupuesto. Cada dispositivo recuerda la suya.
-    const _vistaInicial = { stock: 'fichas', presupuesto: 'lista' };
+    // Fichas o Lista en Stock, Presupuesto y Reparaciones (pantalla 'ventas'). Cada dispositivo recuerda la suya.
+    const _vistaInicial = { stock: 'fichas', presupuesto: 'lista', ventas: 'lista' };
     function elegirVista(pantalla, vista) {
         const clave = 'mtw_vista_' + pantalla;
         if (vista) { try { localStorage.setItem(clave, vista); } catch (e) {} }
@@ -5934,6 +5979,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <button type="button" value="fichas" onclick="elegirVista('${pantalla}', this.value)">▦ Fichas</button>
        <button type="button" value="lista" onclick="elegirVista('${pantalla}', this.value)">☰ Lista</button>
       </div>`;
+    document.getElementById('rep-barra').insertAdjacentHTML('beforeend', botonesVista('ventas'));
+    elegirVista('ventas');
 
     function normalizarBusqueda(s) {
         return (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -13393,67 +13440,33 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
             // ── Estado de pago ──
             var estadoPagoHTML = '';
+            var iconDesc = tieneDescuento ? ' <span title="Con descuento">🏷️</span>' : '';
             if (r.archivado && r.estado === 'Entregado') {
                 var sVal = parseFloat(r.senaOriginal !== undefined ? r.senaOriginal : r.sena) || 0;
                 var bVal = parseFloat(r.saldoCobrado) || 0;
-                var detalle = [];
-                if (sVal > 0) detalle.push('S: $' + sVal.toLocaleString() + ' (' + (r.metodoPagoSena || 'S/D') + ')');
-                if (bVal > 0) detalle.push('B: $' + bVal.toLocaleString() + ' (' + (r.metodoPagoSaldo || 'S/D') + ')');
-                estadoPagoHTML = '<span style="font-size:11px;color:var(--gray-600);"><b>📦 ENTREGADO</b>' + (detalle.length ? ' · ' + detalle.join(' | ') : '') + '</span>';
+                if (sVal > 0) estadoPagoHTML += `<div>Seña <b>${fmt.format(sVal)}</b> ${escaparHTML(r.metodoPagoSena || 'S/D')}</div>`;
+                if (bVal > 0) estadoPagoHTML += `<div>Saldo <b>${fmt.format(bVal)}</b> ${escaparHTML(r.metodoPagoSaldo || 'S/D')}</div>`;
             } else if (precioActual === 0) {
-                estadoPagoHTML = senaActual > 0
-                    ? '<b style="color:green;font-size:13px;">A Favor: ' + fmt.format(senaActual) + '</b>'
-                    : '<span style="color:var(--amber-500);font-weight:bold;font-size:13px;">A COTIZAR</span>';
+                estadoPagoHTML = senaActual > 0 ? `<b class="pagado">A favor: ${fmt.format(senaActual)}</b>` : '<b class="cotizar">A COTIZAR</b>';
             } else if (saldo > 0) {
-                var iconDesc = tieneDescuento ? ' <span style="font-size:9px;background:var(--red-50);color:var(--danger);border:1px solid var(--red-300);border-radius:4px;padding:1px 4px;font-weight:700;">🏷️</span>' : '';
-                estadoPagoHTML = '<b style="color:var(--danger);font-size:14px;">' + fmt.format(saldo) + '</b>' + iconDesc;
+                estadoPagoHTML = `<b class="debe">${fmt.format(saldo)}</b>${iconDesc}`;
             } else {
-                var iconDescPag = tieneDescuento ? ' <span style="font-size:9px;background:var(--red-50);color:var(--danger);border:1px solid var(--red-300);border-radius:4px;padding:1px 4px;font-weight:700;">🏷️</span>' : '';
-                estadoPagoHTML = '<b style="color:var(--green-600);font-size:14px;">PAGADO</b>' + iconDescPag;
+                estadoPagoHTML = `<b class="pagado">PAGADO</b>${iconDesc}`;
             }
 
             var estadoClass = 'st-' + (r.estado || 'Pendiente').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-');
+            var boton = (accion, titulo, icono) => `<button type="button" onclick="${accion}('${r.id}')" title="${titulo}" aria-label="${titulo}">${icono}</button>`;
 
-            cards +=
-                '<div style="background:white;border-radius:12px;border:1px solid var(--gray-200);padding:13px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.06);">' +
-
-                  // ── Fila 1: N° orden + fecha + badge estado ──
-                  '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px;">' +
-                    '<div>' +
-                      '<span style="font-size:13px;font-weight:800;color:var(--gray-900);font-family:\'Outfit\',sans-serif;">ORD-' + nroLimpio + '</span>' +
-                      ' <span style="cursor:pointer;font-size:13px;" onclick="openHistory(\'' + r.id + '\')">🕒</span>' +
-                      '<br><span style="font-size:11px;color:var(--gray-500);">' + fechaMostrar + '</span>' +
-                    '</div>' +
-                    '<span class="badge-status ' + estadoClass + '" style="font-size:11px;white-space:nowrap;">' + (r.estado || 'Pendiente') + '</span>' +
-                  '</div>' +
-
-                  // ── Fila 2: Cliente + WhatsApp ──
-                  '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;">' +
-                    '<b style="cursor:pointer;color:var(--secondary);text-decoration:underline;font-size:14px;font-family:\'Outfit\',sans-serif;" class="link-historial-cliente" data-cliente="' + escaparHTML(r.cliente) + '" data-tel="' + escaparHTML(String(r.tel||'')) + '">' + escaparHTML(r.cliente) + '</b>' +
-                    '<button class="btn-wapp" onclick="enviarWhatsApp(\'' + r.id + '\')" style="font-size:12px;padding:4px 10px;">📲 WhatsApp</button>' +
-                  '</div>' +
-
-                  // ── Fila 3: Equipo + falla ──
-                  '<div style="font-size:12px;color:var(--gray-700);margin-bottom:4px;">' + escaparHTML(equipoCompleto) + '</div>' +
-                  '<div style="font-size:11px;color:var(--gray-600);font-style:italic;margin-bottom:8px;">🛠️ ' + escaparHTML(fallaLimpia) + '</div>' +
-
-                  // ── Fila 4: Pago + acciones ──
-                  '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
-                    '<div>' + estadoPagoHTML + '</div>' +
-                    '<div class="action-btns" style="display:flex;gap:4px;flex-wrap:wrap;">' +
-                      '<button onclick="abrirFotos(\'' + r.id + '\')" title="Fotos">🖼️</button>' +
-                      '<button onclick="imprimir(\'' + r.id + '\')" title="Imprimir">📄</button>' +
-                      '<button onclick="editar(\'' + r.id + '\')" title="Editar">✏️</button>' +
-                      '<button onclick="archivar(\'' + r.id + '\')" title="Desarchivar">🔙</button>' +
-                      '<button onclick="abrirModalGarantia(\'' + r.id + '\')" title="Garantía" style="color:var(--purple-600);">🔄</button>' +
-                      '<button onclick="openDeleteModal(\'' + r.id + '\')" title="Eliminar" style="color:red;">❌</button>' +
-                    '</div>' +
-                  '</div>' +
-
-                '</div>';
+            cards += `<div class="rep-item">
+              <div class="rep-orden"><b>ORD-${escaparHTML(nroLimpio)}</b> ${boton('openHistory', 'Historial de la orden', '🕒')}<div>${escaparHTML(String(fechaMostrar).replace(/(:\d\d):\d\d/, '$1'))}</div></div>
+              <div class="rep-quien"><b class="link-historial-cliente" data-cliente="${escaparHTML(r.cliente)}" data-tel="${escaparHTML(String(r.tel || ''))}">${escaparHTML(r.cliente)}</b><div>${escaparHTML(equipoCompleto)} · ${escaparHTML(fallaLimpia)}</div></div>
+              <div class="rep-pago">${estadoPagoHTML}</div>
+              <span class="badge-status ${escaparHTML(estadoClass)}">${escaparHTML(r.estado || 'Pendiente')}</span>
+              <div class="rep-btns">${boton('enviarWhatsApp', 'WhatsApp', '📲')}${boton('abrirFotos', 'Fotos', '🖼️')}${boton('imprimir', 'Imprimir', '📄')}${boton('editar', 'Editar', '✏️')}${boton('archivar', 'Devolver a Gestión', '🔙')}${boton('abrirModalGarantia', 'Garantía', '🔄')}${boton('openDeleteModal', 'Eliminar', '❌')}</div>
+            </div>`;
         });
 
-        wrap.innerHTML = '<div>' + cards + '</div>' + (hayMas ? '<div style="text-align:center;padding:14px;"><button onclick="verMasHistorialVentas()" style="background:var(--secondary);color:white;border:none;padding:10px 25px;border-radius:20px;cursor:pointer;font-weight:bold;font-family:\'Outfit\',sans-serif;">⬇️ Ver más resultados</button></div>' : '');
+        wrap.innerHTML = '<div class="rep-lista">' + cards + '</div>' + (hayMas ? '<div style="text-align:center;padding:14px;"><button onclick="verMasHistorialVentas()" style="background:var(--secondary);color:white;border:none;padding:10px 25px;border-radius:20px;cursor:pointer;font-weight:bold;font-family:\'Outfit\',sans-serif;">⬇️ Ver más resultados</button></div>' : '');
     }
     // ─────────────────────────────────────────────────────────────────────────
     

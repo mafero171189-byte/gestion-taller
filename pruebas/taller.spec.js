@@ -123,3 +123,38 @@ test('se puede facturar', async ({ page, taller, arca }) => {
   await expect(page.locator('#arcaListo')).toContainText('00003-00000001');
   expect(emitidas()).toHaveLength(1);
 });
+
+test('Reparaciones entregadas: en renglón o en fichas, con sus botones', async ({ page, taller }) => {
+  const hoy = new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  await taller.datos(`reparaciones_archivadas_usuarios/${taller.wa}/ord1`, 'PUT', {
+    orden: '501', ordenNum: 501, cliente: 'Zoe <i>Prueba</i>', tel: '1155551234', equipo: 'Smartphone', marca: 'Samsung', modelo: 'A54', falla: 'No carga',
+    precio: 45000, sena: 45000, senaOriginal: 10000, metodoPagoSena: 'Efectivo', saldoCobrado: 35000, metodoPagoSaldo: 'Transferencia',
+    estado: 'Entregado', archivado: true, fecha: hoy + ', 10:00:00', historialEstados: [{ estado: 'Entregado', fecha: hoy + ', 11:00:00' }],
+  });
+  await taller.ingresar();
+  const abrir = async () => {
+    await page.evaluate(() => showPage('ventas'));
+    await page.click('#ventasSubTab-historial');
+  };
+  await abrir();
+  const fila = page.locator('.rep-item');
+  await expect(fila).toHaveCount(1);
+  for (const t of ['ORD-501', 'Zoe <i>Prueba</i>', 'Smartphone Samsung A54 · No carga', 'Entregado', hoy + ', 11:00']) await expect(fila).toContainText(t);
+  await expect(fila).toContainText(/Seña \$\s*10\.000 Efectivo/);
+  await expect(fila).toContainText(/Saldo \$\s*35\.000 Transferencia/);
+  for (const b of ['Historial de la orden', 'WhatsApp', 'Fotos', 'Imprimir', 'Editar', 'Devolver a Gestión', 'Garantía', 'Eliminar']) await expect(fila.getByRole('button', { name: b, exact: true })).toBeVisible();
+
+  const fichas = page.locator('#rep-barra').getByRole('button', { name: 'Fichas' });
+  if (page.viewportSize().width < 800) await expect(fichas).toBeHidden();
+  else {
+    await expect(page.locator('#rep-barra').getByRole('button', { name: 'Lista' })).toHaveAttribute('aria-pressed', 'true');
+    expect((await fila.boundingBox()).height).toBeLessThan(75);
+    await fichas.click();
+    await page.reload();
+    await taller.adentro();
+    await abrir();
+    await expect(fichas).toHaveAttribute('aria-pressed', 'true');
+  }
+  await fila.getByRole('button', { name: 'Devolver a Gestión' }).click();
+  await expect.poll(() => taller.datos(`reparaciones_usuarios/${taller.wa}/ord1/cliente`)).toBe('Zoe <i>Prueba</i>');
+});
