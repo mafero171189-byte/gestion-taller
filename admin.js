@@ -25,6 +25,43 @@
         body.dark-mode #page-extras .pex-tag.lic { background: #44321a; color: #fbbf24; }
         body.dark-mode #page-extras .pex-tag.off { background: var(--navy-850); color: var(--slate-200); }
         body.dark-mode #page-extras .card-form [style*="color:var(--blue-700)"] { color: var(--blue-300) !important; }
+/* Talleres: en la computadora es una tabla; en el celular, renglones que se abren al tocarlos (ver abrirFila en index.html) */
+#licBarra, .solo-cel { display: none; }
+@media (max-width: 799px) {
+  .solo-cel { display: inline; }
+  .solo-pc, #licTabla thead { display: none; }
+  #licBarra { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; color: var(--gray-600); }
+  #licBarra select { width: auto; margin: 0; padding: 8px 10px; font-size: 14px; font-weight: 700; }
+  #licTabla table { display: block; min-width: 0; }
+  #licTabla tbody { display: block; }
+  #licTabla tr { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; align-items: center; padding: 10px 40px 10px 12px; border-bottom: 1px solid var(--gray-200); cursor: pointer; }
+  #licTabla tr:last-child { border-bottom: none; }
+  #licTabla tr.abierta { background: var(--gray-50); }
+  #licTabla tr.lic-vacia { display: block; padding: 0; cursor: default; }
+  #licTabla tr:not(.lic-vacia) td { display: contents; }
+  #licTabla .lic-wa { font-size: 16px !important; order: 1; overflow-wrap: anywhere; }
+  #licTabla .badge-licencia { order: 2; padding: 3px 10px; letter-spacing: 0; }
+  #licTabla .lic-vence { order: 3; grid-column: 1 / -1; }
+  #licTabla .lic-vence div { display: inline; font-size: 14px !important; }
+  #licTabla .lic-mas { order: 4; grid-column: 1 / -1; }
+  #licTabla .dias-criticos { animation: none; }
+  #licTabla .lic-mas div { font-size: 13px !important; line-height: 1.45; overflow-wrap: anywhere; color: var(--gray-600) !important; }
+  #licTabla .lic-mas .lic-dato { display: inline-block; margin: 0 12px 0 0 !important; }
+  #licTabla .lic-btns { order: 5; grid-column: 1 / -1; gap: 6px !important; margin: 6px -28px 2px 0; }
+  #licTabla .lic-btns button { flex: 1; min-width: 0; min-height: 46px; margin: 0; padding: 6px 2px !important; }
+  #licTabla .lic-btns :is([title="Suspender"], [title="Reactivar"]) { order: 1; }
+  #licTabla .lic-btns [title="Suspender"] { color: #451a03 !important; }
+  #licTabla .lic-btns [title="Borrar"] { order: 2; }
+  #licTabla .lic-btns .solo-cel { display: block; margin-top: 3px; font-size: 11px; }
+  #licTabla tr:not(.abierta) :is(.lic-mas, .lic-btns) { display: none !important; }
+  body.dark-mode #licTabla { background: transparent !important; border-color: var(--navy-850) !important; }
+  body.dark-mode #licTabla tr { border-color: var(--navy-850); color: var(--slate-200); }
+  body.dark-mode #licTabla tr.abierta { background: var(--navy-900); }
+  body.dark-mode #licTabla .lic-mas div { color: var(--slate-200) !important; }
+  body.dark-mode #licTabla .dias-restantes { color: #fbbf24; }
+  body.dark-mode #licTabla :is(.dias-criticos, .lic-vence [style*="--danger"]) { color: #fca5a5 !important; }
+  body.dark-mode #licBarra { color: var(--slate-200); }
+}
 @media (min-width: 800px) {
   /* En la computadora las tarjetas van al lado, para usar todo el ancho */
   #licSec-talleres:not([hidden]), #licSec-planes:not([hidden]), #licSec-precios:not([hidden]), #mantSec-general:not([hidden]), #copiasCard { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
@@ -127,7 +164,15 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
      <div style="margin-bottom: 15px;">
       <input type="text" id="search-user" placeholder="🔎 Buscar Usuario por WhatsApp..." onkeyup="listarUsuarios()" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--gray-200); box-sizing: border-box;">
      </div>
-     <div class="table-wrapper" style="overflow-x:auto; background:white; border-radius:12px; border: 1px solid var(--gray-200); margin-bottom: 25px;">
+     <div id="licBarra">
+      <span id="licCuantos"></span>
+      <select id="licOrdenar" aria-label="Ordenar los talleres" onchange="elegirOrdenLic(this.value)">
+       <option value="vence">Ordenar: vencimiento</option>
+       <option value="licencia">Ordenar: licencia</option>
+       <option value="alta">Ordenar: más nuevos</option>
+      </select>
+     </div>
+     <div class="table-wrapper" id="licTabla" style="overflow-x:auto; background:white; border-radius:12px; border: 1px solid var(--gray-200); margin-bottom: 25px;">
       <table style="min-width: 100%;">
        <thead>
         <tr>
@@ -499,6 +544,7 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
     estilos.textContent = ESTILOS;
     document.head.appendChild(estilos);
     document.getElementById('page-usuarios').innerHTML = LICENCIAS;
+    document.getElementById('page-usuarios').dataset.vista = 'lista'; // para abrirFila
     document.getElementById('page-mantenimiento').innerHTML = MANTENIMIENTO;
     document.getElementById('page-extras').innerHTML = EXTRAS;
     document.body.insertAdjacentHTML('beforeend', MODALES);
@@ -774,7 +820,8 @@ let listadoUsuarios = [];
 // después prueba, permanente mensual, permanente anual, suspendidas al
 // final); 'vence' ordena por fecha de vencimiento.
 // null = orden original (como llega de Firebase), sin tocar nada.
-let sortColLic = null;
+// En el celular arranca por vencimiento, con las vencidas arriba.
+let sortColLic = innerWidth < 800 ? 'vence' : null;
 let sortAscLic = true;
 
 function _rankLicencia(u) {
@@ -795,6 +842,13 @@ function ordenarLicencias(col) {
         sortColLic = col;
         sortAscLic = true;
     }
+    listarUsuarios();
+}
+
+// La lista de orden del celular
+function elegirOrdenLic(col) {
+    sortColLic = col;
+    sortAscLic = col !== 'alta';
     listarUsuarios();
 }
 
@@ -1038,6 +1092,9 @@ function listarUsuarios() {
     if (iconLic) iconLic.textContent = sortColLic === 'licencia' ? (sortAscLic ? '⬆️' : '⬇️') : '↕️';
     if (iconVence) iconVence.textContent = sortColLic === 'vence' ? (sortAscLic ? '⬆️' : '⬇️') : '↕️';
 
+    document.getElementById('licCuantos').textContent = `${lista.length} taller${lista.length !== 1 ? 'es' : ''}`;
+    document.getElementById('licOrdenar').value = sortColLic || '';
+
     lista.forEach(u => {
             const tipoLic = u.tipoLicencia || 'prueba';
             const expiracion = u.fechaExpiracion || null;
@@ -1047,14 +1104,14 @@ function listarUsuarios() {
 
             let badgeHtml = '';
             if (estaSuspendida) {
-                badgeHtml = `<span class="badge-licencia lic-suspendida">⏸️ SUSPENDIDA</span>`;
+                badgeHtml = `<span class="badge-licencia lic-suspendida"><span class="solo-pc">⏸️ SUSPENDIDA</span><span class="solo-cel">Suspendida</span></span>`;
             } else if (estaExpirada) {
-                badgeHtml = `<span class="badge-licencia lic-expirada">❌ VENCIDA</span>`;
+                badgeHtml = `<span class="badge-licencia lic-expirada"><span class="solo-pc">❌ VENCIDA</span><span class="solo-cel">Vencida</span></span>`;
             } else if (tipoLic === 'permanente') {
                 const planTxt = u.planTipo === 'anual' ? ' · Anual' : ' · Mensual';
-                badgeHtml = `<span class="badge-licencia lic-permanente">♾️ PERMANENTE${planTxt}</span>`;
+                badgeHtml = `<span class="badge-licencia lic-permanente"><span class="solo-pc">♾️ PERMANENTE${planTxt}</span><span class="solo-cel">${planTxt.slice(3)}</span></span>`;
             } else {
-                badgeHtml = `<span class="badge-licencia lic-prueba">🧪 PRUEBA</span>`;
+                badgeHtml = `<span class="badge-licencia lic-prueba"><span class="solo-pc">🧪 PRUEBA</span><span class="solo-cel">Prueba</span></span>`;
             }
 
             let venceHtml = '';
@@ -1064,40 +1121,44 @@ function listarUsuarios() {
                     venceHtml = `<div style="font-size:11px; color:var(--danger); font-weight:700;">Venció el ${fechaExp}</div>`;
                 } else {
                     const claseD = diasRestantes <= 5 ? 'dias-criticos' : 'dias-restantes';
-                    venceHtml = `<div style="font-size:11px;">${fechaExp}</div><div class="${claseD}">${diasRestantes} día${diasRestantes !== 1 ? 's' : ''} restante${diasRestantes !== 1 ? 's' : ''}</div>`;
+                    venceHtml = `<div style="font-size:11px;"><span class="solo-cel">Vence el </span>${fechaExp}<span class="solo-cel"> · </span></div><div class="${claseD}">${diasRestantes} día${diasRestantes !== 1 ? 's' : ''} restante${diasRestantes !== 1 ? 's' : ''}</div>`;
                 }
             } else {
-                venceHtml = u.fechaAlta ? `<div style="font-size:11px; color:var(--gray-600);">${escaparHTML(String(u.fechaAlta).split(',')[0])}</div>` : '-';
+                venceHtml = u.fechaAlta ? `<div style="font-size:11px; color:var(--gray-600);"><span class="solo-cel">Alta </span>${escaparHTML(String(u.fechaAlta).split(',')[0])}</div>` : '-';
             }
 
             const btnSuspender = u.estado !== 'suspendido'
-                ? `<button onclick="openSuspendModal('${u.id}')" title="Suspender" style="background:var(--amber-500); color:var(--amber-900); font-weight:bold; border:none; padding:6px 8px; border-radius:6px; cursor:pointer; font-size:15px; line-height:1;">⏸️</button>`
-                : `<button onclick="reactivarLicencia('${u.id}')" title="Reactivar" style="background:var(--green-600); color:white; font-weight:bold; border:none; padding:6px 8px; border-radius:6px; cursor:pointer; font-size:15px; line-height:1;">▶️</button>`;
+                ? `<button onclick="openSuspendModal('${u.id}')" title="Suspender" style="background:var(--amber-500); color:var(--amber-900); font-weight:bold; border:none; padding:6px 8px; border-radius:6px; cursor:pointer; font-size:15px; line-height:1;">⏸️<span class="solo-cel">Suspender</span></button>`
+                : `<button onclick="reactivarLicencia('${u.id}')" title="Reactivar" style="background:var(--green-600); color:white; font-weight:bold; border:none; padding:6px 8px; border-radius:6px; cursor:pointer; font-size:15px; line-height:1;">▶️<span class="solo-cel">Reactivar</span></button>`;
 
             const btnPermanente = (!estaSuspendida)
-                ? `<button onclick="abrirLicenciaModal('${u.id}')" title="Gestionar Licencia" style="background:linear-gradient(135deg,#6366f1,#4f46e5); color:white; font-weight:bold; border:none; padding:6px 8px; border-radius:6px; cursor:pointer; font-size:15px; line-height:1;">🔑</button>`
+                ? `<button onclick="abrirLicenciaModal('${u.id}')" title="Gestionar Licencia" style="background:linear-gradient(135deg,#6366f1,#4f46e5); color:white; font-weight:bold; border:none; padding:6px 8px; border-radius:6px; cursor:pointer; font-size:15px; line-height:1;">🔑<span class="solo-cel">Licencia</span></button>`
                 : '';
 
             const btnDispositivos = (!estaSuspendida)
-                ? `<button onclick="abrirDispositivosModal('${u.id}')" title="Dispositivos" style="background:linear-gradient(135deg,#0891b2,#0e7490); color:white; font-weight:bold; border:none; padding:6px 8px; border-radius:6px; cursor:pointer; font-size:15px; line-height:1;">📱</button>`
+                ? `<button onclick="abrirDispositivosModal('${u.id}')" title="Dispositivos" style="background:linear-gradient(135deg,#0891b2,#0e7490); color:white; font-weight:bold; border:none; padding:6px 8px; border-radius:6px; cursor:pointer; font-size:15px; line-height:1;">📱<span class="solo-cel">Equipos</span></button>`
                 : '';
 
+            const abierta = filaAbierta === u.id;
             body.innerHTML += `
-                <tr>
+                <tr${abierta ? ' class="abierta"' : ''} data-fila="${u.id}" onclick="abrirFila(this, event)">
                     <td style="padding:10px 8px;">
-                        <b style="font-size:12px;">${escaparHTML(u.whatsapp || u.id)}</b>
+                        <b class="lic-wa" style="font-size:12px;">${escaparHTML(u.whatsapp || u.id)}</b>
+                        <div class="lic-mas">
                         ${u.authEmail ? `<div style="font-size:10px;color:var(--gray-500);">${escaparHTML(u.authEmail)}</div>` : ''}
-                        <div style="font-size:10px;color:var(--gray-500);margin-top:2px;">📅 ${u.fechaAlta ? escaparHTML(String(u.fechaAlta).split(',')[0]) : '—'}</div>
-                        <div style="font-size:10px;color:${u.ultimoIngreso ? '#4b5563' : 'var(--gray-300)'};">🕐 ${u.ultimoIngreso ? tiempoRelativo(u.ultimoIngreso) : 'Sin registro'}</div>
+                        <div class="lic-dato" style="font-size:10px;color:var(--gray-500);margin-top:2px;">📅 <span class="solo-cel">Alta </span>${u.fechaAlta ? escaparHTML(String(u.fechaAlta).split(',')[0]) : '—'}</div>
+                        <div class="lic-dato" style="font-size:10px;color:${u.ultimoIngreso ? '#4b5563' : 'var(--gray-300)'};">🕐 ${u.ultimoIngreso ? tiempoRelativo(u.ultimoIngreso) : 'Sin registro'}</div>
+                        </div>
                     </td>
                     <td style="padding:10px 8px;">${badgeHtml}</td>
-                    <td style="padding:10px 8px;">${venceHtml}</td>
+                    <td style="padding:10px 8px;"><div class="lic-vence">${venceHtml}</div></td>
                     <td style="padding:10px 8px; white-space:nowrap;">
-                        <div style="display:flex; gap:4px; align-items:center;">
+                        <button type="button" class="fila-mas" aria-label="Ver más" aria-expanded="${abierta}">⌄</button>
+                        <div class="lic-btns" style="display:flex; gap:4px; align-items:center;">
                             ${btnSuspender}
                             ${btnPermanente}
                             ${btnDispositivos}
-                            <button onclick="openDeleteLicenseModal('${u.id}')" title="Borrar" style="background:var(--danger); color:white; font-weight:bold; border:none; padding:6px 8px; border-radius:6px; cursor:pointer; font-size:15px; line-height:1;">❌</button>
+                            <button onclick="openDeleteLicenseModal('${u.id}')" title="Borrar" style="background:var(--danger); color:white; font-weight:bold; border:none; padding:6px 8px; border-radius:6px; cursor:pointer; font-size:15px; line-height:1;">❌<span class="solo-cel">Borrar</span></button>
                         </div>
                     </td>
                 </tr>
@@ -1105,7 +1166,7 @@ function listarUsuarios() {
         });
 
     if (listadoUsuarios.length === 0) {
-        body.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--gray-500); padding:20px;">No hay usuarios registrados.</td></tr>`;
+        body.innerHTML = `<tr class="lic-vacia"><td colspan="4" style="text-align:center; color:var(--gray-500); padding:20px;">No hay usuarios registrados.</td></tr>`;
     }
 }
 
