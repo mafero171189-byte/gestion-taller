@@ -42,7 +42,7 @@ test('se puede cargar una orden', async ({ page, context, taller }) => {
 test('se puede imprimir', async ({ page, taller }) => {
   await taller.ingresar();
   const o = await taller.cargarOrden(ORDEN);
-  await taller.fila(o).getByRole('button', { name: '📄' }).click();
+  await (await taller.abrirOrden(o)).getByRole('button', { name: '📄' }).click();
   await expect(page.locator('#modalPDFAcciones')).toBeVisible();
 
   // El botón de descarga está oculto en la pantalla, pero arma el mismo PDF que se imprime.
@@ -50,7 +50,7 @@ test('se puede imprimir', async ({ page, taller }) => {
   const texto = await textoPDF(bajada);
   for (const dato of ['Zoe Prueba', 'A54', 'No carga', '45.000']) expect(texto).toContain(dato);
 
-  await taller.fila(o).getByRole('button', { name: '📄' }).click();
+  await (await taller.abrirOrden(o)).getByRole('button', { name: '📄' }).click();
   await page.click('#btnPDFVer');
   await expect(page.locator('#pdfPrintOverlay')).toBeVisible();
   // La hoja tiene algo dibujado: no sale en blanco.
@@ -103,7 +103,7 @@ test('se puede facturar', async ({ page, taller, arca }) => {
   const o = await taller.cargarOrden(ORDEN);
 
   const abrir = async () => {
-    await taller.fila(o).getByRole('button', { name: '📄' }).click();
+    await (await taller.abrirOrden(o)).getByRole('button', { name: '📄' }).click();
     await page.click('#btnPDFFactura');
   };
   await abrir();
@@ -170,4 +170,55 @@ test('Reparaciones entregadas: en renglón o en fichas, con sus botones', async 
   }
   await fila.getByRole('button', { name: 'Devolver a Gestión' }).click();
   await expect.poll(() => taller.datos(`reparaciones_usuarios/${taller.wa}/ord1/cliente`)).toBe('Zoe <i>Prueba</i>');
+});
+
+test('las órdenes en el celular son renglones que se abren, sin deslizar al costado', async ({ page, taller }) => {
+  const orden = (id, datos) => taller.datos(`reparaciones_usuarios/${taller.wa}/${id}`, 'PUT', {
+    tel: '1155551234', equipo: 'Smartphone', marca: 'Samsung', modelo: 'A54', falla: 'No carga', precio: 45000, sena: 0, estado: 'Pendiente', fecha: '28/12/2026, 10:00:00', ...datos });
+  await orden('ord1', { orden: '801', ordenNum: 801, cliente: 'Ema Prueba' });
+  await orden('ord2', { orden: '802', ordenNum: 802, cliente: 'Maximiliano Fernández de la Prueba Larguísima', modelo: 'Galaxy S24 Ultra Edición Especial 512 GB', falla: 'Se apaga solo cuando se lo carga y no vuelve a prender', estado: 'Esperando repuesto', precio: 1250000 });
+  await orden('ord3', { orden: '803', ordenNum: 803, cliente: 'Dino Prueba', estado: 'Entregado', entregadoSinCobrar: true });
+  await taller.ingresar();
+  const ema = taller.fila({ cliente: 'Ema Prueba' }), dino = taller.fila({ cliente: 'Dino Prueba' });
+  const botones = page.locator('#tableBody .ges-btns button:visible');
+  await expect(ema).toBeVisible();
+  const celular = page.viewportSize().width < 800;
+  await expect(page.locator('#mainTable thead')).toBeVisible({ visible: !celular });
+  if (!celular) {
+    await expect(botones).toHaveCount(15);
+    await expect(page.locator('#tableBody :is(.solo-cel, .ges-dos, .fila-mas):visible')).toHaveCount(0);
+    await ema.click();
+    await expect(ema).not.toHaveClass(/abierta/);
+    return;
+  }
+
+  const sobra = () => page.locator('#page-gestion .table-wrapper').evaluate((t) => t.scrollWidth - t.clientWidth);
+  await expect(botones).toHaveCount(0);
+  await expect(ema).toContainText('45.000');
+  expect(await sobra()).toBe(0);
+
+  // Tocar el nombre con el renglón cerrado lo abre; abierto, muestra lo de ese cliente.
+  await ema.locator('.link-historial-cliente').click();
+  await expect(botones).toHaveCount(5);
+  await expect(ema.getByRole('button', { name: 'WhatsApp' })).toBeVisible();
+  expect(await sobra()).toBe(0);
+
+  // Abrir otro cierra el anterior, y sigue abierto cuando la lista se redibuja.
+  await taller.fila({ cliente: 'Maximiliano' }).locator('.ges-falla').click();
+  await expect(botones).toHaveCount(5);
+  await expect(ema).not.toHaveClass(/abierta/);
+  expect(await sobra()).toBe(0);
+  await page.evaluate(() => renderTable());
+  await expect(taller.fila({ cliente: 'Maximiliano' })).toHaveClass(/abierta/);
+  await taller.fila({ cliente: 'Maximiliano' }).locator('.fila-mas').click();
+  await expect(botones).toHaveCount(0);
+
+  // El estado y COBRAR se tocan sin abrir el renglón.
+  await ema.locator('.badge-status').click();
+  await expect(page.locator('#statusModal')).toBeVisible();
+  await expect(ema).not.toHaveClass(/abierta/);
+  await page.evaluate(() => { document.getElementById('statusModal').style.display = 'none'; });
+  await dino.getByRole('button', { name: 'COBRAR' }).click();
+  await expect(page.locator('#btnConfirmarEntrega')).toBeVisible();
+  await expect(dino).not.toHaveClass(/abierta/);
 });

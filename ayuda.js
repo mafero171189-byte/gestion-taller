@@ -172,10 +172,11 @@
         <li><b>Buscar:</b> tocá la lupa 🔍 en Gestión. Busca en las órdenes activas y en el historial. Con ✕ se cierra.</li>
         <li><b>Filtrar:</b> con el botón <b>👀 VER TODO</b> ves todas o solo las que están en <b>⏳ Pendientes</b>, <b>📱 En reparación</b>, <b>🔋 Esperando repuesto</b> o <b>💰 Pendiente de Cobro</b>.</li>
         <li><b>Órdenes entregadas:</b> están en <b>🛒 Ventas y Reparaciones → 📁 Reparaciones</b>. Cambiás de mes con las flechas o tocando 📅. Las ves una por renglón o en fichas, con los botones <b>Fichas</b> y <b>Lista</b>. En el celular, tocá el renglón para abrirlo y ver los botones.</li>
-        <li><b>Todo lo de un cliente:</b> tocá su nombre en cualquier orden y ves sus trabajos anteriores. Con <b>+</b> le cargás una orden nueva.</li>
+        <li><b>Todo lo de un cliente:</b> tocá su nombre en cualquier orden (en el celular, abrí antes el renglón) y ves sus trabajos anteriores. Con <b>+</b> le cargás una orden nueva.</li>
         </ul>
         <h4>Botones de cada orden</h4>
         <ul>
+        <li><b>En el celular</b> cada orden es un renglón: tocalo para abrirlo y ver los botones. El estado, el saldo y <b>💰 COBRAR</b> se tocan sin abrirlo.</li>
         <li><b>🕒</b> muestra los cambios de estado, con fecha, hora y notas.</li>
         <li><b>📲 WhatsApp</b> abre el mensaje para el cliente.</li>
         <li><b>🖼️</b> abre las fotos.</li>
