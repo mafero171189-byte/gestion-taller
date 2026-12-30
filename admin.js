@@ -430,7 +430,8 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
      </div>
 
      <div class="pf-card" style="margin-bottom:14px;">
-      <div class="pf-card-title">💵 Precio en pesos (para todos los programas)</div>
+      <div class="pf-card-title">💵 Pasar los dólares a pesos</div>
+      <p class="precio-nota" style="margin:0 0 10px;"><b>Cada programa tiene su propio precio.</b> Se pone abajo, al abrir cada uno. Acá solo elegís cómo se calculan los pesos.</p>
       <div class="lic-tabs" style="margin-bottom:10px;">
        <button type="button" id="exModo-auto" aria-pressed="false" onclick="exElegirModo(true)">Automático</button>
        <button type="button" id="exModo-mano" aria-pressed="true" onclick="exElegirModo(false)">A mano</button>
@@ -2001,9 +2002,9 @@ function exPintarPrecios(aviso) {
     $('exDolarValor').textContent = hoy ? '$ ' + mostrarMonto(hoy.valor) : '…';
     $('btnGuardarModoExtras').style.display = _exModoSinGuardar() ? '' : 'none';
     const est = $('exDolarEstado');
-    est.textContent = aviso || (!auto ? 'Escribís vos los pesos de cada programa.'
+    est.textContent = aviso || (!auto ? 'Escribís vos los pesos en cada programa.'
         : _EXD.salto ? '⚠️ El dólar cambió mucho: de $ ' + mostrarMonto(_EXD.cfg.valor) + ' a $ ' + mostrarMonto(hoy.valor) + '. No toqué los precios. Si está bien, tocá GUARDAR Y ACTUALIZAR PRECIOS.'
-        : 'Ponés los dólares y los pesos se calculan solos. Se actualizan cuando entrás a la app con esta cuenta.');
+        : 'En cada programa ponés sus dólares y los pesos se calculan solos. Se actualizan cuando entrás a la app con esta cuenta.');
     est.classList.toggle('ojo', !!aviso && aviso[0] === '⚠' || (auto && _EXD.salto));
     document.querySelectorAll('#listaProgramasExtras .pex-card').forEach(card => {
         const x = (_EX.progs[card.dataset.i] || {})._precios || {};
