@@ -347,6 +347,11 @@
         .nav-fixed-right { display: contents; }
         nav button { background: none; border: 1px solid transparent; color: rgba(255,255,255,0.55); font-weight: 700; cursor: pointer; padding: clamp(5px,0.6vw,9px) clamp(5px,0.9vw,14px); border-radius: 8px; transition: 0.25s; flex-shrink: 0; font-family: 'Outfit', sans-serif; font-size: clamp(11px,1.2vw,15px); white-space: nowrap; }
         nav button.active { color: white; background: rgba(45,58,140,0.18); border-color: rgba(45,58,140,0.35); }
+        /* En la computadora se ven siempre todas las pestañas: las de admin se achican para entrar en un renglón y, si no alcanza, pasan a otro. */
+        @media (min-width: 600px) {
+            #app-content nav { flex-wrap: wrap; }
+            #app-content nav:has(#btn-nav-usuarios[style*="inline-block"]) button { font-size: clamp(11px,0.89vw,15px); padding-left: clamp(4px,0.47vw,14px); padding-right: clamp(4px,0.47vw,14px); }
+        }
         #gesture-zone-top { padding: 20px 25px 5px 25px; background: #fff; border-bottom: 1px solid var(--indigo-100); touch-action: none; transition: background-color 0.3s, border-color 0.3s; }
         
         .container { max-width: 1150px; margin: 0 auto; background: white; padding: 25px; border-radius: 0 0 16px 16px; box-shadow: 0 4px 30px rgba(0,0,0,0.08); min-height: 85vh; position: relative; display: none; transition: background-color 0.3s, border-color 0.3s; border-top: 3px solid var(--secondary); }

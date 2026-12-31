@@ -329,3 +329,17 @@ test('Licencias: borrar un taller elimina sus fotos de la nube', async ({ page, 
   await page.click('#confirmDeleteLicenseBtn');
   await expect.poll(nube.quedan).toEqual(['ajena']);
 });
+
+test('Barra de arriba: en la computadora se ven todas las pestañas, sin correrla al costado', async ({ page, taller }) => {
+  test.skip(page.viewportSize().width < 800, 'en el celular es el menú de tres rayas');
+  await taller.ingresarAdmin();
+  const barra = page.locator('#app-content nav'), botones = barra.locator('button:visible');
+  await expect(page.locator('#btn-nav-extras')).toBeVisible();
+  for (const width of [1920, 1339, 1024, 800]) {
+    await page.setViewportSize({ width, height: 768 });
+    await expect(barra.getByRole('button', { name: /SALIR/ })).toBeInViewport({ ratio: 1 });
+    for (const boton of await botones.all()) await expect(boton).toBeInViewport({ ratio: 1 });
+  }
+  await barra.getByRole('button', { name: /MI PERFIL/ }).click();
+  await expect(page.locator('#passModal')).toBeVisible();
+});
