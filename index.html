@@ -2803,10 +2803,14 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <li>Datos 100% locales (privacidad total)</li>
         <li>Licencia ligada al hardware</li>
         <li>Fotos guardadas en la PC</li>
+        <li>Fotos por orden ilimitado</li>
+        <li>Artículos con foto ilimitado</li>
         <li>No hay cuota mensual</li>
         <li class="warn">Sin sincronización multi-dispositivo</li>
+        <li class="warn">Copia de seguridad a mano, con el botón 💾</li>
         <li class="warn">Sin soporte técnico</li>
         <li class="warn">Sin actualizaciones</li>
+        <li class="warn" id="landing-li-fact-desktop" hidden>Sin ARCA</li>
        </ul>
        <p style="font-size:11.5px; color:var(--white-dim); margin-top:14px; line-height:2.0;"><span style="display:block; margin-bottom:4px;">🔐 Necesitás un código de activación.</span> <a href="https://wa.me/5491135654094?text=Hola!%20Quiero%20comprar%20Mi%20Taller%20Desktop" target="_blank" class="wa-soporte-link" style="color:#a78bfa; font-weight:700;">Comprá aquí</a>
       </div>
@@ -4867,6 +4871,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const mostrar = _visitaDeArgentina() && _arcaDisponible('AR') && planes.some(p => facturas[p] !== 0);
         const tarjeta = document.getElementById('landing-card-arca');
         if (tarjeta) tarjeta.hidden = !mostrar;
+        const liDesktop = document.getElementById('landing-li-fact-desktop');
+        if (liDesktop) liDesktop.hidden = !mostrar;
         planes.forEach(plan => {
             const li = document.getElementById('landing-li-fact-' + plan);
             if (!li) return;
