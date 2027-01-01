@@ -697,17 +697,21 @@ function _buildPDFPresupuestoCore(p, conf) {
     };
 
     // ── HEADER azul oscuro ──
-    const altoH = conf.logo ? 42 : 32;
+    const anchoTxt = conf.logo ? (R - (L + 32)) : (W - 2 * M);
+    let hy = conf.logo ? 17 : 14;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+    const dir = conf.direccion ? doc.splitTextToSize(conf.direccion, anchoTxt).slice(0, 2) : [];
+    const altoBase = conf.logo ? 42 : 32;
+    const altoH = dir.length ? Math.max(altoBase, hy + 8 + (subtitulo ? 6 : 0) + dir.length * 5 + (wapp ? 5 : 0)) : altoBase;
     doc.setFillColor(6, 18, 42); doc.rect(0, 0, W, altoH, 'F');
     if (conf.logo) { try { doc.addImage(conf.logo, 'PNG', L, 8, 24, 24); } catch(e) {} }
     doc.setTextColor(255, 255, 255);
     const txtX = conf.logo ? (L + 32) : C;
     const algn = conf.logo ? 'left' : 'center';
-    const anchoTxt = conf.logo ? (R - (L + 32)) : (W - 2 * M);
-    let hy = conf.logo ? 17 : 14;
     doc.setFont('helvetica', 'bold'); doc.setFontSize(conf.logo ? 18 : 22);
     doc.text(doc.splitTextToSize(nombreTaller, anchoTxt)[0], txtX, hy, { align: algn }); hy += 8;
     if (subtitulo) { doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(180, 200, 220); doc.text(doc.splitTextToSize(subtitulo, anchoTxt)[0], txtX, hy, { align: algn }); hy += 6; }
+    if (dir.length) { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(180, 200, 220); doc.text(dir, txtX, hy, { align: algn, lineHeightFactor: 1.4 }); hy += dir.length * 5; }
     if (wapp) { doc.setFontSize(10); doc.setTextColor(180, 200, 220); doc.text('WhatsApp: ' + wapp, txtX, hy, { align: algn }); }
 
     // ── SECCIÓN NRO ──

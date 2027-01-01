@@ -329,6 +329,7 @@
             ${conf.logo ? `<img src="${logoSeguro(conf.logo)}" style="max-height:48px;max-width:150px;object-fit:contain;margin-bottom:10px;border-radius:6px;display:block;margin-left:auto;margin-right:auto;">` : ''}
             <div style="font-size:13px;font-weight:900;color:#111827;letter-spacing:0.5px;">${escaparHTML(tallerNombre)}</div>
             <div style="font-size:12px;color:#6b7280;margin-top:2px;">${escaparHTML(tallerSub)}</div>
+            ${conf.direccion ? `<div style="font-size:11px;color:#6b7280;margin-top:2px;">📍 ${escaparHTML(conf.direccion)}</div>` : ''}
             ${tallerWapp ? `<div style="font-size:11px;color:#6b7280;margin-top:2px;">📱 ${escaparHTML(tallerWapp)}</div>` : ''}
           </div>
           <div style="display:flex;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:6px;">
@@ -473,6 +474,7 @@
         doc.setFontSize(9); doc.setFont('helvetica', 'normal');
         doc.setTextColor(180, 190, 210);
         doc.text(tallerSub + (tallerWapp ? '  |  ' + tallerWapp : ''), _hdrX, 25);
+        if (conf.direccion) doc.text(doc.splitTextToSize(conf.direccion, pageW - margen - 30 - _hdrX).slice(0, 2), _hdrX, 30.5);
         doc.setFontSize(11); doc.setFont('helvetica', 'bold');
         doc.setTextColor(255, 255, 255);
         doc.text('RECIBO INTERNO', pageW - margen, 16, { align: 'right' });
