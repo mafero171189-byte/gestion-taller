@@ -194,6 +194,10 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
         <input type="number" inputmode="numeric" id="inputFotosPrueba" min="1" max="100" value="2" aria-label="Fotos, plan Gratis">
         <input type="number" inputmode="numeric" id="inputFotosMensual" min="1" max="100" value="5" aria-label="Fotos, plan Mensual">
         <input type="number" inputmode="numeric" id="inputFotosAnual" min="1" max="100" value="15" aria-label="Fotos, plan Anual">
+        <div class="lic-fila-t"><b>Productos</b><span>cargados en stock</span></div>
+        <input type="number" inputmode="numeric" id="inputArtStockPrueba" min="1" max="99999" value="" placeholder="∞" aria-label="Productos en stock, plan Gratis">
+        <input type="number" inputmode="numeric" id="inputArtStockMensual" min="1" max="99999" value="" placeholder="∞" aria-label="Productos en stock, plan Mensual">
+        <input type="number" inputmode="numeric" id="inputArtStockAnual" min="1" max="99999" value="" placeholder="∞" aria-label="Productos en stock, plan Anual">
         <div class="lic-fila-t"><b>Fotos de stock</b><span>artículos con foto</span></div>
         <input type="number" inputmode="numeric" id="inputFotosStockPrueba" min="1" max="5000" value="20" aria-label="Artículos con foto, plan Gratis">
         <input type="number" inputmode="numeric" id="inputFotosStockMensual" min="1" max="5000" value="100" aria-label="Artículos con foto, plan Mensual">
@@ -203,8 +207,13 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
         <input type="number" inputmode="numeric" id="inputFactMensual" min="0" max="99999" value="30" placeholder="∞" aria-label="Facturas ARCA, plan Mensual">
         <input type="number" inputmode="numeric" id="inputFactAnual" min="0" max="99999" value="" placeholder="∞" aria-label="Facturas ARCA, plan Anual">
        </div>
-       <p class="pf-note" style="margin-top:10px;">Donde dice <b>∞</b> no hay límite: en órdenes y en facturas, dejá el campo vacío para que quede así. Si ponés un tope de órdenes, cuenta desde ese momento y no frena las que ya están cargadas ni las ventas de mostrador. Las facturas anuladas no cuentan. En fotos de stock, si bajás el número nadie pierde las que ya cargó. Tu cuenta de admin no tiene límites. A un taller le podés sumar dispositivos con 📱 en la lista.</p>
+       <p class="pf-note" style="margin-top:10px;">Donde dice <b>∞</b> no hay límite: en órdenes, productos y facturas, dejá el campo vacío para que quede así. Si ponés un tope de órdenes, cuenta desde ese momento y no frena las que ya están cargadas ni las ventas de mostrador. Las facturas anuladas no cuentan. En productos y fotos de stock, si ponés un número más bajo nadie pierde lo que ya cargó. Tu cuenta de admin no tiene límites. A un taller le podés sumar dispositivos con 📱 en la lista.</p>
        <button type="button" id="btnGuardarLimites" onclick="guardarLimitesPlanes()" class="cf-btn-save">💾 GUARDAR LOS LÍMITES</button>
+      </div>
+      <div class="pf-card">
+       <div class="pf-card-title">📄 Tu marca en los PDF del plan Gratis</div>
+       <label class="lic-check"><input type="checkbox" id="chkMarcaPDF" checked onchange="guardarMarcaPDF(this.checked)"> Mostrar "Hecho con Mi Taller Web"</label>
+       <p class="pf-note">Sale chiquito al pie de órdenes, recibos, ventas y presupuestos. En los planes pagos y en las facturas de ARCA no aparece. Se guarda al instante.</p>
       </div>
       <div class="pf-card">
        <div class="pf-card-title">👁️ Planes que se ven en la página de inicio</div>
@@ -781,6 +790,15 @@ function _mostrarSugerenciaAnual() {
 }
 
 // ── PLANES VISIBLES EN LA PÁGINA DE INICIO ──────────────────────────────
+window.guardarMarcaPDF = function(mostrar) {
+    db.ref('configuracion/limites/marcaPDF').set(!!mostrar)
+        .then(() => showToast(mostrar ? '✅ Los PDF del plan Gratis llevan tu marca' : 'Los PDF del plan Gratis ya no llevan tu marca', mostrar ? '#059669' : '#6b7280'))
+        .catch(() => {
+            showToast('No se pudo guardar', '#dc2626');
+            document.getElementById('chkMarcaPDF').checked = !mostrar;
+        });
+};
+
 window.guardarPlanVisible = function(plan, visible) {
     db.ref('configuracion/sistema/planesVisibles/' + plan).set(!!visible)
         .then(() => showToast(visible ? '✅ Plan visible en la página de inicio' : '🙈 Plan oculto en la página de inicio', visible ? '#059669' : '#6b7280'))
@@ -1823,13 +1841,13 @@ function verSeccionMant(cual) {
 // Guarda juntos los límites de los tres planes. El listener de
 // configuracion/limites actualiza solo todas las pantallas abiertas.
 function guardarLimitesPlanes() {
-    const TODOS = [['Ordenes', 'ordenes', 1, 99999, 'Órdenes'], ['Disp', 'dispositivos', 1, 50, 'Dispositivos'], ['Fotos', 'fotos', 1, 100, 'Fotos'], ['FotosStock', 'fotosStock', 1, 5000, 'Fotos de stock'], ['Fact', 'facturas', 0, 99999, 'Facturas']];
+    const TODOS = [['Ordenes', 'ordenes', 1, 99999, 'Órdenes'], ['Disp', 'dispositivos', 1, 50, 'Dispositivos'], ['Fotos', 'fotos', 1, 100, 'Fotos'], ['ArtStock', 'articulosStock', 1, 99999, 'Productos'], ['FotosStock', 'fotosStock', 1, 5000, 'Fotos de stock'], ['Fact', 'facturas', 0, 99999, 'Facturas']];
     const vals = {};
     for (const [pre, clave, min, max, nombre] of TODOS) {
         vals[clave] = {};
         for (const plan of clave === 'ordenes' ? ['Prueba'] : ['Prueba', 'Mensual', 'Anual']) {
             const inp = document.getElementById('input' + pre + plan), t = inp.value.trim();
-            const sinLimite = (clave === 'facturas' || clave === 'ordenes') && !t && !inp.validity.badInput;
+            const sinLimite = ['facturas', 'ordenes', 'articulosStock'].includes(clave) && !t && !inp.validity.badInput;
             const n = sinLimite ? -1 : /^\d+$/.test(t) ? parseInt(t, 10) : NaN;
             if (!sinLimite && !(n >= min && n <= max)) {
                 showToast(nombre + ', plan ' + (plan === 'Prueba' ? 'Gratis' : plan) + ': poné un número entre ' + min + ' y ' + max, '#f59e0b', 3500);
@@ -2685,11 +2703,13 @@ db.ref('configuracion/sistema').on('value', snap => {
 });
 // window.LIMITES ya trae los valores por defecto: la completa index.html, que escucha antes.
 db.ref('configuracion/limites').on('value', () => {
+    document.getElementById('chkMarcaPDF').checked = window.LIMITES.marcaPDF;
     _ponerCampoAdmin('inputOrdenesPrueba', window.LIMITES.ordenes.prueba < 0 ? '' : window.LIMITES.ordenes.prueba);
     ['prueba', 'mensual', 'anual'].forEach(plan => {
         const P = plan.charAt(0).toUpperCase() + plan.slice(1), L = window.LIMITES;
         _ponerCampoAdmin('inputDisp' + P, L.dispositivos[plan]);
         _ponerCampoAdmin('inputFotos' + P, L.fotos[plan]);
+        _ponerCampoAdmin('inputArtStock' + P, L.articulosStock[plan] < 0 ? '' : L.articulosStock[plan]);
         _ponerCampoAdmin('inputFotosStock' + P, L.fotosStock[plan]);
         _ponerCampoAdmin('inputFact' + P, L.facturas[plan] < 0 ? '' : L.facturas[plan]);
     });

@@ -589,6 +589,7 @@
         // Pie
         doc.setFontSize(8); doc.setFont('helvetica', 'italic'); doc.setTextColor(209, 213, 219);
         doc.text('Este comprobante no tiene validez fiscal.', pageW / 2, y + 6, { align: 'center' });
+        marcaEnPDF(doc, conf, pageW / 2, 291);
 
         return doc;
     }

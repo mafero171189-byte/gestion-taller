@@ -204,6 +204,65 @@ test.describe('límite de fotos', () => {
     await expect.poll(() => taller.datos(`stock_usuarios/${taller.wa}/art1/foto`)).toBe(OTRO);
   });
 
+  test('Stock: tope de artículos según el plan, al cargar y al importar', async ({ page, taller }) => {
+    await taller.datos('configuracion/limites', 'PUT', { articulosStock: { prueba: 2, mensual: 50, anual: -1 } });
+    await taller.datos('usuarios_registrados/' + taller.wa, 'PATCH', { tipoLicencia: 'prueba', planTipo: null });
+    await conArticulo(taller);
+    await page.evaluate(() => { document.body.click(); showPage('stock'); });
+    const cupo = page.locator('#stockCupo'), aviso = page.locator('#toast-alert');
+    await expect(cupo).toHaveText('1 de 2 artículos de tu plan');
+
+    // Importar: entran los primeros hasta completar el plan.
+    await page.click('.stock-barra .btn-importar');
+    const csv = { name: 'stock.csv', mimeType: 'text/csv', buffer: Buffer.from('Nombre,Cantidad\nFunda A,1\nFunda B,2\nFunda C,3\n') };
+    await page.setInputFiles('#impArchivo', csv);
+    await expect(page.locator('#importarCaja')).toContainText('2 artículos no entran: tu plan permite 2 artículos en el stock y ya tenés 1.');
+    await page.click('#impGuardar');
+    await page.click('#impListo');
+    await expect(filaStock(page, 'Funda A')).toBeVisible();
+    await expect(cupo).toHaveText('2 de 2 artículos de tu plan');
+    expect(Object.keys(await taller.datos('stock_usuarios/' + taller.wa)).length).toBe(2);
+
+    // Lleno: no deja sumar, pero sí editar.
+    await page.click('#btnNuevoStock');
+    await expect(aviso).toContainText('Tu plan permite 2 artículos en el stock y ya llegaste');
+    await expect(aviso).toContainText('Con el plan Anual no hay límite');
+    await expect(page.locator('#stockNombre')).toBeHidden();
+    await opcionStock(page, 'Batería A54', 'Editar');
+    await page.fill('#stockCantidad', '9');
+    await page.click('#btnGuardarStock');
+    await expect.poll(() => cantidad(taller)).toBe(9);
+
+    // Si se llena con el formulario abierto, al guardar avisa y no se pierde lo escrito.
+    await taller.datos('configuracion/limites/articulosStock/prueba', 'PUT', 3);
+    await expect(cupo).toHaveText('2 de 3 artículos de tu plan');
+    await page.click('#btnNuevoStock');
+    await page.fill('#stockNombre', 'Cargador');
+    await page.fill('#stockCantidad', '4');
+    await taller.datos('configuracion/limites/articulosStock/prueba', 'PUT', 1);
+    await expect(cupo).toHaveText('2 de 1 artículo de tu plan');
+    await page.click('#btnGuardarStock');
+    await expect(aviso).toContainText('Tu plan permite 1 artículo en el stock');
+    await expect(page.locator('#stockNombre')).toHaveValue('Cargador');
+
+    // Con un plan sin tope, el mismo artículo entra y el contador desaparece.
+    await taller.datos('usuarios_registrados/' + taller.wa, 'PATCH', { tipoLicencia: 'permanente', planTipo: 'anual', fechaExpiracion: Date.now() + 864e7 });
+    await expect(cupo).toBeHidden();
+    await page.click('#btnGuardarStock');
+    await expect(filaStock(page, 'Cargador')).toBeVisible();
+  });
+
+  test('Portada: cuántos artículos entran en el stock de cada plan', async ({ page, taller }) => {
+    await page.goto('https://mitallerweb.pages.dev/');
+    const li = (p) => page.locator('#landing-li-stock-' + p);
+    await expect(li('prueba')).toHaveText('Stock sin límite de artículos, con escáner de barras');
+    await expect(li('mensual')).toBeHidden();
+    await taller.datos('configuracion/limites/articulosStock', 'PUT', { prueba: 50 });
+    await expect(li('prueba')).toHaveText('Hasta 50 artículos en el stock, con escáner de barras');
+    await expect(li('mensual')).toHaveText('Stock sin límite de artículos');
+    await expect(li('anual')).toBeVisible();
+  });
+
   test('Portada: los planes muestran cuántos artículos pueden tener foto', async ({ page, taller }) => {
     await taller.datos('configuracion/limites', 'PUT', { fotosStock: { prueba: 1, mensual: 120 } });
     await page.goto('https://mitallerweb.pages.dev/');

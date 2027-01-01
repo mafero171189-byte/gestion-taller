@@ -2519,7 +2519,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <li>Estados y seguimiento</li>
         <li>WhatsApp integrado</li>
         <li id="landing-li-fotos-prueba">Hasta 2 fotos por orden</li>
-        <li>Stock sin límite de artículos, con escáner de barras</li>
+        <li id="landing-li-stock-prueba">Stock sin límite de artículos, con escáner de barras</li>
         <li id="landing-li-fotosstock-prueba">Hasta 20 artículos del stock con foto</li>
         <li>Presupuestos con PDF y aceptación por link</li>
         <li>Venta Rápida de mostrador</li>
@@ -2549,6 +2549,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <li>Soporte técnico</li>
         <li>Actualizaciones incluidas</li>
         <li><b id="landing-li-fotos-mensual">Hasta 5 fotos por orden</b></li>
+        <li id="landing-li-stock-mensual" hidden></li>
         <li><b id="landing-li-fotosstock-mensual">Hasta 100 artículos del stock con foto</b></li>
         <li id="landing-li-disp-mensual">1 dispositivo conectado</li>
         <li id="landing-li-fact-mensual" hidden></li>
@@ -2573,6 +2574,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <li><b>Precio congelado por 12 meses</b></li>
         <li><b>Sin renovaciones mes a mes</b></li>
         <li><b id="landing-li-fotos-anual">Hasta 15 fotos por orden</b></li>
+        <li id="landing-li-stock-anual" hidden></li>
         <li><b id="landing-li-fotosstock-anual">Hasta 500 artículos del stock con foto</b></li>
         <li><b id="landing-li-disp-anual">Hasta 3 dispositivos a la vez</b></li>
         <li id="landing-li-fact-anual" hidden></li>
@@ -4747,12 +4749,16 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     window.LIMITES = {
         dispositivos: { prueba: 1, mensual: 1, anual: 3 },
         fotos: { prueba: 2, mensual: 5, anual: 15 },
-        // Artículos del stock que pueden tener foto. La cantidad de artículos no tiene límite.
+        // Artículos que se pueden tener cargados en el stock; -1 es sin límite.
+        articulosStock: { prueba: -1, mensual: -1, anual: -1 },
+        // Artículos del stock que pueden tener foto.
         fotosStock: { prueba: 20, mensual: 100, anual: 500 },
         // Facturas de ARCA por mes; -1 es sin límite. Las controla el servidor (functions/arca/_base.js).
         facturas: { prueba: 3, mensual: 30, anual: -1 },
         // Órdenes nuevas por mes del plan gratis ('prueba'); -1 es sin límite. Los planes pagos no tienen tope.
-        ordenes: { prueba: -1 }
+        ordenes: { prueba: -1 },
+        // Línea "Hecho con Mi Taller Web" en los PDF del plan gratis.
+        marcaPDF: true
     };
     db.ref('configuracion/limites').on('value', snap => {
         const l = snap.val() || {};
@@ -4760,8 +4766,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             dispositivos: Object.assign({ prueba: 1, mensual: 1, anual: 3 }, l.dispositivos || {}),
             fotos: Object.assign({ prueba: 2, mensual: 5, anual: 15 }, l.fotos || {}),
             fotosStock: Object.assign({ prueba: 20, mensual: 100, anual: 500 }, l.fotosStock || {}),
+            articulosStock: Object.assign({ prueba: -1, mensual: -1, anual: -1 }, l.articulosStock || {}),
             facturas: Object.assign({ prueba: 3, mensual: 30, anual: -1 }, l.facturas || {}),
-            ordenes: Object.assign({ prueba: -1 }, l.ordenes || {})
+            ordenes: Object.assign({ prueba: -1 }, l.ordenes || {}),
+            marcaPDF: l.marcaPDF !== false
         };
         _actualizarInformativosLimites();
         if (typeof _actualizarContadorFotos === 'function') _actualizarContadorFotos();
@@ -4800,6 +4808,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         ['prueba', 'mensual', 'anual'].forEach(plan => {
             const li = document.getElementById('landing-li-fotosstock-' + plan);
             if (li) li.innerText = _textoFotosStock(plan);
+            const liStock = document.getElementById('landing-li-stock-' + plan);
+            liStock.innerText = _textoArticulosStock(plan) + (plan === 'prueba' ? ', con escáner de barras' : '');
+            // En los planes pagos solo hace falta si algún plan tiene tope.
+            liStock.hidden = plan !== 'prueba' && !_hayTopeArticulos();
         });
 
         const tagFotos = document.getElementById('landing-tag-fotos');
@@ -4845,6 +4857,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function _textoFotosStock(plan) {
         const n = window.LIMITES.fotosStock[plan];
         return `Hasta ${n} ${n === 1 ? 'artículo' : 'artículos'} del stock con foto`;
+    }
+
+    const _hayTopeArticulos = () => Object.values(window.LIMITES.articulosStock).some(n => n >= 0);
+    function _textoArticulosStock(plan) {
+        const n = window.LIMITES.articulosStock[plan];
+        return n < 0 ? 'Stock sin límite de artículos' : `Hasta ${n} ${n === 1 ? 'artículo' : 'artículos'} en el stock`;
     }
 
     function _textoFacturas(plan) {
@@ -5872,6 +5890,27 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         cerrarFirma();
         renderIngreso();
     }
+    // "Hecho con Mi Taller Web" al pie de los PDF del plan gratis. Se prende y apaga en Licencias.
+    // En la factura de ARCA no va. El cliente no puede leer el plan: lo sabe por perfil_publico.
+    // costado: a la izquierda y en dos renglones, para cuando el pie de la hoja está ocupado.
+    function marcaEnPDF(doc, conf, x, y, costado) {
+        const gratis = isClientMode ? !!(conf && conf.planGratis) : !isUserAdmin && _miPlan() === 'prueba';
+        if (!gratis || !window.LIMITES.marcaPDF) return;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(120, 120, 120);
+        if (costado) doc.text(['Hecho con Mi Taller Web', 'mitallerweb.pages.dev'], x, y);
+        else doc.text('Hecho con Mi Taller Web · mitallerweb.pages.dev', x, y, { align: 'center' });
+    }
+    // Copia en el perfil público si el taller está en el plan gratis, para los PDF que baja su cliente.
+    let _planGratisPublicado = null;
+    function _publicarPlanGratis() {
+        const gratis = _miPlan() === 'prueba', u = currentUser;
+        if (_planGratisPublicado === u + gratis) return;
+        _planGratisPublicado = u + gratis;
+        const ref = db.ref('perfil_publico/' + u + '/planGratis');
+        ref.once('value').then(s => s.val() === true === gratis ? null : ref.set(gratis || null))
+            .catch(() => { _planGratisPublicado = null; });
+    }
+
     // Dibuja la firma en un PDF de jsPDF, con el renglón y la fecha abajo.
     function firmaEnPDF(doc, ing, x, y, alto) {
         if (!firmaValida(ing && ing.firma)) return;
@@ -7336,6 +7375,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
         doc.setFontSize(8); doc.setFont('helvetica','italic'); doc.setTextColor(209,213,219);
         doc.text('Este comprobante no tiene validez fiscal.', pageW / 2, y + 6, { align:'center' });
+        marcaEnPDF(doc, conf, pageW / 2, 291);
 
         return doc;
     }
@@ -7591,6 +7631,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             if (path.length) { const s = pos(path[0]); doc.setDrawColor(30,77,140); doc.setLineWidth(0.4); doc.circle(s.x, s.y, gSize * 0.115 + 0.8, 'S'); }
         }
 
+        // Al pie de la hoja; si el QR y la firma llegan hasta ahí, al costado del QR.
+        function marcaDeCopia(x0, cx, y, alto) {
+            const pie = PAGE_H - 4, lleno = y + alto > pie - 3;
+            marcaEnPDF(doc, conf, lleno ? x0 : cx, lleno ? y + 3 : pie, lleno);
+        }
+
         function renderCopia(ox, w, etiqueta, colorBadge, qrDataUrl) {
             const M = 8;
             const x0 = ox + M;
@@ -7719,6 +7765,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             doc.text(lgar, x0, y);
             y += lgar.length * 3 + 4;   // bajar debajo del texto de garantía
             firmaEnPDF(doc, r.ingreso, xR - 46, y, 22);
+            if (etiqueta !== 'COPIA TALLER') marcaDeCopia(x0, cx, y, 28);
             if (qrDataUrl) {
                 try {
                     const qrSize = 24;
@@ -7840,6 +7887,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             doc.text(lgar, x0, y);
             y += lgar.length * 2.35 + 2.5;
             firmaEnPDF(doc, r.ingreso, xR - 38, y, 18);
+            if (etiqueta !== 'COPIA TALLER') marcaDeCopia(x0, cx, y, 21);
             // QR centrado debajo de la garantía
             if (qrDataUrl) {
                 try {
@@ -8439,6 +8487,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 'Soporte técnico'
             ];
         }
+        if (_hayTopeArticulos()) items.splice(-2, 0, _textoArticulosStock(plan).replace(/\d+ artículos?|sin límite/, '<b>$&</b>'));
         items.splice(-2, 0, _textoFotosStock(plan).replace(/\d+ artículos?/, '<b>$&</b>'));
         if (_paisDeCuenta(currentUser) === 'AR' && window.LIMITES.facturas) items.splice(-1, 0, 'Factura ARCA para monotributistas: <b>' + _textoFacturas(plan) + '</b>');
         box.innerHTML = '<div class="ti">Qué incluye el plan ' + (plan === 'anual' ? 'Anual' : 'Mensual') + '</div><ul>' +
@@ -9301,11 +9350,13 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 if (window.actualizarCupoFotosStock) window.actualizarCupoFotosStock();
                 _evaluarEstadoLicencia(dataUser);
                 _mostrarAvisoPlan();
+                _publicarPlanGratis();
                 // El listener solo avisa cuando algo cambia en la base. Si el plan vence
                 // con la app abierta, esto muestra el aviso y actualiza los límites.
                 if (!_intervaloChequeoLicencia) {
                     _intervaloChequeoLicencia = setInterval(() => {
                         _mostrarAvisoPlan();
+                        _publicarPlanGratis();
                         _actualizarContadorFotos();
                         if (window.actualizarCupoFotosStock) window.actualizarCupoFotosStock();
                     }, 5 * 60 * 1000);
@@ -14336,6 +14387,17 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const { tope, usadas } = _cupoOrdenes();
         if (tope < 0) return;
         db.ref('usuarios_registrados/' + currentUser + '/ordenesMes').set({ mes: _mesActual(), n: usadas + 1 }).catch(() => {});
+    }
+
+    // Tope de artículos cargados en el stock. Lo usan stock.js e importar.js.
+    function _maxArticulosStock() {
+        const n = isUserAdmin ? -1 : window.LIMITES.articulosStock[_miPlan()];
+        return n < 0 ? Infinity : n;
+    }
+    function _avisoStockLleno() {
+        const max = _maxArticulosStock(), anual = window.LIMITES.articulosStock.anual;
+        return `Tu plan permite ${max} ${max === 1 ? 'artículo' : 'artículos'} en el stock y ya llegaste. Los que tenés los podés seguir usando y editando.` +
+            (anual < 0 ? ' Con el plan Anual no hay límite.' : anual > max ? ` Con el plan Anual son ${anual}.` : '');
     }
 
     // Tope de artículos del stock con foto, con el mismo criterio. Lo usa stock.js.

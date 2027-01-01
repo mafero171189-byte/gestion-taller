@@ -328,6 +328,10 @@
             r.nuevos.push(x.dato);
             avisos.forEach(a => r.avisos.push('Fila ' + f.nro + ': ' + a));
         });
+        // Con tope de artículos en el plan, entran los primeros hasta completarlo.
+        const lugar = E.tipo === 'stock' ? Math.max(0, _maxArticulosStock() - E.existentes.length) : Infinity;
+        r.sinLugar = Math.max(0, r.nuevos.length - lugar);
+        if (r.sinLugar) r.nuevos = r.nuevos.slice(0, lugar);
         E.resultado = r;
     }
 
@@ -477,6 +481,8 @@
             nuevos = r.nuevos.length;
             html += '<div class="imp-res" id="impResumen">✅ <b>' + contar(nuevos) + '</b> para sumar' +
                 (r.yaEstan ? '<br>⏭️ ' + r.yaEstan + ' ya ' + (r.yaEstan === 1 ? 'está cargado' : 'están cargados') + ' y no se ' + (r.yaEstan === 1 ? 'toca' : 'tocan') : '') + '</div>' +
+                (r.sinLugar ? '<p class="imp-error" role="alert">' + contar(r.sinLugar) + ' no ' + (r.sinLugar === 1 ? 'entra' : 'entran') + ': tu plan permite ' + contar(_maxArticulosStock()) + ' en el stock y ya tenés ' + E.existentes.length + '.' +
+                    (nuevos ? ' Se ' + (nuevos === 1 ? 'suma el primero' : 'suman los primeros ' + nuevos) + ' del archivo.' : '') + '</p>' : '') +
                 lista('🔁 Repetidos en el archivo, entra el primero: ' + r.repetidos.length, r.repetidos) +
                 lista('⚠️ Filas que no se pueden importar: ' + r.errores.length, r.errores) +
                 lista('ℹ️ Datos para revisar: ' + r.avisos.length, r.avisos);
