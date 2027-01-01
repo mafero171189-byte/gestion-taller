@@ -590,7 +590,7 @@
         .btn-dropdown-filtro.open .chevron { transform: rotate(180deg); }
         .dropdown-filtro-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 1998; }
         .dropdown-filtro-backdrop.visible { display: block; }
-        .dropdown-filtro-menu { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.35); z-index: 1999; min-width: 270px; overflow: hidden; border: 1px solid var(--gray-200); animation: filtroFadeIn 0.2s ease; }
+        .dropdown-filtro-menu { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.35); z-index: 1999; min-width: 270px; max-height: 90vh; overflow-x: hidden; overflow-y: auto; border: 1px solid var(--gray-200); animation: filtroFadeIn 0.2s ease; }
         @keyframes filtroFadeIn { from { opacity:0; transform: translate(-50%, -48%) scale(0.95); } to { opacity:1; transform: translate(-50%, -50%) scale(1); } }
         .dropdown-filtro-menu.open { display: block; }
         .dropdown-filtro-menu-title { padding: 14px 16px 10px; font-size: 11px; font-weight: 800; color: var(--gray-500); letter-spacing: 1px; text-transform: uppercase; border-bottom: 1px solid var(--gray-100); }
@@ -4058,6 +4058,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <div class="dropdown-filtro-item" id="filtroItemPendientes" onclick="setModoVista('pendientes')">⏳ Pendientes</div>
         <div class="dropdown-filtro-item" id="filtroItemEnReparacion" onclick="setModoVista('enReparacion')">📱 En reparación</div>
         <div class="dropdown-filtro-item" id="filtroItemRepuesto" onclick="setModoVista('repuesto')">🔋 Esperando repuesto</div>
+        <div class="dropdown-filtro-item" id="filtroItemReparado" onclick="setModoVista('reparado')">✅ Reparado</div>
+        <div class="dropdown-filtro-item" id="filtroItemNoReparado" onclick="setModoVista('noReparado')">❌ No reparado</div>
+        <div class="dropdown-filtro-item" id="filtroItemGarantia" onclick="setModoVista('garantia')">🔄 Reingreso (Garantía)</div>
         <div class="dropdown-filtro-item" id="filtroItemCobro" onclick="setModoVista('cobro')">💰 Pendiente de Cobro</div>
 
        </div>
@@ -11683,7 +11686,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     const FILTROS_ESTADO = {
         pendientes:   { estado: 'Pendiente',          item: 'filtroItemPendientes',   label: '⏳ PENDIENTES' },
         enReparacion: { estado: 'En reparación',      item: 'filtroItemEnReparacion', label: '📱 EN REPARACIÓN' },
-        repuesto:     { estado: 'Esperando repuesto', item: 'filtroItemRepuesto',     label: '🔋 ESPERANDO REPUESTO' }
+        repuesto:     { estado: 'Esperando repuesto', item: 'filtroItemRepuesto',     label: '🔋 ESPERANDO REPUESTO' },
+        reparado:     { estado: 'Reparado',           item: 'filtroItemReparado',     label: '✅ REPARADO' },
+        noReparado:   { estado: 'No reparado',        item: 'filtroItemNoReparado',   label: '❌ NO REPARADO' },
+        garantia:     { estado: 'Garantía',           item: 'filtroItemGarantia',     label: '🔄 REINGRESO (GARANTÍA)' }
     };
     let modoCobro = false;
     let modoHistorialEnVentas = false; // true cuando el historial de reparaciones se muestra en la pestaña Ventas
