@@ -172,6 +172,28 @@ test('Reparaciones entregadas: en renglón o en fichas, con sus botones', async 
   await expect.poll(() => taller.datos(`reparaciones_usuarios/${taller.wa}/ord1/cliente`)).toBe('Zoe <i>Prueba</i>');
 });
 
+test('el filtro de órdenes muestra solo las del estado elegido', async ({ page, taller }) => {
+  const estados = { 'Reparado': 'Ana Prueba', 'No reparado': 'Beto Prueba', 'Garantía': 'Caro Prueba', 'Pendiente': 'Dino Prueba' };
+  for (const [i, [estado, cliente]] of Object.entries(estados).entries()) {
+    await taller.datos(`reparaciones_usuarios/${taller.wa}/ord${i}`, 'PUT', {
+      orden: `80${i}`, ordenNum: 800 + i, cliente, tel: '1155551234', equipo: 'Smartphone', marca: 'Samsung', modelo: 'A54', falla: 'No carga', precio: 45000, sena: 0, estado, fecha: '28/12/2026, 10:00:00' });
+  }
+  await taller.ingresar();
+  const filas = page.locator('#tableBody .link-historial-cliente');
+  await expect(filas).toHaveCount(4);
+  for (const [opcion, estado] of [['✅ Reparado', 'Reparado'], ['❌ No reparado', 'No reparado'], ['🔄 Reingreso (Garantía)', 'Garantía']]) {
+    await page.click('#btnFiltroVista');
+    await page.locator('#dropdownFiltroMenu').getByText(opcion, { exact: true }).click();
+    await expect(filas).toHaveCount(1);
+    await expect(filas).toContainText(estados[estado]);
+    await expect(page.locator('#btnFiltroLabel')).toHaveText(`${opcion.toUpperCase()} (1)`);
+    await expect(page.locator('#dropdownFiltroMenu .active')).toHaveText(opcion);
+  }
+  await page.click('#btnFiltroVista');
+  await page.locator('#dropdownFiltroMenu').getByText('👀 Ver Todo').click();
+  await expect(filas).toHaveCount(4);
+});
+
 test('las órdenes en el celular son renglones que se abren, sin deslizar al costado', async ({ page, taller }) => {
   const orden = (id, datos) => taller.datos(`reparaciones_usuarios/${taller.wa}/${id}`, 'PUT', {
     tel: '1155551234', equipo: 'Smartphone', marca: 'Samsung', modelo: 'A54', falla: 'No carga', precio: 45000, sena: 0, estado: 'Pendiente', fecha: '28/12/2026, 10:00:00', ...datos });
