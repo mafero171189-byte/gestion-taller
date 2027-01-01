@@ -17156,7 +17156,7 @@ function showPresPickerModal(title, options, currentVal, onSelect, btnEl, esMarc
 <style>
   #legal-overlay{display:none;position:fixed;inset:0;z-index:200000;background:rgba(3,8,20,.88);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:max(env(safe-area-inset-top),10px) 10px max(env(safe-area-inset-bottom),10px);box-sizing:border-box;font-family:'Outfit','DM Sans',system-ui,sans-serif}
   #legal-overlay .legal-box{max-width:720px;margin:0 auto;background:#fff;color:#1f2937;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-  #legal-overlay .legal-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 18px;background:#0b1430;border-radius:16px 16px 0 0;color:#fff;font-weight:700;font-size:15px}
+  #legal-overlay .legal-head{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 18px;background:#0b1430;border-radius:16px 16px 0 0;color:#fff;font-weight:700;font-size:15px}
   #legal-overlay .legal-close{width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;font-size:17px;cursor:pointer;line-height:1}
   #legal-overlay .legal-body{padding:20px 20px 30px;font-size:14.5px;line-height:1.6;text-align:left}
   #legal-overlay .legal-body h3{font-size:16px;margin:22px 0 6px;color:#0b1430;font-weight:800}
@@ -17168,6 +17168,7 @@ function showPresPickerModal(title, options, currentVal, onSelect, btnEl, esMarc
   #legal-overlay .legal-note p{font-size:12.5px;margin:0}
   #legal-overlay .legal-btn{display:inline-block;background:#1e4d8c;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:14px;padding:11px 16px;border-radius:10px;margin:4px 8px 4px 0}
   #legal-overlay .legal-btn.alt{background:#059669}
+  #legal-overlay .legal-fin{display:block;width:100%;margin-top:18px;padding:12px;border:1px solid #d6e0f0;border-radius:10px;background:#f1f5fb;color:#0b1430;font:inherit;font-weight:700;cursor:pointer}
   #legal-overlay mark.legal-todo{background:#fde68a;color:#78350f;border-radius:4px;padding:0 4px;font-weight:700}
 </style>
 
@@ -17231,7 +17232,7 @@ window.LEGAL_VERSION = '2026-10-15-min';   // cambiala si modificás el texto
     '<h3 id="legal-arrepentimiento">Botón de arrepentimiento</h3>' +
     '<p>Si contratás como consumidor, podés revocar la contratación dentro de los 10 días corridos desde que la contratás o activás, sin costo (Ley 24.240 y Res. 424/2020).</p>' +
     '<p><a class="legal-btn" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">Arrepentirme por WhatsApp</a>' + mb + '</p>' +
-    '<p style="font-size:12.5px;color:#6b7280"></p>';
+    '<p><button type="button" class="legal-fin" onclick="closeLegal()">Cerrar</button></p>';
   }
 
   window.openLegal = function (name) {
@@ -17244,7 +17245,7 @@ window.LEGAL_VERSION = '2026-10-15-min';   // cambiala si modificás el texto
     ov.scrollTop = 0;
     try { history.replaceState(null, '', location.pathname + location.search + '#' + (HASHES[name] ? name : 'privacidad')); } catch (e) {}
     if (name === 'arrepentimiento') { var t = document.getElementById('legal-arrepentimiento'); if (t && t.scrollIntoView) t.scrollIntoView(); }
-    var c = document.getElementById('legal-close-btn'); if (c) c.focus();
+    var c = document.getElementById('legal-close-btn'); if (c) c.focus({ preventScroll: true });
     return false;
   };
   window.closeLegal = function () {
