@@ -1993,14 +1993,11 @@
             #landing-page .visor-fotos figcaption b{ display: block; font-size: 16px; color: var(--white); }
         }
 
-        /* ── "VER TODO" (planes y funcionalidades) ── */
+        /* ── "VER TODAS LAS FUNCIONES" ── */
         #landing-page summary{ list-style: none; cursor: pointer; font-weight: 700; color: var(--accent); }
         #landing-page summary::-webkit-details-marker{ display: none; }
         #landing-page summary::after{ content: ' ▾'; }
         #landing-page details[open] > summary::after{ content: ' ▴'; }
-        #landing-page .plan-mas{ margin: 12px 0 8px; }
-        #landing-page .plan-mas summary{ padding: 6px 0; font-size: 13px; }
-        #landing-page .plan-mas .plan-features{ margin-top: 8px; }
         #landing-page .features-mas{ margin-top: 28px; }
         #landing-page .features-mas summary{ width: fit-content; margin: 0 auto; padding: 12px 24px; font-size: 14px; border: 1px solid rgba(56,189,248,0.3); border-radius: 12px; }
         #landing-page .features-mas .features-grid{ margin-top: 28px; }
@@ -2518,24 +2515,19 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <div class="plan-period" id="landing-plan-period">15 días con acceso a todo</div>
        <div class="plan-divider"></div>
        <ul class="plan-features">
-        <li id="landing-li-fotos-prueba">Hasta 2 fotos por orden</li>
-        <li id="landing-li-fotosstock-prueba">Hasta 20 artículos del stock con foto</li>
-        <li id="landing-li-disp-prueba">1 dispositivo conectado</li>
-        <li id="landing-li-fact-prueba" hidden></li>
-       </ul>
-       <details class="plan-mas">
-        <summary>Ver todo lo que incluye</summary>
-        <ul class="plan-features">
         <li>Órdenes de reparación</li>
         <li>Estados y seguimiento</li>
         <li>WhatsApp integrado</li>
+        <li id="landing-li-fotos-prueba">Hasta 2 fotos por orden</li>
         <li>Stock sin límite de artículos, con escáner de barras</li>
+        <li id="landing-li-fotosstock-prueba">Hasta 20 artículos del stock con foto</li>
         <li>Presupuestos con PDF y aceptación por link</li>
         <li>Venta Rápida de mostrador</li>
         <li>Contabilidad completa</li>
         <li>Tickets y PDF</li>
-        </ul>
-       </details>
+        <li id="landing-li-disp-prueba">1 dispositivo conectado</li>
+        <li id="landing-li-fact-prueba" hidden></li>
+       </ul>
        <a href="#" onclick="showApp('registro'); return false;" class="plan-btn plan-btn-ghost">Empezar prueba gratuita</a>
       </div>
       <div class="plan-card featured reveal reveal-d1" id="landing-plan-mensual">
@@ -2552,20 +2544,15 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <div class="plan-divider"></div>
        <ul class="plan-features">
         <li>Todo lo del plan Prueba</li>
+        <li>Acceso total todo el mes</li>
+        <li>Acceso a nuevas funciones</li>
+        <li>Soporte técnico</li>
+        <li>Actualizaciones incluidas</li>
         <li><b id="landing-li-fotos-mensual">Hasta 5 fotos por orden</b></li>
         <li><b id="landing-li-fotosstock-mensual">Hasta 100 artículos del stock con foto</b></li>
         <li id="landing-li-disp-mensual">1 dispositivo conectado</li>
         <li id="landing-li-fact-mensual" hidden></li>
-        <li>Soporte técnico</li>
        </ul>
-       <details class="plan-mas">
-        <summary>Ver todo lo que incluye</summary>
-        <ul class="plan-features">
-        <li>Acceso total todo el mes</li>
-        <li>Acceso a nuevas funciones</li>
-        <li>Actualizaciones incluidas</li>
-        </ul>
-       </details>
        <a href="https://wa.me/5491135654094?text=Hola!%20Quiero%20info%20sobre%20el%20plan%20Mensual%20de%20Mi%20Taller%20Web" target="_blank" class="plan-btn plan-btn-main wa-soporte-link">Consultar por WhatsApp 📲</a>
       </div>
       <div class="plan-card reveal reveal-d2" id="landing-plan-anual">
@@ -2582,20 +2569,15 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <div class="plan-divider"></div>
        <ul class="plan-features">
         <li>Todo lo del plan Mensual</li>
+        <li>Actualizaciones incluidas</li>
+        <li><b>Precio congelado por 12 meses</b></li>
+        <li><b>Sin renovaciones mes a mes</b></li>
         <li><b id="landing-li-fotos-anual">Hasta 15 fotos por orden</b></li>
         <li><b id="landing-li-fotosstock-anual">Hasta 500 artículos del stock con foto</b></li>
         <li><b id="landing-li-disp-anual">Hasta 3 dispositivos a la vez</b></li>
         <li id="landing-li-fact-anual" hidden></li>
-        <li><b>Precio congelado por 12 meses</b></li>
-       </ul>
-       <details class="plan-mas">
-        <summary>Ver todo lo que incluye</summary>
-        <ul class="plan-features">
-        <li>Actualizaciones incluidas</li>
-        <li><b>Sin renovaciones mes a mes</b></li>
         <li><b>Soporte técnico prioritario</b></li>
-        </ul>
-       </details>
+       </ul>
        <a href="https://wa.me/5491135654094?text=Hola!%20Quiero%20info%20sobre%20el%20plan%20Anual%20de%20Mi%20Taller%20Web" target="_blank" class="plan-btn plan-btn-main wa-soporte-link" style="background:linear-gradient(135deg,#16a34a,#15803d);">Consultar por WhatsApp 📲</a>
       </div>
       <div class="plan-card reveal reveal-d3" id="landing-plan-desktop">
@@ -2610,25 +2592,20 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        </div>
        <div class="plan-divider"></div>
        <ul class="plan-features">
-        <li>Funciona SIN internet</li>
-        <li>No hay cuota mensual</li>
-        <li>Fotos por orden ilimitado</li>
-        <li>Artículos con foto ilimitado</li>
-        <li class="warn">Sin soporte técnico</li>
-        <li class="warn">Sin actualizaciones</li>
-       </ul>
-       <details class="plan-mas">
-        <summary>Ver todo lo que incluye</summary>
-        <ul class="plan-features">
         <li>Portable</li>
+        <li>Funciona SIN internet</li>
         <li>Datos 100% locales (privacidad total)</li>
         <li>Licencia ligada al hardware</li>
         <li>Fotos guardadas en la PC</li>
+        <li>Fotos por orden ilimitado</li>
+        <li>Artículos con foto ilimitado</li>
+        <li>No hay cuota mensual</li>
         <li class="warn">Sin sincronización multi-dispositivo</li>
         <li class="warn">Copia de seguridad a mano, con el botón 💾</li>
+        <li class="warn">Sin soporte técnico</li>
+        <li class="warn">Sin actualizaciones</li>
         <li class="warn" id="landing-li-fact-desktop" hidden>Sin ARCA</li>
-        </ul>
-       </details>
+       </ul>
        <p style="font-size:11.5px; color:var(--white-dim); margin-top:14px; line-height:2.0;"><span style="display:block; margin-bottom:4px;">🔐 Necesitás un código de activación.</span> <a href="https://wa.me/5491135654094?text=Hola!%20Quiero%20comprar%20Mi%20Taller%20Desktop" target="_blank" class="wa-soporte-link" style="color:#a78bfa; font-weight:700;">Comprá aquí</a>
       </div>
      </div>
