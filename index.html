@@ -1814,26 +1814,7 @@
         #landing-page .btn-ghost:hover{ border-color: rgba(255,255,255,0.2); color: var(--white); background: var(--white-faint); }
 
 
-        #landing-page .hero-stats{
-            display: flex; gap: 40px; margin-top: 64px;
-            flex-wrap: wrap; justify-content: center;
-            animation: fadeUp 0.7s 0.4s ease both;
-        }
-
-        #landing-page .stat{
-            display: flex; flex-direction: column; align-items: center; gap: 4px;
-        }
-
-        #landing-page .stat-num{
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 32px; font-weight: 800; color: var(--white);
-            line-height: 1;
-        }
-
-        #landing-page .stat-num span{ color: var(--accent); }
-
-        #landing-page .stat-label{ font-size: 12px; color: var(--white-dim); letter-spacing: 0.5px; }
-
+        #landing-page .hero-nota{ margin-top: 28px !important; font-size: 14px !important; color: var(--white-dim); text-align: center; }
 
         @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -1956,26 +1937,10 @@
             border-bottom: 1px solid var(--border);
         }
 
-        #landing-page .how-inner{
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 80px;
-            align-items: center;
-        }
+        #landing-page .steps{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+        @media (max-width: 900px) { #landing-page .steps{ grid-template-columns: 1fr; gap: 22px; max-width: 560px; margin: 0 auto; } }
 
-        @media (max-width: 768px) {#landing-page .how-inner{ grid-template-columns: 1fr; gap: 40px; }
-}
-
-        #landing-page .steps{ display: flex; flex-direction: column; gap: 0; }
-
-        #landing-page .step{
-            display: flex; gap: 20px;
-            padding: 24px 0;
-            border-bottom: 1px solid var(--border);
-            position: relative;
-        }
-
-        #landing-page .step:last-child{ border-bottom: none; }
+        #landing-page .step{ display: flex; gap: 16px; }
 
         #landing-page .step-num{
             flex-shrink: 0;
@@ -2000,28 +1965,42 @@
 
 
         /* Dashboard mockup */
-        #landing-page .mockup-wrap{
-            position: relative;
-        }
-
-        #landing-page .ticket-captura{ display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 24px 64px rgba(0,0,0,0.5); }
-
-
         /* ── CAPTURAS ── */
-        #landing-page .hero-captura{ display: block; width: 100%; max-width: 980px; margin: 56px auto 0; position: relative; z-index: 1; animation: fadeUp 0.7s 0.4s ease both; }
+        #landing-page .hero-captura{ display: block; width: 100%; max-width: 760px; margin: 44px auto 0; position: relative; z-index: 1; animation: fadeUp 0.7s 0.4s ease both; }
         #landing-page .hero-captura img{ display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 30px 80px rgba(0,0,0,0.55); }
         #landing-page #capturas{ background: var(--navy); }
-        #landing-page .capturas-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; max-width: 960px; margin: 0 auto; }
-        #landing-page .capturas-grid img{ display: block; width: 100%; height: auto; border-radius: 22px; border: 1px solid rgba(255,255,255,0.16); }
-        #landing-page .capturas-grid figcaption{ margin-top: 18px; font-size: 15px; line-height: 1.55; color: var(--white-dim); text-align: center; }
-        #landing-page .capturas-grid figcaption b{ display: block; margin-bottom: 4px; font-size: 17px; color: var(--white); }
-        #landing-page .capturas-cta{ margin-top: 48px; text-align: center; }
+        #landing-page .visor{ display: grid; grid-template-columns: 1fr 300px; gap: 56px; align-items: center; max-width: 860px; margin: 0 auto; }
+        #landing-page .visor-botones{ display: flex; flex-direction: column; gap: 8px; }
+        #landing-page .visor-btn{ width: 100%; margin: 0; padding: 14px 18px; text-align: left; font-family: inherit; font-size: 14px; line-height: 1.5; color: var(--white-dim); background: transparent; border: 1px solid transparent; border-radius: 14px; box-shadow: none; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+        #landing-page .visor-btn:hover{ background: var(--white-faint); }
+        #landing-page .visor-btn[aria-pressed="true"]{ background: var(--navy-light); border-color: rgba(56,189,248,0.4); }
+        #landing-page .visor-btn b{ display: block; font-size: 16px; color: var(--white); }
+        #landing-page .visor-btn .visor-corto{ display: none; }
+        #landing-page .visor-fotos figure[hidden]{ display: none; }
+        #landing-page .visor-fotos img{ display: block; width: 100%; height: auto; border-radius: 22px; border: 1px solid rgba(255,255,255,0.16); }
+        #landing-page .visor-fotos figcaption{ display: none; }
+        #landing-page .capturas-cta{ margin-top: 40px; text-align: center; }
         #landing-page .capturas-cta a{ display: inline-block; }
         @media (max-width: 768px) {
-            #landing-page .hero-captura{ margin-top: 40px; }
-            #landing-page .capturas-grid{ display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 6px; }
-            #landing-page .capturas-grid figure{ flex: 0 0 74%; scroll-snap-align: center; }
+            #landing-page .hero-captura{ margin-top: 32px; }
+            #landing-page .visor{ display: block; }
+            #landing-page .visor-botones{ display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 20px; }
+            #landing-page .visor-btn{ padding: 11px 4px; text-align: center; border-color: var(--border); }
+            #landing-page .visor-btn .visor-corto{ display: block; font-size: 13px; }
+            #landing-page .visor-btn .visor-largo, #landing-page .visor-btn span{ display: none; }
+            #landing-page .visor-fotos{ max-width: 250px; margin: 0 auto; }
+            #landing-page .visor-fotos figcaption{ display: block; margin-top: 14px; font-size: 14px; line-height: 1.5; color: var(--white-dim); text-align: center; }
+            #landing-page .visor-fotos figcaption b{ display: block; font-size: 16px; color: var(--white); }
         }
+
+        /* ── "VER TODAS LAS FUNCIONES" ── */
+        #landing-page summary{ list-style: none; cursor: pointer; font-weight: 700; color: var(--accent); }
+        #landing-page summary::-webkit-details-marker{ display: none; }
+        #landing-page summary::after{ content: ' ▾'; }
+        #landing-page details[open] > summary::after{ content: ' ▴'; }
+        #landing-page .features-mas{ margin-top: 28px; }
+        #landing-page .features-mas summary{ width: fit-content; margin: 0 auto; padding: 12px 24px; font-size: 14px; border: 1px solid rgba(56,189,248,0.3); border-radius: 12px; }
+        #landing-page .features-mas .features-grid{ margin-top: 28px; }
 
 
         /* ── PRICING / PLANES ── */
@@ -2277,7 +2256,6 @@
 
             #landing-page .hero h1{ letter-spacing: -0.2px; }
 
-            #landing-page .hero-stats{ gap: 24px; margin-top: 40px; }
             #landing-page .hero{ padding: 100px 20px 40px; }
             #landing-page section{ padding: 56px 20px; }
             #landing-page .hero-glow{ width: 420px; height: 420px; }
@@ -2519,198 +2497,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
       <img src="/img/ordenes.webp" width="1760" height="1040" loading="lazy" alt="Lista de órdenes de reparación con cliente, equipo, estado y saldo">
      </picture>
     </a>
-    <div class="hero-stats">
-     <div class="stat">
-      <div class="stat-num">
-       100<span>%</span>
-      </div>
-      <div class="stat-label">En la nube</div>
-     </div>
-     <div class="stat">
-      <div class="stat-num">∞</div>
-      <div class="stat-label">Órdenes ilimitadas</div>
-     </div>
-     <div class="stat">
-      <div class="stat-num">
-       24<span>/7</span>
-      </div>
-      <div class="stat-label">Disponible siempre</div>
-     </div>
-     <div class="stat">
-      <div class="stat-num">0</div>
-      <div class="stat-label">Instalación requerida</div>
-     </div>
-    </div>
+    <p class="hero-nota">Sin instalar nada · Órdenes ilimitadas · Celular y computadora</p>
    </section>
-   <!-- CAPTURAS -->
-   <section id="capturas">
-    <div class="container">
-     <div class="features-header reveal">
-      <h2 class="section-title">Así se ve por dentro</h2>
-      <p class="section-desc">Son pantallas reales del sistema, con datos inventados.</p>
-     </div>
-     <div class="capturas-grid">
-      <figure class="reveal">
-       <img src="/img/seguimiento.webp" width="780" height="1440" loading="lazy" alt="Página donde el cliente ve el estado de su reparación y el saldo">
-       <figcaption><b>Tu cliente sigue su equipo</b>Abre el link que le mandás por WhatsApp y ve el estado y el saldo.</figcaption>
-      </figure>
-      <figure class="reveal reveal-d1">
-       <img src="/img/presupuesto.webp" width="780" height="1440" loading="lazy" alt="Presupuesto con botones para aceptar o rechazar">
-       <figcaption><b>Acepta el presupuesto con un toque</b>La respuesta te aparece en el sistema al momento.</figcaption>
-      </figure>
-      <figure class="reveal reveal-d2">
-       <img src="/img/firma.webp" width="780" height="1440" loading="lazy" alt="Ventana donde el cliente firma con el dedo el estado en que deja el equipo">
-       <figcaption><b>Firma cuando deja el equipo</b>Queda anotado si llegó rayado o mojado, con su firma en el ticket.</figcaption>
-      </figure>
-      <figure class="reveal">
-       <img src="/img/stock.webp" width="780" height="1440" loading="lazy" alt="Lista de artículos con cantidad, foto, precio y costo">
-       <figcaption><b>Tu stock, ordenado</b>Con foto, precio y costo. Lo que está por faltar se ve en rojo.</figcaption>
-      </figure>
-      <figure class="reveal reveal-d1">
-       <img src="/img/venta.webp" width="780" height="1440" loading="lazy" alt="Venta de mostrador con tres artículos y el total">
-       <figcaption><b>Vendés en el mostrador</b>Sumás los artículos, elegís cómo paga y el stock se descuenta solo.</figcaption>
-      </figure>
-      <figure class="reveal reveal-d2">
-       <img src="/img/contabilidad.webp" width="780" height="1440" loading="lazy" alt="Resumen del mes con ingresos, saldos por cobrar, costos y ganancia">
-       <figcaption><b>Sabés cuánto ganaste</b>Ingresos, repuestos, gastos y ganancia del día y del mes.</figcaption>
-      </figure>
-     </div>
-     <div class="capturas-cta"><a href="/demo" class="btn-primary">Probar la demo</a></div>
-    </div>
-   </section>
-   <!-- FEATURES -->
-   <section id="features">
-    <div class="container">
-     <div class="features-header reveal">
-      <div class="section-label">Funcionalidades</div>
-      <h2 class="section-title">Todo lo que necesita tu taller</h2>
-      <p class="section-desc">Desde el momento en que ingresa un equipo hasta que se lo lleva el cliente — cubrimos cada paso del proceso.</p>
-     </div>
-     <div class="features-grid">
-      <div class="feature-card reveal">
-       <div class="feature-icon">📋</div>
-       <div class="feature-title">Órdenes de Reparación</div>
-       <div class="feature-desc">Cargá cliente, equipo, falla, clave o patrón, precio y seña. En Android con Chrome podés elegir el cliente desde la agenda del celular.</div>
-       <div class="feature-tags">
-        <span class="tag">Numeración auto</span><span class="tag">Agenda del celular</span><span class="tag">Historial</span>
-       </div>
-      </div>
-      <div class="feature-card reveal reveal-d1">
-       <div class="feature-icon">✍️</div>
-       <div class="feature-title">Firma del Cliente</div>
-       <div class="feature-desc">Marcás si el equipo llegó rayado, mojado o no enciende, y el cliente firma con el dedo. Se terminó el “eso no estaba roto”.</div>
-       <div class="feature-tags">
-        <span class="tag">Estado al ingresar</span><span class="tag">Firma en el ticket</span>
-       </div>
-      </div>
-      <div class="feature-card reveal reveal-d2">
-       <div class="feature-icon">🔄</div>
-       <div class="feature-title">Estados en Tiempo Real</div>
-       <div class="feature-desc">Pendiente, en reparación, esperando repuesto, reparado y entregado. Tu cliente mira cómo va desde un link.</div>
-       <div class="feature-tags">
-        <span class="tag">Seguimiento live</span><span class="tag">Link cliente</span><span class="tag">Historial de cambios</span>
-       </div>
-      </div>
-      <div class="feature-card reveal">
-       <div class="feature-icon">📲</div>
-       <div class="feature-title">WhatsApp Integrado</div>
-       <div class="feature-desc">El mensaje ya viene escrito según el estado y lo enviás con un toque. También para avisar a quien no retiró su equipo.</div>
-       <div class="feature-tags">
-        <span class="tag">Mensajes editables</span><span class="tag">Link de seguimiento</span><span class="tag">Equipos olvidados</span>
-       </div>
-      </div>
-      <div class="feature-card reveal reveal-d1">
-       <div class="feature-icon">📦</div>
-       <div class="feature-title">Gestión de Stock</div>
-       <div class="feature-desc">Artículos con foto, precio, costo y código de barras. Se descuentan al vender o reparar, y te avisa si queda poco.</div>
-       <div class="feature-tags">
-        <span class="tag">Foto por artículo</span><span class="tag">Descuento auto</span><span class="tag">Alerta de poco stock</span>
-       </div>
-      </div>
-      <div class="feature-card reveal reveal-d2" id="landing-card-arca" hidden>
-       <div class="feature-icon">🧾</div>
-       <div class="feature-title">Factura de ARCA</div>
-       <div class="feature-desc">Hacé la factura C desde la misma orden, con tu CUIT. Por ahora es solo para monotributistas de Argentina.</div>
-       <div class="feature-tags">
-        <span class="tag">Factura C</span><span class="tag">Nota de crédito</span>
-       </div>
-      </div>
-      <div class="feature-card reveal">
-       <div class="feature-icon">💰</div>
-       <div class="feature-title">Contabilidad Integrada</div>
-       <div class="feature-desc">Señas, saldos, gastos y ganancia neta por día y por mes, en la moneda de tu país. Al cerrar la caja ves si sobra o falta plata.</div>
-       <div class="feature-tags">
-        <span class="tag">Caja del día</span><span class="tag">Gastos</span><span class="tag">Descarga en Excel</span>
-       </div>
-      </div>
-      <div class="feature-card reveal reveal-d1">
-       <div class="feature-icon">🖼️</div>
-       <div class="feature-title">Fotos por Orden</div>
-       <div class="feature-desc">Sacá fotos al recibir el equipo, como prueba de cómo llegó. Se guardan en la nube y no ocupan lugar en tu teléfono.</div>
-       <div class="feature-tags">
-        <span class="tag" id="landing-tag-fotos">5 fotos (mensual) · 15 (anual)</span><span class="tag">Compresión auto</span><span class="tag">Nube separada</span>
-       </div>
-      </div>
-      <div class="feature-card reveal reveal-d2">
-       <div class="feature-icon">📥</div>
-       <div class="feature-title">Importar desde Excel</div>
-       <div class="feature-desc">¿Ya tenés tu stock o tus clientes en una planilla? Subila y listo. Antes de guardar ves qué se va a sumar.</div>
-       <div class="feature-tags">
-        <span class="tag">Stock</span><span class="tag">Clientes</span><span class="tag">Vista previa</span>
-       </div>
-      </div>
-      <div class="feature-card reveal">
-       <div class="feature-icon">🔒</div>
-       <div class="feature-title">Acceso Seguro por Usuario</div>
-       <div class="feature-desc">Cada cuenta tiene su propio usuario y contraseña. Tus datos son tuyos — acceso protegido y privado en todo momento.</div>
-       <div class="feature-tags">
-        <span class="tag">Login seguro</span><span class="tag">Datos privados</span>
-       </div>
-      </div>
-      <div class="feature-card reveal reveal-d1">
-       <div class="feature-icon">📄</div>
-       <div class="feature-title">Tickets PDF con QR</div>
-       <div class="feature-desc">Con tu logo, el estado del equipo y la firma. El cliente escanea el QR y sigue su reparación. Lo imprimís o lo mandás por WhatsApp.</div>
-       <div class="feature-tags">
-        <span class="tag">Logo personalizado</span><span class="tag">QR de seguimiento</span><span class="tag">Compartir por WhatsApp</span>
-       </div>
-      </div>
-      <div class="feature-card reveal reveal-d2">
-       <div class="feature-icon">📝</div>
-       <div class="feature-title">Presupuestos</div>
-       <div class="feature-desc">Tu cliente lo abre desde un link y lo acepta o rechaza con un toque. Te llega un aviso al celular, y con otro toque lo pasás a orden.</div>
-       <div class="feature-tags">
-        <span class="tag">Aceptar por link</span><span class="tag">Aviso al instante</span><span class="tag">PDF descargable</span><span class="tag">Descuentos</span>
-       </div>
-      </div>
-      <div class="feature-card reveal">
-       <div class="feature-icon">⚡</div>
-       <div class="feature-title">Venta Rápida</div>
-       <div class="feature-desc">Vendé desde el mostrador sin crear una orden: varios artículos, descuento, recargo por tarjeta y recibo al instante.</div>
-       <div class="feature-tags">
-        <span class="tag">Carrito multi-ítem</span><span class="tag">Desde stock</span><span class="tag">Comprobante</span>
-       </div>
-      </div>
-      <div class="feature-card reveal reveal-d1">
-       <div class="feature-icon">🏷️</div>
-       <div class="feature-title">Etiqueta para el Equipo</div>
-       <div class="feature-desc">Una etiqueta chica para pegar en el equipo, hecha para impresora térmica. Escaneás el QR y se abre esa orden, sin buscarla.</div>
-       <div class="feature-tags">
-        <span class="tag">Impresora térmica</span><span class="tag">QR del taller</span><span class="tag">Sin la clave a la vista</span>
-       </div>
-      </div>
-      <div class="feature-card reveal reveal-d2">
-       <div class="feature-icon">📡</div>
-       <div class="feature-title">Funciona Sin Internet</div>
-       <div class="feature-desc">Si se corta el wifi seguís cargando órdenes, ventas y entregas. Los cambios se suben solos cuando vuelve la conexión.</div>
-       <div class="feature-tags">
-        <span class="tag">Sync automático</span><span class="tag">Aviso de pendientes</span>
-       </div>
-      </div>
-     </div>
-    </div>
-   </section>
-   <!-- CÓMO FUNCIONA -->
+   <!-- PLANES -->
    <section id="planes">
     <div class="container">
      <div class="planes-header reveal">
@@ -2822,14 +2611,179 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
      </div>
     </div>
    </section>
-   <!-- PLANES -->
+   <!-- CAPTURAS -->
+   <section id="capturas">
+    <div class="container">
+     <div class="features-header reveal">
+      <h2 class="section-title">Así se ve por dentro</h2>
+      <p class="section-desc">Tocá cada parte para ver la pantalla. Los datos son inventados.</p>
+     </div>
+     <div class="visor reveal">
+      <div class="visor-botones">
+       <button type="button" class="visor-btn" aria-pressed="true" onclick="verCaptura(0)"><b class="visor-corto">Seguimiento</b><b class="visor-largo">Tu cliente sigue su equipo</b><span>Abre el link que le mandás por WhatsApp y ve el estado y el saldo.</span></button>
+       <button type="button" class="visor-btn" aria-pressed="false" onclick="verCaptura(1)"><b class="visor-corto">Presupuesto</b><b class="visor-largo">Acepta el presupuesto con un toque</b><span>La respuesta te aparece en el sistema al momento.</span></button>
+       <button type="button" class="visor-btn" aria-pressed="false" onclick="verCaptura(2)"><b class="visor-corto">Firma</b><b class="visor-largo">Firma cuando deja el equipo</b><span>Queda anotado si llegó rayado o mojado, con su firma en el ticket.</span></button>
+       <button type="button" class="visor-btn" aria-pressed="false" onclick="verCaptura(3)"><b class="visor-corto">Stock</b><b class="visor-largo">Tu stock, ordenado</b><span>Con foto, precio y costo. Lo que está por faltar se ve en rojo.</span></button>
+       <button type="button" class="visor-btn" aria-pressed="false" onclick="verCaptura(4)"><b class="visor-corto">Ventas</b><b class="visor-largo">Vendés en el mostrador</b><span>Sumás los artículos, elegís cómo paga y el stock se descuenta solo.</span></button>
+       <button type="button" class="visor-btn" aria-pressed="false" onclick="verCaptura(5)"><b class="visor-corto">Ganancias</b><b class="visor-largo">Sabés cuánto ganaste</b><span>Ingresos, repuestos, gastos y ganancia del día y del mes.</span></button>
+      </div>
+      <div class="visor-fotos">
+       <figure><img src="/img/seguimiento.webp" width="780" height="1440" loading="lazy" alt="Página donde el cliente ve el estado de su reparación y el saldo"><figcaption><b>Tu cliente sigue su equipo</b>Abre el link que le mandás por WhatsApp y ve el estado y el saldo.</figcaption></figure>
+       <figure hidden><img src="/img/presupuesto.webp" width="780" height="1440" loading="lazy" alt="Presupuesto con botones para aceptar o rechazar"><figcaption><b>Acepta el presupuesto con un toque</b>La respuesta te aparece en el sistema al momento.</figcaption></figure>
+       <figure hidden><img src="/img/firma.webp" width="780" height="1440" loading="lazy" alt="Ventana donde el cliente firma con el dedo el estado en que deja el equipo"><figcaption><b>Firma cuando deja el equipo</b>Queda anotado si llegó rayado o mojado, con su firma en el ticket.</figcaption></figure>
+       <figure hidden><img src="/img/stock.webp" width="780" height="1440" loading="lazy" alt="Lista de artículos con cantidad, foto, precio y costo"><figcaption><b>Tu stock, ordenado</b>Con foto, precio y costo. Lo que está por faltar se ve en rojo.</figcaption></figure>
+       <figure hidden><img src="/img/venta.webp" width="780" height="1440" loading="lazy" alt="Venta de mostrador con tres artículos y el total"><figcaption><b>Vendés en el mostrador</b>Sumás los artículos, elegís cómo paga y el stock se descuenta solo.</figcaption></figure>
+       <figure hidden><img src="/img/contabilidad.webp" width="780" height="1440" loading="lazy" alt="Resumen del mes con ingresos, saldos por cobrar, costos y ganancia"><figcaption><b>Sabés cuánto ganaste</b>Ingresos, repuestos, gastos y ganancia del día y del mes.</figcaption></figure>
+      </div>
+     </div>
+     <div class="capturas-cta"><a href="/demo" class="btn-primary">Probar la demo</a></div>
+    </div>
+   </section>
+   <!-- FEATURES -->
+   <section id="features">
+    <div class="container">
+     <div class="features-header reveal">
+      <div class="section-label">Funcionalidades</div>
+      <h2 class="section-title">Todo lo que necesita tu taller</h2>
+      <p class="section-desc">Desde el momento en que ingresa un equipo hasta que se lo lleva el cliente — cubrimos cada paso del proceso.</p>
+     </div>
+     <div class="features-grid">
+      <div class="feature-card reveal">
+       <div class="feature-icon">📋</div>
+       <div class="feature-title">Órdenes de Reparación</div>
+       <div class="feature-desc">Cargá cliente, equipo, falla, clave o patrón, precio y seña. En Android con Chrome podés elegir el cliente desde la agenda del celular.</div>
+       <div class="feature-tags">
+        <span class="tag">Numeración auto</span><span class="tag">Agenda del celular</span><span class="tag">Historial</span>
+       </div>
+      </div>
+      <div class="feature-card reveal reveal-d1">
+       <div class="feature-icon">✍️</div>
+       <div class="feature-title">Firma del Cliente</div>
+       <div class="feature-desc">Marcás si el equipo llegó rayado, mojado o no enciende, y el cliente firma con el dedo. Se terminó el “eso no estaba roto”.</div>
+       <div class="feature-tags">
+        <span class="tag">Estado al ingresar</span><span class="tag">Firma en el ticket</span>
+       </div>
+      </div>
+      <div class="feature-card reveal reveal-d2">
+       <div class="feature-icon">📲</div>
+       <div class="feature-title">WhatsApp Integrado</div>
+       <div class="feature-desc">El mensaje ya viene escrito según el estado y lo enviás con un toque. También para avisar a quien no retiró su equipo.</div>
+       <div class="feature-tags">
+        <span class="tag">Mensajes editables</span><span class="tag">Link de seguimiento</span><span class="tag">Equipos olvidados</span>
+       </div>
+      </div>
+      <div class="feature-card reveal">
+       <div class="feature-icon">📝</div>
+       <div class="feature-title">Presupuestos</div>
+       <div class="feature-desc">Tu cliente lo abre desde un link y lo acepta o rechaza con un toque. Te llega un aviso al celular, y con otro toque lo pasás a orden.</div>
+       <div class="feature-tags">
+        <span class="tag">Aceptar por link</span><span class="tag">Aviso al instante</span><span class="tag">PDF descargable</span><span class="tag">Descuentos</span>
+       </div>
+      </div>
+      <div class="feature-card reveal reveal-d1">
+       <div class="feature-icon">📦</div>
+       <div class="feature-title">Gestión de Stock</div>
+       <div class="feature-desc">Artículos con foto, precio, costo y código de barras. Se descuentan al vender o reparar, y te avisa si queda poco.</div>
+       <div class="feature-tags">
+        <span class="tag">Foto por artículo</span><span class="tag">Descuento auto</span><span class="tag">Alerta de poco stock</span>
+       </div>
+      </div>
+      <div class="feature-card reveal reveal-d2">
+       <div class="feature-icon">💰</div>
+       <div class="feature-title">Contabilidad Integrada</div>
+       <div class="feature-desc">Señas, saldos, gastos y ganancia neta por día y por mes, en la moneda de tu país. Al cerrar la caja ves si sobra o falta plata.</div>
+       <div class="feature-tags">
+        <span class="tag">Caja del día</span><span class="tag">Gastos</span><span class="tag">Descarga en Excel</span>
+       </div>
+      </div>
+     </div>
+     <details class="features-mas">
+      <summary>Ver todas las funciones</summary>
+      <div class="features-grid">
+      <div class="feature-card">
+       <div class="feature-icon">🔄</div>
+       <div class="feature-title">Estados en Tiempo Real</div>
+       <div class="feature-desc">Pendiente, en reparación, esperando repuesto, reparado y entregado. Tu cliente mira cómo va desde un link.</div>
+       <div class="feature-tags">
+        <span class="tag">Seguimiento live</span><span class="tag">Link cliente</span><span class="tag">Historial de cambios</span>
+       </div>
+      </div>
+      <div class="feature-card" id="landing-card-arca" hidden>
+       <div class="feature-icon">🧾</div>
+       <div class="feature-title">Factura de ARCA</div>
+       <div class="feature-desc">Hacé la factura C desde la misma orden, con tu CUIT. Por ahora es solo para monotributistas de Argentina.</div>
+       <div class="feature-tags">
+        <span class="tag">Factura C</span><span class="tag">Nota de crédito</span>
+       </div>
+      </div>
+      <div class="feature-card">
+       <div class="feature-icon">🖼️</div>
+       <div class="feature-title">Fotos por Orden</div>
+       <div class="feature-desc">Sacá fotos al recibir el equipo, como prueba de cómo llegó. Se guardan en la nube y no ocupan lugar en tu teléfono.</div>
+       <div class="feature-tags">
+        <span class="tag" id="landing-tag-fotos">5 fotos (mensual) · 15 (anual)</span><span class="tag">Compresión auto</span><span class="tag">Nube separada</span>
+       </div>
+      </div>
+      <div class="feature-card">
+       <div class="feature-icon">📥</div>
+       <div class="feature-title">Importar desde Excel</div>
+       <div class="feature-desc">¿Ya tenés tu stock o tus clientes en una planilla? Subila y listo. Antes de guardar ves qué se va a sumar.</div>
+       <div class="feature-tags">
+        <span class="tag">Stock</span><span class="tag">Clientes</span><span class="tag">Vista previa</span>
+       </div>
+      </div>
+      <div class="feature-card">
+       <div class="feature-icon">🔒</div>
+       <div class="feature-title">Acceso Seguro por Usuario</div>
+       <div class="feature-desc">Cada cuenta tiene su propio usuario y contraseña. Tus datos son tuyos — acceso protegido y privado en todo momento.</div>
+       <div class="feature-tags">
+        <span class="tag">Login seguro</span><span class="tag">Datos privados</span>
+       </div>
+      </div>
+      <div class="feature-card">
+       <div class="feature-icon">📄</div>
+       <div class="feature-title">Tickets PDF con QR</div>
+       <div class="feature-desc">Con tu logo, el estado del equipo y la firma. El cliente escanea el QR y sigue su reparación. Lo imprimís o lo mandás por WhatsApp.</div>
+       <div class="feature-tags">
+        <span class="tag">Logo personalizado</span><span class="tag">QR de seguimiento</span><span class="tag">Compartir por WhatsApp</span>
+       </div>
+      </div>
+      <div class="feature-card">
+       <div class="feature-icon">⚡</div>
+       <div class="feature-title">Venta Rápida</div>
+       <div class="feature-desc">Vendé desde el mostrador sin crear una orden: varios artículos, descuento, recargo por tarjeta y recibo al instante.</div>
+       <div class="feature-tags">
+        <span class="tag">Carrito multi-ítem</span><span class="tag">Desde stock</span><span class="tag">Comprobante</span>
+       </div>
+      </div>
+      <div class="feature-card">
+       <div class="feature-icon">🏷️</div>
+       <div class="feature-title">Etiqueta para el Equipo</div>
+       <div class="feature-desc">Una etiqueta chica para pegar en el equipo, hecha para impresora térmica. Escaneás el QR y se abre esa orden, sin buscarla.</div>
+       <div class="feature-tags">
+        <span class="tag">Impresora térmica</span><span class="tag">QR del taller</span><span class="tag">Sin la clave a la vista</span>
+       </div>
+      </div>
+      <div class="feature-card">
+       <div class="feature-icon">📡</div>
+       <div class="feature-title">Funciona Sin Internet</div>
+       <div class="feature-desc">Si se corta el wifi seguís cargando órdenes, ventas y entregas. Los cambios se suben solos cuando vuelve la conexión.</div>
+       <div class="feature-tags">
+        <span class="tag">Sync automático</span><span class="tag">Aviso de pendientes</span>
+       </div>
+      </div>
+      </div>
+     </details>
+    </div>
+   </section>
+   <!-- CÓMO FUNCIONA -->
    <section id="como-funciona">
     <div class="container">
-     <div class="how-inner">
-      <div>
+     <div class="features-header">
        <div class="section-label reveal">Cómo funciona</div>
        <h2 class="section-title reveal">Del ingreso a la entrega en pocos clics</h2>
        <p class="section-desc reveal">Sin curvas de aprendizaje. Si sabés usar el celular, ya sabés usar Mi Taller Web.</p>
+     </div>
        <div class="steps">
         <div class="step reveal">
          <div class="step-num">1</div>
@@ -2860,11 +2814,6 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
          </div>
         </div>
        </div>
-      </div>
-      <div class="mockup-wrap reveal">
-       <img class="ticket-captura" src="/img/ticket.webp" width="1100" height="1000" loading="lazy" alt="Ticket en PDF para el cliente, con los datos de la orden, el estado del equipo, el saldo, un código QR y la firma">
-      </div>
-     </div>
     </div>
    </section>
    <!-- FAQ -->
@@ -2954,6 +2903,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const isOpen = item.classList.contains('open');
         document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
         if (!isOpen) item.classList.add('open');
+    }
+
+    // "Así se ve por dentro": una captura por vez
+    function verCaptura(n) {
+        document.querySelectorAll('#capturas .visor-fotos figure').forEach((f, i) => { f.hidden = i !== n; });
+        document.querySelectorAll('#capturas .visor-btn').forEach((b, i) => b.setAttribute('aria-pressed', i === n));
     }
 
     // Scroll reveal (scoped to landing page)
