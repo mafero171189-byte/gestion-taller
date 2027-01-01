@@ -185,7 +185,7 @@
         var datos = {
             usuarios_registrados: {}, perfil_publico: {}, reparaciones_usuarios: {}, reparaciones_archivadas_usuarios: {}, seguimiento_publico: {},
             indices: {}, stock_usuarios: {}, presupuestos_usuarios: {}, gastos_extra_usuarios: {},
-            configuracion: { sistema: { diasPrueba: 15 } }
+            configuracion: {}
         };
         datos.usuarios_registrados[USUARIO] = Object.assign({
             whatsapp: USUARIO, pais: PAIS, estado: 'activo', tipoLicencia: 'permanente', planTipo: 'anual', fechaAlta: fechaHora(haceDias(60, 10)),

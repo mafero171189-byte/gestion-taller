@@ -118,7 +118,7 @@
         <h4>Fotos del equipo</h4>
         <ul>
         <li>Sacá fotos al recibirlo, como prueba del estado en que llegó.</li>
-        <li><b>Cuántas podés subir:</b> <span id="faq-texto-fotos">Depende del plan: <b>2 fotos</b> con licencia de prueba, <b>5</b> con licencia mensual, <b>15</b> con licencia anual. El contador junto al botón de fotos te muestra cuántas llevás en tiempo real.</span></li>
+        <li><b>Cuántas podés subir:</b> <span id="faq-texto-fotos">Depende del plan: <b>2 fotos</b> con el plan gratis, <b>5</b> con licencia mensual, <b>15</b> con licencia anual. El contador junto al botón de fotos te muestra cuántas llevás en tiempo real.</span></li>
         <li><b>Para verlas:</b> tocá 🖼️ en la orden. En el celular podés agrandarlas con dos dedos.</li>
         <li><b>Se borran</b> cuando la orden tiene más de 45 días. Los datos de la orden quedan.</li>
         <li><b>Si no se sube una foto,</b> revisá internet: las fotos necesitan conexión.</li>
@@ -381,7 +381,7 @@
         <ul>
         <li>En la orden, tocá el botón del ticket PDF y después <b>🧾 Factura ARCA</b>.</li>
         <li>Revisá el importe. El DNI del cliente es opcional si es consumidor final y la factura es de menos de $10.000.000.</li>
-        <li><b>Cuántas podés hacer:</b> <span id="faq-texto-facturas">Depende del plan. Con licencia de prueba, hasta 3 por mes. Con licencia mensual, hasta 30 por mes. Con licencia anual, sin límite. Las anuladas no cuentan.</span></li>
+        <li><b>Cuántas podés hacer:</b> <span id="faq-texto-facturas">Depende del plan. Con el plan gratis, hasta 3 por mes. Con licencia mensual, hasta 30 por mes. Con licencia anual, sin límite. Las anuladas no cuentan.</span></li>
         <li><b>Si te equivocaste:</b> una factura no se borra. Tocá <b>Anular esta factura</b> y se hace la nota de crédito.</li>
         <li><b>Si se cortó internet:</b> esperá dos minutos y tocá de nuevo. No se duplica.</li>
         </ul>
@@ -399,8 +399,9 @@
         <div class="faq-content">
         <ul>
         <li><b>Ver tu plan:</b> entrá a <b>💳 Suscripción</b>. Ahí ves el estado, el vencimiento y los días que te quedan.</li>
+        <li><b>Plan gratis:</b> no vence. <span id="faq-texto-ordenes">Podés cargar todas las órdenes que quieras.</span></li>
         <li><b>Pagar o renovar:</b> elegí Mensual o Anual y pagá con <b>Mercado Pago</b> (Argentina) o <b>PayPal</b> (otros países). La licencia se activa sola, sin mandar comprobante.</li>
-        <li><b>Si se vence:</b> aparece "Acceso Denegado" y no podés entrar hasta renovar. Tus datos no se pierden. Tocá <b>💳 Ver planes y pagar</b> en ese mismo cartel.</li>
+        <li><b>Si se vence:</b> seguís con el plan gratis y sus límites. Tus datos no se pierden. Cuando renovás, recuperás los límites del plan pago.</li>
         <li><b>Si pagaste y no se activó:</b> escribinos con el botón de WhatsApp que está al final de esta Ayuda.</li>
         </ul>
         </div>
@@ -413,11 +414,10 @@
         <ul>
         <li><b>Me olvidé la clave:</b> en la pantalla de ingreso tocá <b>🔑 Olvidé mi clave</b> y poné tu WhatsApp. Te llega un enlace al email de recuperación. Revisá también el correo no deseado. Si nunca cargaste un email, escribinos.</li>
         <li><b>Cambiar la clave:</b> en <b>⚙️ Configuración</b>, escribí la nueva y tocá <b>GUARDAR CAMBIOS</b>.</li>
-        <li><b>Usarlo en varios dispositivos:</b> <span id="faq-texto-dispositivos">Depende del plan: con licencia de prueba o mensual, <b>1 dispositivo</b> a la vez. Con licencia anual, <b>hasta 3</b>. Si te conectás en uno de más, se cierra automáticamente la sesión más vieja (no la que recién abriste) para hacerle lugar.</span></li>
+        <li><b>Usarlo en varios dispositivos:</b> <span id="faq-texto-dispositivos">Depende del plan: con el plan gratis o el mensual, <b>1 dispositivo</b> a la vez. Con licencia anual, <b>hasta 3</b>. Si te conectás en uno de más, se cierra automáticamente la sesión más vieja (no la que recién abriste) para hacerle lugar.</span></li>
         </ul>
         <h4>Me aparece "Acceso Denegado"</h4>
         <ul>
-        <li><b>Se venció la licencia:</b> renovala desde el mismo cartel.</li>
         <li><b>Entraron con tu cuenta en otro dispositivo:</b> se cerró la sesión en este. Volvé a ingresar.</li>
         <li><b>La licencia está suspendida:</b> escribinos.</li>
         </ul>
@@ -541,13 +541,15 @@
         const { dispositivos: disp, fotos } = window.LIMITES;
         const plural = (n, s, p) => n === 1 ? s : p;
         const faqDisp = document.getElementById('faq-texto-dispositivos');
-        if (faqDisp) faqDisp.innerHTML = `Depende del plan: con licencia de prueba, ${disp.prueba} ${plural(disp.prueba, 'dispositivo', 'dispositivos')} a la vez. Con licencia mensual, ${disp.mensual}. Con licencia anual, hasta ${disp.anual}. Si te conectás en uno de más, se cierra automáticamente la sesión más vieja (no la que recién abriste) para hacerle lugar.`;
+        if (faqDisp) faqDisp.innerHTML = `Depende del plan: con el plan gratis, ${disp.prueba} ${plural(disp.prueba, 'dispositivo', 'dispositivos')} a la vez. Con licencia mensual, ${disp.mensual}. Con licencia anual, hasta ${disp.anual}. Si te conectás en uno de más, se cierra automáticamente la sesión más vieja (no la que recién abriste) para hacerle lugar.`;
+        const faqOrd = document.getElementById('faq-texto-ordenes'), ord = window.LIMITES.ordenes.prueba;
+        if (faqOrd) faqOrd.textContent = ord < 0 ? 'Podés cargar todas las órdenes que quieras.' : `Podés cargar ${ord} ${plural(ord, 'orden nueva', 'órdenes nuevas')} por mes. Las ventas de mostrador no cuentan.`;
         const faqFotos = document.getElementById('faq-texto-fotos');
-        if (faqFotos) faqFotos.innerHTML = `Depende del plan: <b>${fotos.prueba} ${plural(fotos.prueba, 'foto', 'fotos')}</b> con licencia de prueba, <b>${fotos.mensual}</b> con licencia mensual, <b>${fotos.anual}</b> con licencia anual. El contador junto al botón de fotos te muestra cuántas llevás en tiempo real.`;
+        if (faqFotos) faqFotos.innerHTML = `Depende del plan: <b>${fotos.prueba} ${plural(fotos.prueba, 'foto', 'fotos')}</b> con el plan gratis, <b>${fotos.mensual}</b> con licencia mensual, <b>${fotos.anual}</b> con licencia anual. El contador junto al botón de fotos te muestra cuántas llevás en tiempo real.`;
         const faqStock = document.getElementById('faq-texto-fotos-stock'), fs = window.LIMITES.fotosStock;
-        if (faqStock) faqStock.innerHTML = `Depende del plan: <b>${fs.prueba}</b> con licencia de prueba, <b>${fs.mensual}</b> con licencia mensual, <b>${fs.anual}</b> con licencia anual. Artículos podés cargar todos los que quieras. Si llegás al límite, seguís cargando sin foto y no perdés las que ya tenías.`;
+        if (faqStock) faqStock.innerHTML = `Depende del plan: <b>${fs.prueba}</b> con el plan gratis, <b>${fs.mensual}</b> con licencia mensual, <b>${fs.anual}</b> con licencia anual. Artículos podés cargar todos los que quieras. Si llegás al límite, seguís cargando sin foto y no perdés las que ya tenías.`;
         const faqFact = document.getElementById('faq-texto-facturas');
-        if (faqFact) faqFact.textContent = `Depende del plan. Con licencia de prueba, ${_textoFacturas('prueba')}. Con licencia mensual, ${_textoFacturas('mensual')}. Con licencia anual, ${_textoFacturas('anual')}. Las anuladas no cuentan.`;
+        if (faqFact) faqFact.textContent = `Depende del plan. Con el plan gratis, ${_textoFacturas('prueba')}. Con licencia mensual, ${_textoFacturas('mensual')}. Con licencia anual, ${_textoFacturas('anual')}. Las anuladas no cuentan.`;
     };
 
     window.buscarEnAyuda = buscarEnAyuda;

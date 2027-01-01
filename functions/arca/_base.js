@@ -76,15 +76,17 @@ export const leer = async (ruta, sesion) => {
 // que ser las mismas que LIMITES.facturas de index.html.
 const FACTURAS_POR_PLAN = { prueba: 3, mensual: 30, anual: -1 };
 export async function topeDelPlan(request, usuario) {
-  if (usuario === "Admin") return { plan: "admin", tope: -1, vencida: false };
+  if (usuario === "Admin") return { plan: "admin", tope: -1 };
   const sesion = request.headers.get("Authorization").slice(7);
   try {
     const [tipo, planTipo, vence, cargado] = await Promise.all([leer(`usuarios_registrados/${usuario}/tipoLicencia`, sesion),
       leer(`usuarios_registrados/${usuario}/planTipo`, sesion),
       leer(`usuarios_registrados/${usuario}/fechaExpiracion`, sesion), leer("configuracion/limites/facturas")]);
-    const plan = tipo !== "permanente" ? "prueba" : planTipo === "anual" ? "anual" : "mensual";
+    // "prueba" es el plan gratis. Un plan pago vencido vuelve al gratis, igual que en la app.
+    const vencido = !!vence && vence < Date.now();
+    const plan = tipo !== "permanente" || vencido ? "prueba" : planTipo === "anual" ? "anual" : "mensual";
     const tope = cargado && Number.isInteger(cargado[plan]) ? cargado[plan] : FACTURAS_POR_PLAN[plan];
-    return { plan, tope, vencida: !!vence && vence < Date.now() };
+    return { plan, tope };
   } catch { throw new Aviso("No se pudo comprobar tu plan. Probá de nuevo.", 503); }
 }
 

@@ -120,7 +120,7 @@ const avisoLleno = (tope) => new Aviso(tope ? `Llegaste a las ${tope} facturas d
 async function cupoDe(env, amb, usuario, request) {
   const [p, c] = await Promise.all([topeDelPlan(request, usuario), certDe(env, amb, usuario)]);
   const n = await env.DB.prepare(DEL_MES).bind(...delMes(amb, usuario, c && c.cuit)).first("count(*)");
-  return { plan: p.plan, tope: p.tope, vencida: p.vencida, usadas: n };
+  return { plan: p.plan, tope: p.tope, usadas: n };
 }
 // Para mostrar: si no se puede saber, la pantalla sigue andando sin el contador.
 const cupoVisible = (...a) => cupoDe(...a).catch(() => null);
@@ -163,7 +163,6 @@ const TALLER = {
       if (r) return { comprobante: publico(r), repetida: true };
     }
     const cupo = await cupoDe(env, amb, usuario, request);
-    if (cupo.vencida) throw new Aviso("Tu licencia está vencida. Renovala para seguir facturando.", 403);
     if (lleno(cupo)) throw avisoLleno(cupo.tope);
     const f = await emitir(env, amb, acceso, {
       usuario, orden, cuit: acceso.cuit, pto: t.pto, tipo, concepto: q.venta ? 1 : 3, importe, neto, iva: importe - neto,
