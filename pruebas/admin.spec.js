@@ -93,7 +93,7 @@ test('Licencias: borrar un taller se lleva todos sus datos', async ({ page, tall
 test('Licencias: planes y precios muestran lo guardado y guardan los cambios', async ({ page, taller }) => {
   await taller.datos('configuracion', 'PATCH', {
     limites: { dispositivos: { prueba: 1, mensual: 2, anual: 4 }, fotos: { prueba: 2, mensual: 6, anual: 16 }, facturas: { prueba: 3, mensual: 31, anual: -1 } },
-    sistema: { diasPrueba: 12, planesVisibles: { anual: false } },
+    sistema: { planesVisibles: { anual: false } },
     mp_precio: 15000, paypal_precio: 10, mp_precio_anual: 150000, paypal_precio_anual: 100,
   });
   await taller.ingresarAdmin();
@@ -102,7 +102,7 @@ test('Licencias: planes y precios muestran lo guardado y guardan los cambios', a
   await expect(page.locator('#inputDispMensual')).toHaveValue('2');
   await expect(page.locator('#inputFactMensual')).toHaveValue('31');
   await expect(page.locator('#inputFactAnual')).toHaveValue('');
-  await expect(page.locator('#inputDiasPrueba')).toHaveValue('12');
+  await expect(page.locator('#inputOrdenesPrueba')).toHaveValue('');
   await expect(page.locator('#chkPlanVisibleAnual')).not.toBeChecked();
   await page.fill('#inputFotosMensual', '7');
   // Sin nada guardado, fotos de stock muestra los valores de fábrica.
@@ -112,9 +112,10 @@ test('Licencias: planes y precios muestran lo guardado y guardan los cambios', a
   await page.click('#btnGuardarLimites');
   await expect.poll(() => taller.datos('configuracion/limites/fotos/mensual')).toBe(7);
   expect(await taller.datos('configuracion/limites/fotosStock')).toEqual({ prueba: 20, mensual: 150, anual: 500 });
-  await page.fill('#inputDiasPrueba', '20');
-  await page.click('#btnGuardarDiasPrueba');
-  await expect.poll(() => taller.datos('configuracion/sistema/diasPrueba')).toBe(20);
+  expect(await taller.datos('configuracion/limites/ordenes')).toEqual({ prueba: -1 });
+  await page.fill('#inputOrdenesPrueba', '20');
+  await page.click('#btnGuardarLimites');
+  await expect.poll(() => taller.datos('configuracion/limites/ordenes/prueba')).toBe(20);
 
   await page.click('#licTab-precios');
   await expect(page.locator('#inputPrecioMP')).toHaveValue('15.000');
@@ -299,7 +300,7 @@ test('si falla el archivo del panel, el admin sigue cargando órdenes y se arreg
   cortado = false;
   await ir(page, 'usuarios');
   await expect(filaTaller(page, taller)).toContainText('PERMANENTE · Anual');
-  await expect(page.locator('#inputDiasPrueba')).toHaveValue('12');
+  await expect(page.locator('#inputOrdenesPrueba')).toHaveValue('');
 });
 
 test('Extras: la captura quitada se elimina de la nube recién al guardar', async ({ page, taller }) => {

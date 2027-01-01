@@ -151,16 +151,6 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
       <p class="pf-note">Sirve para que pueda recuperar su clave. Queda fijo: el cliente no lo puede cambiar solo.</p>
       <button onclick="crearLicencia()" class="btn" style="background:var(--success); color:white; padding:12px 20px; width:100%;">ACTIVAR</button>
      </details>
-     <!-- LIBERAR NÚMERO / MAIL BLOQUEADO POR PRUEBA YA USADA -->
-     <details class="pf-card lic-plegable">
-      <summary class="pf-card-title">🔓 Dar otra prueba gratis</summary>
-      <p class="pf-note" style="margin-top:0;">Para alguien que borró su cuenta con la prueba vencida y no puede volver a registrarse. Podés completar uno solo o los dos.</p>
-      <label for="lib-wa">WhatsApp</label>
-      <input type="text" id="lib-wa" placeholder="Ej: 54911..." inputmode="numeric">
-      <label for="lib-email">Email</label>
-      <input type="email" id="lib-email" placeholder="Ej: cliente@gmail.com">
-      <button onclick="liberarPruebaUsada()" class="btn" style="background:var(--navy-900); color:white; padding:12px 20px; width:100%;">🔓 LIBERAR</button>
-     </details>
      <div style="margin-bottom: 15px;">
       <input type="text" id="search-user" placeholder="🔎 Buscar Usuario por WhatsApp..." onkeyup="listarUsuarios()" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--gray-200); box-sizing: border-box;">
      </div>
@@ -192,38 +182,34 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
       <div class="pf-card">
        <div class="pf-card-title">📋 Qué incluye cada plan</div>
        <div class="lic-grilla">
-        <span></span><b class="lic-col">Prueba</b><b class="lic-col">Mensual</b><b class="lic-col">Anual</b>
+        <span></span><b class="lic-col">Gratis</b><b class="lic-col">Mensual</b><b class="lic-col">Anual</b>
+        <div class="lic-fila-t"><b>Órdenes</b><span>nuevas por mes</span></div>
+        <input type="number" inputmode="numeric" id="inputOrdenesPrueba" min="1" max="99999" value="" placeholder="∞" aria-label="Órdenes nuevas por mes, plan Gratis">
+        <span class="lic-col" title="Sin límite">∞</span><span class="lic-col" title="Sin límite">∞</span>
         <div class="lic-fila-t"><b>Dispositivos</b><span>conectados a la vez</span></div>
-        <input type="number" inputmode="numeric" id="inputDispPrueba" min="1" max="50" value="1" aria-label="Dispositivos, plan Prueba">
+        <input type="number" inputmode="numeric" id="inputDispPrueba" min="1" max="50" value="1" aria-label="Dispositivos, plan Gratis">
         <input type="number" inputmode="numeric" id="inputDispMensual" min="1" max="50" value="1" aria-label="Dispositivos, plan Mensual">
         <input type="number" inputmode="numeric" id="inputDispAnual" min="1" max="50" value="3" aria-label="Dispositivos, plan Anual">
         <div class="lic-fila-t"><b>Fotos</b><span>por orden</span></div>
-        <input type="number" inputmode="numeric" id="inputFotosPrueba" min="1" max="100" value="2" aria-label="Fotos, plan Prueba">
+        <input type="number" inputmode="numeric" id="inputFotosPrueba" min="1" max="100" value="2" aria-label="Fotos, plan Gratis">
         <input type="number" inputmode="numeric" id="inputFotosMensual" min="1" max="100" value="5" aria-label="Fotos, plan Mensual">
         <input type="number" inputmode="numeric" id="inputFotosAnual" min="1" max="100" value="15" aria-label="Fotos, plan Anual">
         <div class="lic-fila-t"><b>Fotos de stock</b><span>artículos con foto</span></div>
-        <input type="number" inputmode="numeric" id="inputFotosStockPrueba" min="1" max="5000" value="20" aria-label="Artículos con foto, plan Prueba">
+        <input type="number" inputmode="numeric" id="inputFotosStockPrueba" min="1" max="5000" value="20" aria-label="Artículos con foto, plan Gratis">
         <input type="number" inputmode="numeric" id="inputFotosStockMensual" min="1" max="5000" value="100" aria-label="Artículos con foto, plan Mensual">
         <input type="number" inputmode="numeric" id="inputFotosStockAnual" min="1" max="5000" value="500" aria-label="Artículos con foto, plan Anual">
         <div class="lic-fila-t"><b>Facturas ARCA</b><span>por mes</span></div>
-        <input type="number" inputmode="numeric" id="inputFactPrueba" min="0" max="99999" value="3" placeholder="∞" aria-label="Facturas ARCA, plan Prueba">
+        <input type="number" inputmode="numeric" id="inputFactPrueba" min="0" max="99999" value="3" placeholder="∞" aria-label="Facturas ARCA, plan Gratis">
         <input type="number" inputmode="numeric" id="inputFactMensual" min="0" max="99999" value="30" placeholder="∞" aria-label="Facturas ARCA, plan Mensual">
         <input type="number" inputmode="numeric" id="inputFactAnual" min="0" max="99999" value="" placeholder="∞" aria-label="Facturas ARCA, plan Anual">
        </div>
-       <p class="pf-note" style="margin-top:10px;">En facturas, dejá el campo <b>vacío (∞)</b> para que sea sin límite. Las anuladas no cuentan. En fotos de stock, si bajás el número nadie pierde las que ya cargó. Tu cuenta de admin no tiene límites. A un taller le podés sumar dispositivos con 📱 en la lista.</p>
+       <p class="pf-note" style="margin-top:10px;">Donde dice <b>∞</b> no hay límite: en órdenes y en facturas, dejá el campo vacío para que quede así. Si ponés un tope de órdenes, cuenta desde ese momento y no frena las que ya están cargadas ni las ventas de mostrador. Las facturas anuladas no cuentan. En fotos de stock, si bajás el número nadie pierde las que ya cargó. Tu cuenta de admin no tiene límites. A un taller le podés sumar dispositivos con 📱 en la lista.</p>
        <button type="button" id="btnGuardarLimites" onclick="guardarLimitesPlanes()" class="cf-btn-save">💾 GUARDAR LOS LÍMITES</button>
-      </div>
-      <div class="pf-card">
-       <div class="pf-card-title">⏳ Días de prueba al registrarse</div>
-       <div class="lic-precio">
-        <div class="lic-monto"><input type="number" inputmode="numeric" id="inputDiasPrueba" min="1" max="365" value="15" aria-label="Días de prueba"><span>días</span></div>
-        <button type="button" id="btnGuardarDiasPrueba" onclick="guardarDiasPrueba()" class="btn">💾 GUARDAR</button>
-       </div>
       </div>
       <div class="pf-card">
        <div class="pf-card-title">👁️ Planes que se ven en la página de inicio</div>
        <p class="pf-note" style="margin-top:0;">Si destildás uno, desaparece de la página. Se guarda al instante.</p>
-       <label class="lic-check"><input type="checkbox" id="chkPlanVisiblePrueba" checked onchange="guardarPlanVisible('prueba', this.checked)"> 🧪 Prueba gratuita</label>
+       <label class="lic-check"><input type="checkbox" id="chkPlanVisiblePrueba" checked onchange="guardarPlanVisible('prueba', this.checked)"> 🆓 Plan Gratis</label>
        <label class="lic-check"><input type="checkbox" id="chkPlanVisibleMensual" checked onchange="guardarPlanVisible('mensual', this.checked)"> 📆 Plan Mensual</label>
        <label class="lic-check"><input type="checkbox" id="chkPlanVisibleAnual" checked onchange="guardarPlanVisible('anual', this.checked)"> 📅 Plan Anual</label>
        <label class="lic-check"><input type="checkbox" id="chkPlanVisibleDesktop" checked onchange="guardarPlanVisible('desktop', this.checked)"> 🖥️ Mi Taller Desktop</label>
@@ -493,13 +479,15 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
      <a href="/admin" target="_blank" rel="noopener" style="display:block; text-align:center; padding:11px; border-radius:10px; border:2px solid var(--navy-700); background:var(--navy-900); color:#fff; font-weight:800; font-size:13px; text-decoration:none; margin-bottom:16px;">🛡️ Licencia Virus Killer</a>
      <label style="font-size:11px; font-weight:800; color:var(--gray-600); text-transform:uppercase; display:block; margin-bottom:6px;">Tipo de Licencia</label>
      <div style="display:flex; gap:8px; margin-bottom:16px;">
-      <button id="btnLicPrueba" onclick="seleccionarTipoLic('prueba')" style="flex:1; padding:10px; border-radius:10px; border:2px solid var(--amber-200); background:var(--amber-100); color:var(--amber-800); font-weight:800; cursor:pointer; transition:0.2s; font-size:13px;">🧪 PRUEBA</button>
+      <button id="btnLicPrueba" onclick="seleccionarTipoLic('prueba')" style="flex:1; padding:10px; border-radius:10px; border:2px solid var(--amber-200); background:var(--amber-100); color:var(--amber-800); font-weight:800; cursor:pointer; transition:0.2s; font-size:13px;">🆓 GRATIS</button>
       <button id="btnLicPermanente" onclick="seleccionarTipoLic('permanente')" style="flex:1; padding:10px; border-radius:10px; border:2px solid var(--gray-200); background:var(--green-100); color:var(--green-800); font-weight:800; cursor:pointer; transition:0.2s; font-size:13px;">♾️ PERMANENTE</button>
      </div>
+     <div id="licPlanContainer">
      <label style="font-size:11px; font-weight:800; color:var(--gray-600); text-transform:uppercase; display:block; margin-bottom:6px;">Plan</label>
      <div style="display:flex; gap:8px; margin-bottom:16px;">
       <button id="btnPlanMensual" onclick="seleccionarPlanLic('mensual')" style="flex:1; padding:8px; border-radius:8px; border:2px solid var(--gray-200); background:var(--gray-50); color:var(--gray-600); font-weight:800; cursor:pointer; font-size:12px;">Mensual</button>
       <button id="btnPlanAnual" onclick="seleccionarPlanLic('anual')" style="flex:1; padding:8px; border-radius:8px; border:2px solid var(--gray-200); background:var(--gray-50); color:var(--gray-600); font-weight:800; cursor:pointer; font-size:12px;">Anual</button>
+     </div>
      </div>
      <div id="licFechaContainer" style="margin-bottom:16px;">
       <label style="font-size:11px; font-weight:800; color:var(--gray-600); text-transform:uppercase; display:block; margin-bottom:6px;">Fecha de Vencimiento</label> <input type="date" id="licFechaExp" style="width:100%; padding:10px; border:2px solid var(--gray-200); border-radius:8px; font-size:14px; box-sizing:border-box;">
@@ -803,41 +791,12 @@ window.guardarPlanVisible = function(plan, visible) {
         });
 };
 
-// Admin: borra de cuentas_eliminadas las huellas del número y/o del email para permitir otra prueba
-async function liberarPruebaUsada() {
-    const wa = (document.getElementById('lib-wa').value || '').replace(/\D/g, '');
-    const mail = (document.getElementById('lib-email').value || '').trim().toLowerCase();
-    if (!wa && !mail) { showToast('Poné un número o un email', '#dc2626'); return; }
-    mostrarLoader('Liberando...');
-    try {
-        const hashes = [];
-        if (wa) hashes.push(['número', await _hashCuenta(wa)]);
-        if (mail) hashes.push(['email', await _hashMail(mail)]);
-        const liberados = [], noEstaba = [];
-        for (const [tipo, h] of hashes) {
-            const ref = db.ref('cuentas_eliminadas/' + h);
-            const snap = await ref.once('value');
-            if (snap.exists()) { await ref.remove(); liberados.push(tipo); } else { noEstaba.push(tipo); }
-        }
-        ocultarLoader();
-        if (liberados.length) {
-            showToast('✅ Liberado: ' + liberados.join(' y ') + (noEstaba.length ? ' (el ' + noEstaba.join(' y ') + ' no estaba bloqueado)' : ''), '#16a34a');
-            document.getElementById('lib-wa').value = ''; document.getElementById('lib-email').value = '';
-        } else {
-            showToast('ℹ️ No estaba bloqueado por prueba usada. Si igual no puede registrarse, revisá Authentication → Users en Firebase.', '#d97706');
-        }
-    } catch (e) {
-        ocultarLoader();
-        showToast('Error: ' + (e && (e.message || e.code) || 'fallo'), '#dc2626');
-    }
-}
-
 // ====== PANEL DE ADMIN: USUARIOS, LICENCIAS Y BACKUP ======
 let listadoUsuarios = [];
 // Orden de la tabla de Licencias. 'alta' interpreta el texto de
 // fechaAlta al vuelo (sin guardar nada nuevo en Firebase) para ordenar
-// por fecha de creación; 'licencia' agrupa por estado (vencidas primero,
-// después prueba, permanente mensual, permanente anual, suspendidas al
+// por fecha de creación; 'licencia' agrupa por estado (planes pagos
+// vencidos primero, después gratis, permanente mensual, permanente anual, suspendidas al
 // final); 'vence' ordena por fecha de vencimiento.
 // null = orden original (como llega de Firebase), sin tocar nada.
 // En el celular arranca por vencimiento, con las vencidas arriba.
@@ -845,14 +804,9 @@ let sortColLic = innerWidth < 800 ? 'vence' : null;
 let sortAscLic = true;
 
 function _rankLicencia(u) {
-    const tipoLic = u.tipoLicencia || 'prueba';
-    const expiracion = u.fechaExpiracion || null;
-    const diasRestantes = expiracion ? Math.ceil((expiracion - Date.now()) / (1000*60*60*24)) : null;
-    const estaExpirada = diasRestantes !== null && diasRestantes <= 0;
     if (u.estado === 'suspendido') return 4;
-    if (estaExpirada) return 0;
-    if (tipoLic === 'permanente') return u.planTipo === 'anual' ? 3 : 2;
-    return 1; // prueba activa
+    if (_planPagoVencido(u)) return 0;
+    return { prueba: 1, mensual: 2, anual: 3 }[_planDe(u)];
 }
 
 function ordenarLicencias(col) {
@@ -904,8 +858,7 @@ function crearLicencia() {
         mostrarLoader("Creando licencia...");
         const pwd = Math.random().toString(36).slice(-8);
         const emailFalso = wa + '@mitallerweb.com';
-        const diasDuracion = tipoLicencia === 'prueba' ? (window.DIAS_PRUEBA || 15) : (plan === 'anual' ? 365 : 30);
-        const expiracion = Date.now() + diasDuracion * 24 * 60 * 60 * 1000;
+        const diasDuracion = plan === 'anual' ? 365 : 30;
 
         let cuentaNueva = null;
         Promise.all([
@@ -928,14 +881,14 @@ function crearLicencia() {
                 fechaAlta: _fmtFechaHora(new Date()),
                 estado: "activo",
                 tipoLicencia: tipoLicencia,
-                fechaExpiracion: expiracion,
                 tokenSesion: "",
                 uid: cuentaNueva.uid // cuenta a la que pertenece el taller
             };
-            // planTipo es solo informativo (mensual/anual) y no afecta el
-            // bloqueo por vencimiento, que sigue dependiendo únicamente
-            // de tipoLicencia + fechaExpiracion como siempre.
-            if (tipoLicencia === 'permanente') datosUsuario.planTipo = plan || 'mensual';
+            // El plan gratis ('prueba') no lleva plan ni vencimiento.
+            if (tipoLicencia === 'permanente') {
+                datosUsuario.planTipo = plan || 'mensual';
+                datosUsuario.fechaExpiracion = Date.now() + diasDuracion * 24 * 60 * 60 * 1000;
+            }
             // El email real del cliente se carga ACÁ, al crear la licencia
             // — no lo puede cambiar el cliente después desde Mi Perfil.
             if (emailCliente) datosUsuario.authEmail = emailCliente;
@@ -1087,8 +1040,9 @@ function listarUsuarios() {
         });
     } else if (sortColLic === 'vence') {
         lista = lista.slice().sort((a, b) => {
-            const va = a.fechaExpiracion || 0;
-            const vb = b.fechaExpiracion || 0;
+            // El plan gratis no vence: va siempre al final.
+            const va = a.tipoLicencia === 'permanente' && a.fechaExpiracion, vb = b.tipoLicencia === 'permanente' && b.fechaExpiracion;
+            if (!va || !vb) return (va ? 0 : 1) - (vb ? 0 : 1);
             return sortAscLic ? (va - vb) : (vb - va);
         });
     } else if (sortColLic === 'alta') {
@@ -1116,29 +1070,27 @@ function listarUsuarios() {
     document.getElementById('licOrdenar').value = sortColLic || '';
 
     lista.forEach(u => {
-            const tipoLic = u.tipoLicencia || 'prueba';
-            const expiracion = u.fechaExpiracion || null;
+            const plan = _planDe(u);
+            const expiracion = (u.tipoLicencia === 'permanente' && u.fechaExpiracion) || null;
             const diasRestantes = expiracion ? Math.ceil((expiracion - AHORA) / (1000*60*60*24)) : null;
-            const estaExpirada = diasRestantes !== null && diasRestantes <= 0;
+            const estaExpirada = _planPagoVencido(u);
             const estaSuspendida = u.estado === 'suspendido';
 
             let badgeHtml = '';
             if (estaSuspendida) {
                 badgeHtml = `<span class="badge-licencia lic-suspendida"><span class="solo-pc">⏸️ SUSPENDIDA</span><span class="solo-cel">Suspendida</span></span>`;
-            } else if (estaExpirada) {
-                badgeHtml = `<span class="badge-licencia lic-expirada"><span class="solo-pc">❌ VENCIDA</span><span class="solo-cel">Vencida</span></span>`;
-            } else if (tipoLic === 'permanente') {
-                const planTxt = u.planTipo === 'anual' ? ' · Anual' : ' · Mensual';
-                badgeHtml = `<span class="badge-licencia lic-permanente"><span class="solo-pc">♾️ PERMANENTE${planTxt}</span><span class="solo-cel">${planTxt.slice(3)}</span></span>`;
+            } else if (plan === 'prueba') {
+                badgeHtml = `<span class="badge-licencia ${estaExpirada ? 'lic-expirada' : 'lic-prueba'}"><span class="solo-pc">🆓 GRATIS</span><span class="solo-cel">Gratis</span></span>`;
             } else {
-                badgeHtml = `<span class="badge-licencia lic-prueba"><span class="solo-pc">🧪 PRUEBA</span><span class="solo-cel">Prueba</span></span>`;
+                const planTxt = plan === 'anual' ? ' · Anual' : ' · Mensual';
+                badgeHtml = `<span class="badge-licencia lic-permanente"><span class="solo-pc">♾️ PERMANENTE${planTxt}</span><span class="solo-cel">${planTxt.slice(3)}</span></span>`;
             }
 
             let venceHtml = '';
             if (expiracion) {
                 const fechaExp = new Date(expiracion).toLocaleDateString(_localeActual);
                 if (estaExpirada) {
-                    venceHtml = `<div style="font-size:11px; color:var(--danger); font-weight:700;">Venció el ${fechaExp}</div>`;
+                    venceHtml = `<div style="font-size:11px; color:var(--danger); font-weight:700;">Su plan venció el ${fechaExp}</div>`;
                 } else {
                     const claseD = diasRestantes <= 5 ? 'dias-criticos' : 'dias-restantes';
                     venceHtml = `<div style="font-size:11px;"><span class="solo-cel">Vence el </span>${fechaExp}<span class="solo-cel"> · </span></div><div class="${claseD}">${diasRestantes} día${diasRestantes !== 1 ? 's' : ''} restante${diasRestantes !== 1 ? 's' : ''}</div>`;
@@ -1193,11 +1145,8 @@ function listarUsuarios() {
 // ====== MODAL GESTIÓN DE LICENCIA (ADMIN) ======
 let _licWaActual = null;
 let _licTipoActual = 'prueba';
-// Plan es INDEPENDIENTE de tipoLicencia. tipoLicencia sigue siendo solo
-// 'prueba' | 'permanente' — eso es lo que ya usa toda la lógica de
-// bloqueo por vencimiento en otras partes del código, y no la tocamos para
-// no romper nada. planTipo es solo para que quede registrado qué plan
-// compró el taller (mensual o anual) — se guarda aparte, informativo.
+// tipoLicencia es 'prueba' (el plan gratis, sin vencimiento) o 'permanente' (pago).
+// planTipo dice cuál de los pagos: mensual o anual. Ver _planDe en index.html.
 let _licPlanActual = 'mensual';
 
 function seleccionarPlanLic(plan) {
@@ -1284,11 +1233,11 @@ function cerrarLicenciaModal() {
 let _dispWaActual = null;
 
 function _pintarInfoDispositivos(d) {
-    const tipoLic = d.tipoLicencia || 'prueba';
-    const base = _maxDispositivosPorPlan(tipoLic, d.planTipo);
+    const plan = _planDe(d);
+    const base = _maxDispositivosPorPlan(plan);
     const extra = parseInt(d.dispositivosExtra, 10) || 0;
     const total = base + extra;
-    const planTxt = tipoLic === 'permanente' ? (d.planTipo === 'anual' ? 'Anual' : 'Mensual') : 'Prueba';
+    const planTxt = { prueba: 'Gratis', mensual: 'Mensual', anual: 'Anual' }[plan];
     document.getElementById('dispModalInfo').innerHTML = `
         <div style="font-size:12px; color:var(--gray-600); margin-bottom:6px;">Plan ${planTxt} · base ${base} dispositivo${base !== 1 ? 's' : ''}${extra > 0 ? ' + ' + extra + ' extra' : ''}</div>
         <div style="font-size:28px; font-weight:900; color:#0e7490;">${total}</div>
@@ -1343,25 +1292,19 @@ function seleccionarTipoLic(tipo) {
     _licTipoActual = tipo;
     const btnP = document.getElementById('btnLicPrueba');
     const btnPerm = document.getElementById('btnLicPermanente');
-    const fechaCont = document.getElementById('licFechaContainer');
+    // El plan gratis no tiene plan para elegir ni fecha de vencimiento.
+    ['licPlanContainer', 'licFechaContainer'].forEach(id => { document.getElementById(id).style.display = tipo === 'prueba' ? 'none' : 'block'; });
 
     if (tipo === 'prueba') {
         btnP.style.borderColor    = '#f59e0b';
         btnP.style.boxShadow      = '0 0 0 3px rgba(245,158,11,0.2)';
         btnPerm.style.borderColor = '#e2e8f0';
         btnPerm.style.boxShadow   = 'none';
-        fechaCont.style.display   = 'block';
-        // Default: 15 días desde hoy si el campo está vacío
-        if (!document.getElementById('licFechaExp').value) {
-            const d15 = new Date(Date.now() + (window.DIAS_PRUEBA || 15) * 24 * 60 * 60 * 1000);
-            document.getElementById('licFechaExp').value = d15.toISOString().split('T')[0];
-        }
     } else {
         btnPerm.style.borderColor = '#10b981';
         btnPerm.style.boxShadow   = '0 0 0 3px rgba(16,185,129,0.2)';
         btnP.style.borderColor    = '#e2e8f0';
         btnP.style.boxShadow      = 'none';
-        fechaCont.style.display   = 'block';
         // Default: 30 días desde hoy si el campo está vacío
         if (!document.getElementById('licFechaExp').value) {
             const d30 = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
@@ -1423,8 +1366,6 @@ function guardarLicencia() {
     mostrarLoader('Guardando licencia...');
 
     const updates = { tipoLicencia: _licTipoActual, estado: 'activo' };
-    // El plan (mensual/anual) solo tiene sentido para licencias permanentes,
-    // no para pruebas.
     if (_licTipoActual === 'permanente') updates.planTipo = _licPlanActual;
 
     const inputEmailLic = document.getElementById('licEmailRecuperacion');
@@ -1444,9 +1385,8 @@ function guardarLicencia() {
     }
 
     if (_licTipoActual === 'prueba') {
-        const fechaStr = document.getElementById('licFechaExp').value;
-        if (!fechaStr) { ocultarLoader(); showToast('Elegí una fecha de vencimiento', '#f59e0b'); return; }
-        updates.fechaExpiracion = new Date(fechaStr + 'T23:59:59').getTime();
+        updates.planTipo = null;
+        updates.fechaExpiracion = null;
     } else {
         const fechaStr = document.getElementById('licFechaExp').value;
         if (!fechaStr) { ocultarLoader(); showToast('Elegí una fecha de vencimiento', '#f59e0b'); return; }
@@ -1457,7 +1397,7 @@ function guardarLicencia() {
         .then(() => {
             ocultarLoader();
             cerrarLicenciaModal();
-            const label = _licTipoActual === 'permanente' ? '♾️ PERMANENTE' : '🧪 PRUEBA';
+            const label = _licTipoActual === 'permanente' ? '♾️ PERMANENTE' : '🆓 GRATIS';
             showToast('✅ Licencia actualizada: ' + label, '#059669');
         })
         .catch(err => {
@@ -1863,31 +1803,6 @@ function ejecutarBloqueoTotal() {
     });
 }
 
-function guardarDiasPrueba() {
-    const val = parseInt(document.getElementById('inputDiasPrueba').value, 10);
-    if (!val || val < 1 || val > 365) { showToast('Ingresá un número entre 1 y 365', '#f59e0b'); return; }
-    const btn = document.getElementById('btnGuardarDiasPrueba');
-    if (btn) { btn.disabled = true; btn.textContent = '⏳ Guardando...'; }
-    db.ref('configuracion/sistema/diasPrueba').set(val).then(() => {
-        window.DIAS_PRUEBA = val;
-        const d = val;
-        const faqDias = document.getElementById('faq-texto-dias-prueba');
-        if (faqDias) faqDias.innerHTML = `Al vencer los <b>${d} días</b> de prueba, el sistema se bloquea pero tus datos no se pierden. Podés elegir un plan en cualquier momento y seguir desde donde dejaste.`;
-        const planPeriod = document.getElementById('landing-plan-period');
-        if (planPeriod) planPeriod.textContent = `${d} días con acceso a todo`;
-        const ctaSub = document.getElementById('landing-cta-sub');
-        if (ctaSub) ctaSub.textContent = `Probá Mi Taller Web por ${d} días sin ningún costo. Sin tarjeta. Sin compromiso.`;
-        const regDias = document.getElementById('landing-reg-dias');
-        if (regDias) regDias.textContent = d;
-        if (btn) { btn.disabled = false; btn.textContent = '✅ ¡Guardado!'; }
-        showToast('✅ Días de prueba actualizados a ' + val + ' días', '#059669');
-        setTimeout(() => { if (btn) btn.textContent = '💾 GUARDAR'; }, 3000);
-    }).catch(() => {
-        if (btn) { btn.disabled = false; btn.textContent = '💾 GUARDAR'; }
-        showToast('Error al guardar', '#dc2626');
-    });
-}
-
 // Muestra una de las tres secciones de Licencias.
 function verSeccionLic(cual) {
     ['talleres', 'planes', 'precios'].forEach(k => {
@@ -1908,16 +1823,16 @@ function verSeccionMant(cual) {
 // Guarda juntos los límites de los tres planes. El listener de
 // configuracion/limites actualiza solo todas las pantallas abiertas.
 function guardarLimitesPlanes() {
-    const TODOS = [['Disp', 'dispositivos', 1, 50, 'Dispositivos'], ['Fotos', 'fotos', 1, 100, 'Fotos'], ['FotosStock', 'fotosStock', 1, 5000, 'Fotos de stock'], ['Fact', 'facturas', 0, 99999, 'Facturas']];
+    const TODOS = [['Ordenes', 'ordenes', 1, 99999, 'Órdenes'], ['Disp', 'dispositivos', 1, 50, 'Dispositivos'], ['Fotos', 'fotos', 1, 100, 'Fotos'], ['FotosStock', 'fotosStock', 1, 5000, 'Fotos de stock'], ['Fact', 'facturas', 0, 99999, 'Facturas']];
     const vals = {};
     for (const [pre, clave, min, max, nombre] of TODOS) {
         vals[clave] = {};
-        for (const plan of ['Prueba', 'Mensual', 'Anual']) {
+        for (const plan of clave === 'ordenes' ? ['Prueba'] : ['Prueba', 'Mensual', 'Anual']) {
             const inp = document.getElementById('input' + pre + plan), t = inp.value.trim();
-            const sinLimite = clave === 'facturas' && !t && !inp.validity.badInput;
+            const sinLimite = (clave === 'facturas' || clave === 'ordenes') && !t && !inp.validity.badInput;
             const n = sinLimite ? -1 : /^\d+$/.test(t) ? parseInt(t, 10) : NaN;
             if (!sinLimite && !(n >= min && n <= max)) {
-                showToast(nombre + ', plan ' + plan + ': poné un número entre ' + min + ' y ' + max, '#f59e0b', 3500);
+                showToast(nombre + ', plan ' + (plan === 'Prueba' ? 'Gratis' : plan) + ': poné un número entre ' + min + ' y ' + max, '#f59e0b', 3500);
                 inp.focus();
                 return;
             }
@@ -2756,7 +2671,6 @@ function _ponerCampoAdmin(id, valor) {
 }
 db.ref('configuracion/sistema').on('value', snap => {
     const sys = snap.val() || {};
-    _ponerCampoAdmin('inputDiasPrueba', sys.diasPrueba || 15);
     _ponerCampoAdmin('inputWhatsappSoporte', String(sys.soporteWhatsapp || '5491135654094').replace(/\D/g, ''));
     _ponerCampoAdmin('inputMensajeGlobal', sys.mensajeGlobal || '');
     const visibles = sys.planesVisibles || {};
@@ -2771,6 +2685,7 @@ db.ref('configuracion/sistema').on('value', snap => {
 });
 // window.LIMITES ya trae los valores por defecto: la completa index.html, que escucha antes.
 db.ref('configuracion/limites').on('value', () => {
+    _ponerCampoAdmin('inputOrdenesPrueba', window.LIMITES.ordenes.prueba < 0 ? '' : window.LIMITES.ordenes.prueba);
     ['prueba', 'mensual', 'anual'].forEach(plan => {
         const P = plan.charAt(0).toUpperCase() + plan.slice(1), L = window.LIMITES;
         _ponerCampoAdmin('inputDisp' + P, L.dispositivos[plan]);
