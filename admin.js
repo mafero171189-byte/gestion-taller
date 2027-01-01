@@ -211,6 +211,11 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
        <button type="button" id="btnGuardarLimites" onclick="guardarLimitesPlanes()" class="cf-btn-save">💾 GUARDAR LOS LÍMITES</button>
       </div>
       <div class="pf-card">
+       <div class="pf-card-title">📄 Tu marca en los PDF del plan Gratis</div>
+       <label class="lic-check"><input type="checkbox" id="chkMarcaPDF" checked onchange="guardarMarcaPDF(this.checked)"> Mostrar "Hecho con Mi Taller Web"</label>
+       <p class="pf-note">Sale chiquito al pie de órdenes, recibos, ventas y presupuestos. En los planes pagos y en las facturas de ARCA no aparece. Se guarda al instante.</p>
+      </div>
+      <div class="pf-card">
        <div class="pf-card-title">👁️ Planes que se ven en la página de inicio</div>
        <p class="pf-note" style="margin-top:0;">Si destildás uno, desaparece de la página. Se guarda al instante.</p>
        <label class="lic-check"><input type="checkbox" id="chkPlanVisiblePrueba" checked onchange="guardarPlanVisible('prueba', this.checked)"> 🆓 Plan Gratis</label>
@@ -785,6 +790,15 @@ function _mostrarSugerenciaAnual() {
 }
 
 // ── PLANES VISIBLES EN LA PÁGINA DE INICIO ──────────────────────────────
+window.guardarMarcaPDF = function(mostrar) {
+    db.ref('configuracion/limites/marcaPDF').set(!!mostrar)
+        .then(() => showToast(mostrar ? '✅ Los PDF del plan Gratis llevan tu marca' : 'Los PDF del plan Gratis ya no llevan tu marca', mostrar ? '#059669' : '#6b7280'))
+        .catch(() => {
+            showToast('No se pudo guardar', '#dc2626');
+            document.getElementById('chkMarcaPDF').checked = !mostrar;
+        });
+};
+
 window.guardarPlanVisible = function(plan, visible) {
     db.ref('configuracion/sistema/planesVisibles/' + plan).set(!!visible)
         .then(() => showToast(visible ? '✅ Plan visible en la página de inicio' : '🙈 Plan oculto en la página de inicio', visible ? '#059669' : '#6b7280'))
@@ -2689,6 +2703,7 @@ db.ref('configuracion/sistema').on('value', snap => {
 });
 // window.LIMITES ya trae los valores por defecto: la completa index.html, que escucha antes.
 db.ref('configuracion/limites').on('value', () => {
+    document.getElementById('chkMarcaPDF').checked = window.LIMITES.marcaPDF;
     _ponerCampoAdmin('inputOrdenesPrueba', window.LIMITES.ordenes.prueba < 0 ? '' : window.LIMITES.ordenes.prueba);
     ['prueba', 'mensual', 'anual'].forEach(plan => {
         const P = plan.charAt(0).toUpperCase() + plan.slice(1), L = window.LIMITES;

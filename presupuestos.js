@@ -836,7 +836,7 @@ function _buildPDFPresupuestoCore(p, conf) {
     doc.line(L, y, R, y); y += 6;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(148, 163, 184);
     doc.text('Ante cualquier consulta, comunicate con el taller', C, y, { align: 'center' }); y += 5;
-    doc.text('Presupuesto generado por Mi Taller Web', C, y, { align: 'center' });
+    marcaEnPDF(doc, conf, C, y);
 
     return doc.output('blob');
 }

@@ -4756,7 +4756,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         // Facturas de ARCA por mes; -1 es sin límite. Las controla el servidor (functions/arca/_base.js).
         facturas: { prueba: 3, mensual: 30, anual: -1 },
         // Órdenes nuevas por mes del plan gratis ('prueba'); -1 es sin límite. Los planes pagos no tienen tope.
-        ordenes: { prueba: -1 }
+        ordenes: { prueba: -1 },
+        // Línea "Hecho con Mi Taller Web" en los PDF del plan gratis.
+        marcaPDF: true
     };
     db.ref('configuracion/limites').on('value', snap => {
         const l = snap.val() || {};
@@ -4766,7 +4768,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             fotosStock: Object.assign({ prueba: 20, mensual: 100, anual: 500 }, l.fotosStock || {}),
             articulosStock: Object.assign({ prueba: -1, mensual: -1, anual: -1 }, l.articulosStock || {}),
             facturas: Object.assign({ prueba: 3, mensual: 30, anual: -1 }, l.facturas || {}),
-            ordenes: Object.assign({ prueba: -1 }, l.ordenes || {})
+            ordenes: Object.assign({ prueba: -1 }, l.ordenes || {}),
+            marcaPDF: l.marcaPDF !== false
         };
         _actualizarInformativosLimites();
         if (typeof _actualizarContadorFotos === 'function') _actualizarContadorFotos();
@@ -5887,6 +5890,27 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         cerrarFirma();
         renderIngreso();
     }
+    // "Hecho con Mi Taller Web" al pie de los PDF del plan gratis. Se prende y apaga en Licencias.
+    // En la factura de ARCA no va. El cliente no puede leer el plan: lo sabe por perfil_publico.
+    // costado: a la izquierda y en dos renglones, para cuando el pie de la hoja está ocupado.
+    function marcaEnPDF(doc, conf, x, y, costado) {
+        const gratis = isClientMode ? !!(conf && conf.planGratis) : !isUserAdmin && _miPlan() === 'prueba';
+        if (!gratis || !window.LIMITES.marcaPDF) return;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(120, 120, 120);
+        if (costado) doc.text(['Hecho con Mi Taller Web', 'mitallerweb.pages.dev'], x, y);
+        else doc.text('Hecho con Mi Taller Web · mitallerweb.pages.dev', x, y, { align: 'center' });
+    }
+    // Copia en el perfil público si el taller está en el plan gratis, para los PDF que baja su cliente.
+    let _planGratisPublicado = null;
+    function _publicarPlanGratis() {
+        const gratis = _miPlan() === 'prueba', u = currentUser;
+        if (_planGratisPublicado === u + gratis) return;
+        _planGratisPublicado = u + gratis;
+        const ref = db.ref('perfil_publico/' + u + '/planGratis');
+        ref.once('value').then(s => s.val() === true === gratis ? null : ref.set(gratis || null))
+            .catch(() => { _planGratisPublicado = null; });
+    }
+
     // Dibuja la firma en un PDF de jsPDF, con el renglón y la fecha abajo.
     function firmaEnPDF(doc, ing, x, y, alto) {
         if (!firmaValida(ing && ing.firma)) return;
@@ -7351,6 +7375,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
 
         doc.setFontSize(8); doc.setFont('helvetica','italic'); doc.setTextColor(209,213,219);
         doc.text('Este comprobante no tiene validez fiscal.', pageW / 2, y + 6, { align:'center' });
+        marcaEnPDF(doc, conf, pageW / 2, 291);
 
         return doc;
     }
@@ -7606,6 +7631,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             if (path.length) { const s = pos(path[0]); doc.setDrawColor(30,77,140); doc.setLineWidth(0.4); doc.circle(s.x, s.y, gSize * 0.115 + 0.8, 'S'); }
         }
 
+        // Al pie de la hoja; si el QR y la firma llegan hasta ahí, al costado del QR.
+        function marcaDeCopia(x0, cx, y, alto) {
+            const pie = PAGE_H - 4, lleno = y + alto > pie - 3;
+            marcaEnPDF(doc, conf, lleno ? x0 : cx, lleno ? y + 3 : pie, lleno);
+        }
+
         function renderCopia(ox, w, etiqueta, colorBadge, qrDataUrl) {
             const M = 8;
             const x0 = ox + M;
@@ -7734,6 +7765,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             doc.text(lgar, x0, y);
             y += lgar.length * 3 + 4;   // bajar debajo del texto de garantía
             firmaEnPDF(doc, r.ingreso, xR - 46, y, 22);
+            if (etiqueta !== 'COPIA TALLER') marcaDeCopia(x0, cx, y, 28);
             if (qrDataUrl) {
                 try {
                     const qrSize = 24;
@@ -7855,6 +7887,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             doc.text(lgar, x0, y);
             y += lgar.length * 2.35 + 2.5;
             firmaEnPDF(doc, r.ingreso, xR - 38, y, 18);
+            if (etiqueta !== 'COPIA TALLER') marcaDeCopia(x0, cx, y, 21);
             // QR centrado debajo de la garantía
             if (qrDataUrl) {
                 try {
@@ -9317,11 +9350,13 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 if (window.actualizarCupoFotosStock) window.actualizarCupoFotosStock();
                 _evaluarEstadoLicencia(dataUser);
                 _mostrarAvisoPlan();
+                _publicarPlanGratis();
                 // El listener solo avisa cuando algo cambia en la base. Si el plan vence
                 // con la app abierta, esto muestra el aviso y actualiza los límites.
                 if (!_intervaloChequeoLicencia) {
                     _intervaloChequeoLicencia = setInterval(() => {
                         _mostrarAvisoPlan();
+                        _publicarPlanGratis();
                         _actualizarContadorFotos();
                         if (window.actualizarCupoFotosStock) window.actualizarCupoFotosStock();
                     }, 5 * 60 * 1000);

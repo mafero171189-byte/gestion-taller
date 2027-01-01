@@ -121,6 +121,15 @@ test('Licencias: planes y precios muestran lo guardado y guardan los cambios', a
   await page.click('#btnGuardarLimites');
   await expect.poll(() => taller.datos('configuracion/limites/ordenes/prueba')).toBe(20);
 
+  // La marca en los PDF se guarda al instante y no se pierde al guardar los límites.
+  await expect(page.locator('#chkMarcaPDF')).toBeChecked();
+  await page.uncheck('#chkMarcaPDF');
+  await expect.poll(() => taller.datos('configuracion/limites/marcaPDF')).toBe(false);
+  await page.click('#btnGuardarLimites');
+  await expect(page.locator('#btnGuardarLimites')).toContainText('Guardado');
+  expect(await taller.datos('configuracion/limites/marcaPDF')).toBe(false);
+  await expect(page.locator('#chkMarcaPDF')).not.toBeChecked();
+
   await page.click('#licTab-precios');
   await expect(page.locator('#inputPrecioMP')).toHaveValue('15.000');
   await expect(page.locator('#sugerenciaAnual')).toContainText('30.000');

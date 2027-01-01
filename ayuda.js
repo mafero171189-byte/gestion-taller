@@ -354,7 +354,7 @@
         <h4>👤 Mi Perfil: lo que ve el cliente</h4>
         <ul>
         <li><b>Datos del taller:</b> logo, nombre, descripción, dirección del local, WhatsApp y país. La dirección sale en los PDF. El país define la moneda, las fechas y los números de WhatsApp.</li>
-        <li><b>Documentos:</b> los términos y condiciones que salen en los PDF.</li>
+        <li><b>Documentos:</b> los términos y condiciones que salen en los PDF. Con el plan gratis, al pie puede aparecer "Hecho con Mi Taller Web". En los planes pagos no sale.</li>
         <li><b>Impresión de órdenes:</b> hoja A4, etiqueta o las dos.</li>
         <li><b>Facturación ARCA:</b> solo en Argentina, para hacer facturas oficiales.</li>
         <li><b>Mensajes de WhatsApp:</b> los textos que mandás a tus clientes.</li>
