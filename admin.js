@@ -2427,6 +2427,7 @@ function migrarPerfilesPublicos() {
             const campo = {};
             if (d.nombreTaller !== undefined) campo.nombreTaller = d.nombreTaller;
             if (d.subtitulo !== undefined)    campo.subtitulo    = d.subtitulo;
+            if (d.direccion !== undefined)    campo.direccion    = d.direccion;
             if (d.logo !== undefined)         campo.logo         = d.logo;
             if (d.wappTicket !== undefined)   campo.wappTicket   = d.wappTicket;
             if (d.pais !== undefined)         campo.pais         = d.pais;

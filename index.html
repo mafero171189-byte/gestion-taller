@@ -3498,6 +3498,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <input type="text" id="confNombreTaller" placeholder="Escribí el nombre de tu taller">
        <label>Descripción / Subtítulo</label>
        <input type="text" id="confSubtitulo" placeholder="Ej: Servicio Técnico Celular">
+       <label for="confDireccion">Dirección del local</label>
+       <input type="text" id="confDireccion" style="margin-bottom:4px;" maxlength="90" autocomplete="off" placeholder="Ej: Av. San Martín 1234, Córdoba">
+       <small style="display:block; color:var(--gray-600); font-size:11px; margin-bottom:10px;">Sale en los PDF: orden, recibo, presupuesto y venta. Si la dejás vacía, no aparece.</small>
        <div class="pf-row2">
         <div>
          <label>WhatsApp en ticket</label>
@@ -7225,6 +7228,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         doc.setFontSize(9); doc.setFont('helvetica','normal');
         doc.setTextColor(200,170,230);
         doc.text(tallerSub + (tallerWapp ? '  |  ' + tallerWapp : ''), margen, 25);
+        if (conf.direccion) doc.text(doc.splitTextToSize(conf.direccion, ancho - 30).slice(0, 2), margen, 30.5);
         doc.setFontSize(11); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
         doc.text('RECIBO DE VENTA', pageW - margen, 16, { align:'right' });
         doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(200,170,230);
@@ -7526,6 +7530,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const nombreHeader = conf.nombreTaller || "";
         const subHeader = conf.subtitulo || "";
         const wappHeader = conf.wappTicket || "";
+        const dirHeader = conf.direccion || "";
         const textGarantia = conf.garantia || "";
         const nroLimpio = String(r.orden || '').replace('ORD-', '');
 
@@ -7628,18 +7633,24 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             const contentW = xR - x0;
 
             // Header
-            const hY = 8, hH = 24;
-            doc.setFillColor(26, 42, 58);
-            doc.rect(x0, hY, contentW, hH, 'F');
-            let txtX = x0 + 4;
-            if (conf.logo) { try { doc.addImage(conf.logo, 'PNG', x0 + 3, hY + 2, 20, 20); } catch(e){} txtX = x0 + 27; }
-            doc.setTextColor(255,255,255);
+            const hY = 8;
+            const txtX = x0 + (conf.logo ? 27 : 4);
+            doc.setFont("helvetica","normal"); doc.setFontSize(9);
+            const nDir = dirHeader ? doc.splitTextToSize(dirHeader, xR - txtX - 4).slice(0, 2) : [];
             doc.setFont("helvetica","bold"); doc.setFontSize(15);
             const nName = doc.splitTextToSize(nombreHeader, contentW - (txtX - x0) - (etiqueta ? 42 : 6));
-            let hy = hY + 8;
+            // Con dirección los renglones van un poco más juntos; si igual no entran, el encabezado crece.
+            const paso = nDir.length ? 4 : 4.5;
+            let hy = hY + (nDir.length ? 7 : 8);
+            const hH = nDir.length ? Math.max(24, hy - hY + nName.length * 6 + ((subHeader ? 1 : 0) + nDir.length + (wappHeader ? 1 : 0) - 1) * paso + 2.5) : 24;
+            doc.setFillColor(26, 42, 58);
+            doc.rect(x0, hY, contentW, hH, 'F');
+            if (conf.logo) { try { doc.addImage(conf.logo, 'PNG', x0 + 3, hY + 2, 20, 20); } catch(e){} }
+            doc.setTextColor(255,255,255);
             doc.text(nName, txtX, hy); hy += nName.length * 6;
             doc.setFont("helvetica","normal"); doc.setFontSize(9);
-            if (subHeader) { doc.text(subHeader, txtX, hy); hy += 4.5; }
+            if (subHeader) { doc.text(subHeader, txtX, hy); hy += paso; }
+            nDir.forEach((l) => { doc.text(l, txtX, hy); hy += paso; });
             if (wappHeader) { doc.text("WhatsApp: " + wappHeader, txtX, hy); }
             if (etiqueta) {
                 doc.setFillColor(colorBadge[0], colorBadge[1], colorBadge[2]);
@@ -7767,7 +7778,13 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             let hy = top + 5; doc.text(nName, txtX, hy); hy += nName.length * 4.1;
             doc.setFont("helvetica","normal"); doc.setFontSize(7.5);
             if (subHeader) { doc.text(subHeader, txtX, hy); hy += 3.1; }
-            if (wappHeader) { doc.text("WhatsApp: " + wappHeader, txtX, hy); }
+            // La media hoja no tiene lugar para otro renglón: la dirección va junto al WhatsApp.
+            const contacto = [dirHeader, wappHeader && "WhatsApp: " + wappHeader].filter(Boolean).join("  |  ");
+            if (contacto) {
+                const lugar = xR - txtX - 3, mide = doc.getTextWidth(contacto);
+                if (mide > lugar) doc.setFontSize(7.5 * lugar / mide);
+                doc.text(contacto, txtX, hy);
+            }
             doc.setFillColor(colorBadge[0], colorBadge[1], colorBadge[2]);
             const bw = 40, bh = 6;
             if (doc.roundedRect) doc.roundedRect(xR - bw, top + 2, bw, bh, 1.5, 1.5, 'F'); else doc.rect(xR - bw, top + 2, bw, bh, 'F');
@@ -9501,7 +9518,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                     db.ref('perfil_publico/Admin/nombreTaller').once('value').then(sp => {
                         if (sp.exists()) return;
                         const esp = {};
-                        ['nombreTaller','subtitulo','logo','wappTicket','garantia','pais'].forEach(k => { if (conf[k] !== undefined) esp[k] = conf[k]; });
+                        ['nombreTaller','subtitulo','direccion','logo','wappTicket','garantia','pais'].forEach(k => { if (conf[k] !== undefined) esp[k] = conf[k]; });
                         if (Object.keys(esp).length) return db.ref('perfil_publico/Admin').update(esp);
                     }).catch(() => {});
                 } catch (e) {}
@@ -9881,6 +9898,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             const d = snap.val() || {};
             document.getElementById('confNombreTaller').value = d.nombreTaller || "";
             document.getElementById('confSubtitulo').value = d.subtitulo || "";
+            document.getElementById('confDireccion').value = d.direccion || "";
             document.getElementById('confWappTicket').value = d.wappTicket || "";
             document.getElementById('confGarantia').value = d.garantia || "";
             document.getElementById('confPais').value = d.pais || _paisDeCuenta(currentUser);
@@ -10192,11 +10210,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function updatePassword() {
         const nTaller = document.getElementById('confNombreTaller').value.trim();
         const nSub = document.getElementById('confSubtitulo').value.trim();
+        const nDir = document.getElementById('confDireccion').value.trim();
         const nWapp = document.getElementById('confWappTicket').value.trim();
         const nGarantia = document.getElementById('confGarantia').value.trim();
         const nPais = document.getElementById('confPais').value || 'AR';
         const path = fbPathPerfil();
-        let updates = { nombreTaller: nTaller, subtitulo: nSub, wappTicket: nWapp, garantia: nGarantia, pais: nPais };
+        let updates = { nombreTaller: nTaller, subtitulo: nSub, direccion: nDir, wappTicket: nWapp, garantia: nGarantia, pais: nPais };
         if(logoTemporalBase64 !== null) updates.logo = logoTemporalBase64;
         updates.impresion = {
             modo: document.getElementById('confImpModo').value || 'ambas',
@@ -10217,8 +10236,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         // cliente (sin login) NO pueden leer usuarios_registrados/{wa} entero
         // — ahí vive si pagó, su WhatsApp de login, etc. Así que mantenemos
         // un espejo aparte con solo lo que necesitan mostrar: nombre, logo,
-        // subtítulo y el WhatsApp de contacto del ticket.
-        const perfilPublicoUpdates = { nombreTaller: nTaller, subtitulo: nSub, wappTicket: nWapp, garantia: nGarantia, pais: nPais };
+        // subtítulo, dirección del local y el WhatsApp de contacto del ticket.
+        const perfilPublicoUpdates = { nombreTaller: nTaller, subtitulo: nSub, direccion: nDir, wappTicket: nWapp, garantia: nGarantia, pais: nPais };
         if (updates.logo !== undefined) perfilPublicoUpdates.logo = updates.logo;
 
         mostrarLoader("Guardando Perfil...");

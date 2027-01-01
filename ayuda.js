@@ -64,7 +64,7 @@
         <div class="faq-content">
         <p>Con estos cuatro pasos ya podés trabajar:</p>
         <ol>
-        <li><b>Completá los datos de tu taller</b> en <b>👤 Mi Perfil</b>: nombre, logo, WhatsApp y país. Salen en los tickets y en los mensajes.</li>
+        <li><b>Completá los datos de tu taller</b> en <b>👤 Mi Perfil</b>: nombre, logo, dirección, WhatsApp y país. Salen en los tickets y en los mensajes.</li>
         <li><b>Cargá un email de recuperación</b> en <b>⚙️ Configuración</b>. Es lo que te permite entrar si te olvidás la clave.</li>
         <li><b>Cargá tu stock.</b> Si lo tenés en una planilla, usá <b>📥 Importar Excel</b>, en Stock. Para traer también tus clientes: <button type="button" class="btn-importar" onclick="abrirImportador('clientes')" style="margin-top:6px;">📥 Importar clientes desde Excel</button></li>
         <li><b>Registrá tu primera orden</b> en <b>Gestión</b> y tocá 📄 para ver el ticket.</li>
@@ -213,7 +213,7 @@
         </ul>
         <h4>Personalizar el ticket</h4>
         <ul>
-        <li>El nombre, el logo, el WhatsApp y los términos y condiciones salen de <b>👤 Mi Perfil</b>.</li>
+        <li>El nombre, el logo, la dirección, el WhatsApp y los términos y condiciones salen de <b>👤 Mi Perfil</b>.</li>
         <li><b>Si no aparece el logo,</b> volvé a cargarlo en JPG o PNG y tocá <b>GUARDAR</b>.</li>
         </ul>
         </div>
@@ -352,7 +352,7 @@
         <div class="faq-content">
         <h4>👤 Mi Perfil: lo que ve el cliente</h4>
         <ul>
-        <li><b>Datos del taller:</b> logo, nombre, descripción, WhatsApp y país. El país define la moneda, las fechas y los números de WhatsApp.</li>
+        <li><b>Datos del taller:</b> logo, nombre, descripción, dirección del local, WhatsApp y país. La dirección sale en los PDF. El país define la moneda, las fechas y los números de WhatsApp.</li>
         <li><b>Documentos:</b> los términos y condiciones que salen en los PDF.</li>
         <li><b>Impresión de órdenes:</b> hoja A4, etiqueta o las dos.</li>
         <li><b>Facturación ARCA:</b> solo en Argentina, para hacer facturas oficiales.</li>

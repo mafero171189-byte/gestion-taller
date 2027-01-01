@@ -181,7 +181,7 @@
             gastos['-0gasto' + (i + 1)] = { concepto: g[0], monto: $(g[1]), fecha: dos(d.getDate()) + '/' + dos(d.getMonth() + 1) + '/' + d.getFullYear(), metodo: 'Transferencia', ts: d.getTime() };
         });
 
-        var perfil = { nombreTaller: 'Taller Demo', subtitulo: 'Reparación de celulares', garantia: 'Garantía de 30 días sobre el repuesto y la mano de obra.' };
+        var perfil = { nombreTaller: 'Taller Demo', subtitulo: 'Reparación de celulares', direccion: 'Av. San Martín 1234', garantia: 'Garantía de 30 días sobre el repuesto y la mano de obra.' };
         var datos = {
             usuarios_registrados: {}, perfil_publico: {}, reparaciones_usuarios: {}, reparaciones_archivadas_usuarios: {}, seguimiento_publico: {},
             indices: {}, stock_usuarios: {}, presupuestos_usuarios: {}, gastos_extra_usuarios: {},
