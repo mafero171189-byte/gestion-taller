@@ -2519,7 +2519,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <li>Estados y seguimiento</li>
         <li>WhatsApp integrado</li>
         <li id="landing-li-fotos-prueba">Hasta 2 fotos por orden</li>
-        <li>Stock sin límite de artículos, con escáner de barras</li>
+        <li id="landing-li-stock-prueba">Stock sin límite de artículos, con escáner de barras</li>
         <li id="landing-li-fotosstock-prueba">Hasta 20 artículos del stock con foto</li>
         <li>Presupuestos con PDF y aceptación por link</li>
         <li>Venta Rápida de mostrador</li>
@@ -2549,6 +2549,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <li>Soporte técnico</li>
         <li>Actualizaciones incluidas</li>
         <li><b id="landing-li-fotos-mensual">Hasta 5 fotos por orden</b></li>
+        <li id="landing-li-stock-mensual" hidden></li>
         <li><b id="landing-li-fotosstock-mensual">Hasta 100 artículos del stock con foto</b></li>
         <li id="landing-li-disp-mensual">1 dispositivo conectado</li>
         <li id="landing-li-fact-mensual" hidden></li>
@@ -2573,6 +2574,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         <li><b>Precio congelado por 12 meses</b></li>
         <li><b>Sin renovaciones mes a mes</b></li>
         <li><b id="landing-li-fotos-anual">Hasta 15 fotos por orden</b></li>
+        <li id="landing-li-stock-anual" hidden></li>
         <li><b id="landing-li-fotosstock-anual">Hasta 500 artículos del stock con foto</b></li>
         <li><b id="landing-li-disp-anual">Hasta 3 dispositivos a la vez</b></li>
         <li id="landing-li-fact-anual" hidden></li>
@@ -4747,7 +4749,9 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     window.LIMITES = {
         dispositivos: { prueba: 1, mensual: 1, anual: 3 },
         fotos: { prueba: 2, mensual: 5, anual: 15 },
-        // Artículos del stock que pueden tener foto. La cantidad de artículos no tiene límite.
+        // Artículos que se pueden tener cargados en el stock; -1 es sin límite.
+        articulosStock: { prueba: -1, mensual: -1, anual: -1 },
+        // Artículos del stock que pueden tener foto.
         fotosStock: { prueba: 20, mensual: 100, anual: 500 },
         // Facturas de ARCA por mes; -1 es sin límite. Las controla el servidor (functions/arca/_base.js).
         facturas: { prueba: 3, mensual: 30, anual: -1 },
@@ -4760,6 +4764,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             dispositivos: Object.assign({ prueba: 1, mensual: 1, anual: 3 }, l.dispositivos || {}),
             fotos: Object.assign({ prueba: 2, mensual: 5, anual: 15 }, l.fotos || {}),
             fotosStock: Object.assign({ prueba: 20, mensual: 100, anual: 500 }, l.fotosStock || {}),
+            articulosStock: Object.assign({ prueba: -1, mensual: -1, anual: -1 }, l.articulosStock || {}),
             facturas: Object.assign({ prueba: 3, mensual: 30, anual: -1 }, l.facturas || {}),
             ordenes: Object.assign({ prueba: -1 }, l.ordenes || {})
         };
@@ -4800,6 +4805,10 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         ['prueba', 'mensual', 'anual'].forEach(plan => {
             const li = document.getElementById('landing-li-fotosstock-' + plan);
             if (li) li.innerText = _textoFotosStock(plan);
+            const liStock = document.getElementById('landing-li-stock-' + plan);
+            liStock.innerText = _textoArticulosStock(plan) + (plan === 'prueba' ? ', con escáner de barras' : '');
+            // En los planes pagos solo hace falta si algún plan tiene tope.
+            liStock.hidden = plan !== 'prueba' && !_hayTopeArticulos();
         });
 
         const tagFotos = document.getElementById('landing-tag-fotos');
@@ -4845,6 +4854,12 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function _textoFotosStock(plan) {
         const n = window.LIMITES.fotosStock[plan];
         return `Hasta ${n} ${n === 1 ? 'artículo' : 'artículos'} del stock con foto`;
+    }
+
+    const _hayTopeArticulos = () => Object.values(window.LIMITES.articulosStock).some(n => n >= 0);
+    function _textoArticulosStock(plan) {
+        const n = window.LIMITES.articulosStock[plan];
+        return n < 0 ? 'Stock sin límite de artículos' : `Hasta ${n} ${n === 1 ? 'artículo' : 'artículos'} en el stock`;
     }
 
     function _textoFacturas(plan) {
@@ -8439,6 +8454,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
                 'Soporte técnico'
             ];
         }
+        if (_hayTopeArticulos()) items.splice(-2, 0, _textoArticulosStock(plan).replace(/\d+ artículos?|sin límite/, '<b>$&</b>'));
         items.splice(-2, 0, _textoFotosStock(plan).replace(/\d+ artículos?/, '<b>$&</b>'));
         if (_paisDeCuenta(currentUser) === 'AR' && window.LIMITES.facturas) items.splice(-1, 0, 'Factura ARCA para monotributistas: <b>' + _textoFacturas(plan) + '</b>');
         box.innerHTML = '<div class="ti">Qué incluye el plan ' + (plan === 'anual' ? 'Anual' : 'Mensual') + '</div><ul>' +
@@ -14336,6 +14352,17 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const { tope, usadas } = _cupoOrdenes();
         if (tope < 0) return;
         db.ref('usuarios_registrados/' + currentUser + '/ordenesMes').set({ mes: _mesActual(), n: usadas + 1 }).catch(() => {});
+    }
+
+    // Tope de artículos cargados en el stock. Lo usan stock.js e importar.js.
+    function _maxArticulosStock() {
+        const n = isUserAdmin ? -1 : window.LIMITES.articulosStock[_miPlan()];
+        return n < 0 ? Infinity : n;
+    }
+    function _avisoStockLleno() {
+        const max = _maxArticulosStock(), anual = window.LIMITES.articulosStock.anual;
+        return `Tu plan permite ${max} ${max === 1 ? 'artículo' : 'artículos'} en el stock y ya llegaste. Los que tenés los podés seguir usando y editando.` +
+            (anual < 0 ? ' Con el plan Anual no hay límite.' : anual > max ? ` Con el plan Anual son ${anual}.` : '');
     }
 
     // Tope de artículos del stock con foto, con el mismo criterio. Lo usa stock.js.

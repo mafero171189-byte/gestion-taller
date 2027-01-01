@@ -11,6 +11,7 @@ const CLAVE = 'clave-de-prueba';
 const LIBRERIAS = {
   'jspdf.umd.min.js': 'jspdf/dist/jspdf.umd.min.js',
   'qrcode.min.js': 'qrcodejs/qrcode.min.js',
+  'xlsx.full.min.js': 'xlsx/dist/xlsx.full.min.js',
   'pdf.min.js': 'pdfjs-dist/build/pdf.min.js',
   'pdf.worker.min.js': 'pdfjs-dist/build/pdf.worker.min.js',
 };

@@ -16,6 +16,8 @@
         .stock-barra .btn-main { flex: 1; margin: 0; }
         .stock-barra .btn-importar { flex-shrink: 0; margin: 0; }
         @media (min-width: 600px) { .stock-barra .btn-main { flex: 0 1 260px; } }
+        #stockCupo { margin: -5px 0 12px; font-size: 13px; font-weight: 600; color: var(--gray-600); }
+        body.dark-mode #stockCupo { color: var(--slate-200); }
         #stock-form-grid[hidden] { display: none !important; }
         /* Lista: una ficha por artículo, con la cantidad a la izquierda */
         .stock-filtros { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-family: 'Outfit', sans-serif; }
@@ -150,6 +152,7 @@
       <button type="button" id="btnNuevoStock" class="btn btn-main" onclick="nuevoStock()">➕ AGREGAR ARTÍCULO</button>
       <button type="button" onclick="abrirImportador('stock')" class="btn-importar">📥 Importar Excel</button>
      </div>
+     <p id="stockCupo" hidden></p>
      <div class="form-grid" id="stock-form-grid" hidden>
       <input type="hidden" id="stockId">
       <input type="hidden" id="stockMinimo">
@@ -253,15 +256,21 @@
     }
     function avisoSinLugar() {
         const max = _maxFotosStock(), anual = window.LIMITES.fotosStock.anual;
-        return `Tu plan permite ${max} ${max === 1 ? 'artículo' : 'artículos'} con foto y ya llegaste. Podés seguir cargando artículos sin foto.` +
+        return `Tu plan permite ${max} ${max === 1 ? 'artículo' : 'artículos'} con foto y ya llegaste.` + (hayLugarParaArticulo() ? ' Podés seguir cargando artículos sin foto.' : '') +
             (anual > max ? ` Con el plan Anual son ${anual}.` : '');
     }
+    // Cuántos artículos se pueden cargar según el plan (_maxArticulosStock, en index.html).
+    // Si ya hay de más, no se pierde ninguno: solo no se pueden sumar nuevos.
+    const hayLugarParaArticulo = () => stockData.length < _maxArticulosStock();
     function pedirFotoStock(campo) {
         const id = campo.startsWith('ficha') ? fichaStockDe : document.getElementById('stockId').value;
         if (!hayLugarParaFoto(id)) { showToast(avisoSinLugar(), "#f59e0b", 7000); return; }
         document.getElementById(campo).click();
     }
     function actualizarCupoFotosStock() {
+        const max = _maxArticulosStock(), total = document.getElementById('stockCupo');
+        total.hidden = max === Infinity;
+        total.textContent = total.hidden ? '' : `${stockData.length} de ${max} ${max === 1 ? 'artículo' : 'artículos'} de tu plan`;
         const cupo = textoCupoFotos();
         document.getElementById('stockFotoCupo').textContent = cupo && '· ' + cupo;
         if (fichaStockDe) dibujarFichaStock();
@@ -288,6 +297,7 @@
         const codigo = (document.getElementById('stockCodigo').value || '').trim();
 
         if(!n || isNaN(c)) { showToast("Nombre y cantidad requeridos", "#dc2626"); return; }
+        if (!id && !hayLugarParaArticulo()) { showToast(_avisoStockLleno(), '#f59e0b', 8000); return; }
 
         let foto = fotoStock, avisoFoto = '';
         if (foto.startsWith('data:') && !hayLugarParaFoto(id)) {
@@ -372,7 +382,11 @@
         document.getElementById('btnNuevoStock').style.display = ver ? 'none' : '';
         actualizarCupoFotosStock();
     }
-    function nuevoStock() { verFormStock(true); document.getElementById('stockNombre').focus(); }
+    function nuevoStock() {
+        if (!hayLugarParaArticulo()) { showToast(_avisoStockLleno(), '#f59e0b', 8000); return; }
+        verFormStock(true);
+        document.getElementById('stockNombre').focus();
+    }
     function cerrarFormStock() { limpiarStock(); verFormStock(false); renderStock(); }
 
     function editarStock(id) {

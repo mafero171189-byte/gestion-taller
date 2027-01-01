@@ -109,9 +109,13 @@ test('Licencias: planes y precios muestran lo guardado y guardan los cambios', a
   await expect(page.locator('#inputFotosStockPrueba')).toHaveValue('20');
   await expect(page.locator('#inputFotosStockAnual')).toHaveValue('500');
   await page.fill('#inputFotosStockMensual', '150');
+  // Productos en stock: vacío es sin límite.
+  await expect(page.locator('#inputArtStockPrueba')).toHaveValue('');
+  await page.fill('#inputArtStockPrueba', '50');
   await page.click('#btnGuardarLimites');
   await expect.poll(() => taller.datos('configuracion/limites/fotos/mensual')).toBe(7);
   expect(await taller.datos('configuracion/limites/fotosStock')).toEqual({ prueba: 20, mensual: 150, anual: 500 });
+  expect(await taller.datos('configuracion/limites/articulosStock')).toEqual({ prueba: 50, mensual: -1, anual: -1 });
   expect(await taller.datos('configuracion/limites/ordenes')).toEqual({ prueba: -1 });
   await page.fill('#inputOrdenesPrueba', '20');
   await page.click('#btnGuardarLimites');
