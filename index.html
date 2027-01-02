@@ -2544,7 +2544,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <div class="plan-divider"></div>
        <ul class="plan-features">
         <li>Todo lo del plan Gratis</li>
-        <li><b>Órdenes de reparación sin límite</b></li>
+        <li><b id="landing-li-ordenes-mensual">Órdenes de reparación sin límite</b></li>
         <li>Acceso total todo el mes</li>
         <li>Acceso a nuevas funciones</li>
         <li>Soporte técnico</li>
@@ -2571,7 +2571,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
        <div class="plan-divider"></div>
        <ul class="plan-features">
         <li>Todo lo del plan Mensual</li>
-        <li><b>Órdenes de reparación sin límite</b></li>
+        <li><b id="landing-li-ordenes-anual">Órdenes de reparación sin límite</b></li>
         <li>Actualizaciones incluidas</li>
         <li><b>Precio congelado por 12 meses</b></li>
         <li><b>Sin renovaciones mes a mes</b></li>
@@ -4757,8 +4757,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         fotosStock: { prueba: 20, mensual: 100, anual: 500 },
         // Facturas de ARCA por mes; -1 es sin límite. Las controla el servidor (functions/arca/_base.js).
         facturas: { prueba: 3, mensual: 30, anual: -1 },
-        // Órdenes nuevas por mes del plan gratis ('prueba'); -1 es sin límite. Los planes pagos no tienen tope.
-        ordenes: { prueba: -1 },
+        // Órdenes nuevas por mes; -1 es sin límite.
+        ordenes: { prueba: -1, mensual: -1, anual: -1 },
         // Línea "Hecho con Mi Taller Web" en los PDF del plan gratis.
         marcaPDF: true
     };
@@ -4770,7 +4770,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
             fotosStock: Object.assign({ prueba: 20, mensual: 100, anual: 500 }, l.fotosStock || {}),
             articulosStock: Object.assign({ prueba: -1, mensual: -1, anual: -1 }, l.articulosStock || {}),
             facturas: Object.assign({ prueba: 3, mensual: 30, anual: -1 }, l.facturas || {}),
-            ordenes: Object.assign({ prueba: -1 }, l.ordenes || {}),
+            ordenes: Object.assign({ prueba: -1, mensual: -1, anual: -1 }, l.ordenes || {}),
             marcaPDF: l.marcaPDF !== false
         };
         _actualizarInformativosLimites();
@@ -4793,9 +4793,8 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         const liFotosPrueba = document.getElementById('landing-li-fotos-prueba');
         if (liFotosPrueba) liFotosPrueba.innerText = `Hasta ${fotos.prueba} ${plural(fotos.prueba, 'foto', 'fotos')} por orden`;
 
-        const topeOrdenes = L.ordenes.prueba;
-        const textoOrdenes = topeOrdenes < 0 ? 'Órdenes de reparación sin límite' : `Hasta ${topeOrdenes} ${plural(topeOrdenes, 'orden nueva', 'órdenes nuevas')} por mes`;
-        ['landing-li-ordenes-prueba', 'reg-ordenes'].forEach(id => { document.getElementById(id).innerText = textoOrdenes; });
+        ['prueba', 'mensual', 'anual'].forEach(plan => { document.getElementById('landing-li-ordenes-' + plan).innerText = _textoOrdenes(plan); });
+        document.getElementById('reg-ordenes').innerText = _textoOrdenes('prueba');
 
         const liDispMensual = document.getElementById('landing-li-disp-mensual');
         if (liDispMensual) liDispMensual.innerText = `${disp.mensual} ${plural(disp.mensual, 'dispositivo conectado', 'dispositivos conectados')}`;
@@ -4859,6 +4858,11 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
     function _textoFotosStock(plan) {
         const n = window.LIMITES.fotosStock[plan];
         return `Hasta ${n} ${n === 1 ? 'artículo' : 'artículos'} del stock con foto`;
+    }
+
+    function _textoOrdenes(plan) {
+        const n = window.LIMITES.ordenes[plan];
+        return n < 0 ? 'Órdenes de reparación sin límite' : `Hasta ${n} ${n === 1 ? 'orden nueva' : 'órdenes nuevas'} por mes`;
     }
 
     const _hayTopeArticulos = () => Object.values(window.LIMITES.articulosStock).some(n => n >= 0);
@@ -8473,7 +8477,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         if (plan === 'anual') {
             items = [
                 '<b>Todo lo del plan Mensual</b>',
-                'Órdenes de reparación <b>sin límite</b>',
+                _textoOrdenes(plan).replace(/\d+ órdenes nuevas|\d+ orden nueva|sin límite/, '<b>$&</b>'),
                 '<b>Precio congelado por 12 meses</b>',
                 '<b>Sin renovaciones</b> mes a mes: un solo pago',
                 'Hasta <b>' + fotos + ' ' + pl(fotos, 'foto', 'fotos') + '</b> por orden',
@@ -8483,7 +8487,7 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         } else {
             items = [
                 'Acceso total todo el mes',
-                'Órdenes de reparación <b>sin límite</b>',
+                _textoOrdenes(plan).replace(/\d+ órdenes nuevas|\d+ orden nueva|sin límite/, '<b>$&</b>'),
                 'Stock con escáner, presupuestos con PDF, venta rápida, contabilidad y tickets',
                 'Hasta <b>' + fotos + ' ' + pl(fotos, 'foto', 'fotos') + '</b> por orden',
                 '<b>' + disp + ' ' + pl(disp, 'dispositivo conectado', 'dispositivos conectados') + '</b>',
@@ -14373,18 +14377,21 @@ body.dark-mode #btn-top-lupa.activo { background: var(--purple-700); }
         return window.LIMITES.fotos[_miPlan()];
     }
 
-    // Tope de órdenes nuevas por mes del plan gratis. Sin tope (como viene de fábrica) no anota
+    // Tope de órdenes nuevas por mes según el plan. Sin tope (como viene de fábrica) no anota
     // nada. Con tope, cada alta suma uno en la ficha del taller. Las ventas de mostrador no cuentan.
     const _mesActual = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
     function _cupoOrdenes() {
-        const tope = isUserAdmin || _miPlan() !== 'prueba' ? -1 : window.LIMITES.ordenes.prueba;
+        const tope = isUserAdmin ? -1 : window.LIMITES.ordenes[_miPlan()];
         const c = (_miFicha && _miFicha.ordenesMes) || {};
         return { tope, usadas: c.mes === _mesActual() ? c.n : 0 };
     }
     function _hayLugarParaOrden() {
         const { tope, usadas } = _cupoOrdenes();
         if (tope < 0 || usadas < tope) return true;
-        showToast(`Llegaste a ${tope === 1 ? 'la orden nueva' : 'las ' + tope + ' órdenes nuevas'} por mes del plan gratis. Las que ya tenés las podés seguir usando. Para cargar más, pasá a un plan pago en Suscripción.`, '#f59e0b', 8000);
+        // Solo se ofrece cambiar de plan si alguno de los pagos permite más.
+        const plan = _miPlan(), O = window.LIMITES.ordenes, permiteMas = ['mensual', 'anual'].some(p => p !== plan && (O[p] < 0 || O[p] > tope));
+        showToast(`Llegaste a ${tope === 1 ? 'la orden nueva' : 'las ' + tope + ' órdenes nuevas'} por mes del plan ${{ prueba: 'gratis', mensual: 'Mensual', anual: 'Anual' }[plan]}. Las que ya tenés las podés seguir usando. ` +
+            (permiteMas ? 'Para cargar más, mirá los planes en Suscripción.' : 'El mes que viene podés cargar más.'), '#f59e0b', 8000);
         return false;
     }
     function _contarOrdenNueva() {

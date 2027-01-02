@@ -400,7 +400,8 @@
         <div class="faq-content">
         <ul>
         <li><b>Ver tu plan:</b> entrá a <b>💳 Suscripción</b>. Ahí ves el estado, el vencimiento y los días que te quedan.</li>
-        <li><b>Plan gratis:</b> no vence. <span id="faq-texto-ordenes">Podés cargar todas las órdenes que quieras.</span></li>
+        <li><b>Plan gratis:</b> no vence.</li>
+        <li><b>Órdenes que podés cargar:</b> <span id="faq-texto-ordenes">todas las que quieras, en cualquier plan.</span></li>
         <li><b>Pagar o renovar:</b> elegí Mensual o Anual y pagá con <b>Mercado Pago</b> (Argentina) o <b>PayPal</b> (otros países). La licencia se activa sola, sin mandar comprobante.</li>
         <li><b>Si se vence:</b> seguís con el plan gratis y sus límites. Tus datos no se pierden. Cuando renovás, recuperás los límites del plan pago.</li>
         <li><b>Si pagaste y no se activó:</b> escribinos con el botón de WhatsApp que está al final de esta Ayuda.</li>
@@ -543,8 +544,10 @@
         const plural = (n, s, p) => n === 1 ? s : p;
         const faqDisp = document.getElementById('faq-texto-dispositivos');
         if (faqDisp) faqDisp.innerHTML = `Depende del plan: con el plan gratis, ${disp.prueba} ${plural(disp.prueba, 'dispositivo', 'dispositivos')} a la vez. Con licencia mensual, ${disp.mensual}. Con licencia anual, hasta ${disp.anual}. Si te conectás en uno de más, se cierra automáticamente la sesión más vieja (no la que recién abriste) para hacerle lugar.`;
-        const faqOrd = document.getElementById('faq-texto-ordenes'), ord = window.LIMITES.ordenes.prueba;
-        if (faqOrd) faqOrd.textContent = ord < 0 ? 'Podés cargar todas las órdenes que quieras.' : `Podés cargar ${ord} ${plural(ord, 'orden nueva', 'órdenes nuevas')} por mes. Las ventas de mostrador no cuentan. Con los planes Mensual y Anual no hay límite.`;
+        const faqOrd = document.getElementById('faq-texto-ordenes'), ords = window.LIMITES.ordenes;
+        const cuantas = (p) => ords[p] < 0 ? 'sin límite' : `hasta ${ords[p]} ${plural(ords[p], 'nueva', 'nuevas')} por mes`;
+        if (faqOrd) faqOrd.textContent = ['prueba', 'mensual', 'anual'].every(p => ords[p] < 0) ? 'todas las que quieras, en cualquier plan.'
+            : `con el plan gratis, ${cuantas('prueba')}. Con el mensual, ${cuantas('mensual')}. Con el anual, ${cuantas('anual')}. Las ventas de mostrador no cuentan.`;
         const faqFotos = document.getElementById('faq-texto-fotos');
         if (faqFotos) faqFotos.innerHTML = `Depende del plan: <b>${fotos.prueba} ${plural(fotos.prueba, 'foto', 'fotos')}</b> con el plan gratis, <b>${fotos.mensual}</b> con licencia mensual, <b>${fotos.anual}</b> con licencia anual. El contador junto al botón de fotos te muestra cuántas llevás en tiempo real.`;
         const faqStock = document.getElementById('faq-texto-fotos-stock'), fs = window.LIMITES.fotosStock;
