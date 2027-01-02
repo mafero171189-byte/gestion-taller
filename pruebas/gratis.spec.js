@@ -120,3 +120,25 @@ test('con tope en el gratis, la portada y Suscripción dicen que Mensual y Anual
     await expect(modal.locator('#sbIncluye')).toContainText('Órdenes de reparación sin límite');
   }
 });
+
+test('un tope en los planes pagos se ve en la portada, Suscripción y Ayuda, y frena las órdenes nuevas', async ({ page, taller }) => {
+  await taller.datos('configuracion/limites/ordenes', 'PUT', { prueba: 10, mensual: 1, anual: 300 });
+  await ficha(taller, { planTipo: 'mensual' });
+  await page.goto('https://mitallerweb.pages.dev/');
+  await expect(page.locator('#landing-li-ordenes-mensual')).toHaveText('Hasta 1 orden nueva por mes');
+  await expect(page.locator('#landing-li-ordenes-anual')).toHaveText('Hasta 300 órdenes nuevas por mes');
+  await taller.ingresar();
+  await taller.cargarOrden(orden(1));
+  await expect.poll(() => taller.datos(`usuarios_registrados/${taller.wa}/ordenesMes/n`)).toBe(1);
+  await expect(page.locator('#global-loader')).toBeHidden();
+  for (const [campo, valor] of Object.entries(orden(2))) await page.fill('#' + campo, valor);
+  await page.locator('#btnSubmit:visible, #btnSubmitMobile:visible').click();
+  await expect(page.getByText('por mes del plan Mensual')).toContainText('mirá los planes en Suscripción');
+  expect(Object.keys(await taller.datos('reparaciones_usuarios/' + taller.wa)).length).toBe(1);
+
+  const modal = await suscripcion(page);
+  await page.evaluate(() => seleccionarPlanPago('anual'));
+  await expect(modal.locator('#sbIncluye')).toContainText('Hasta 300 órdenes nuevas por mes');
+  await page.evaluate(() => { cerrarModalPagoMP(); showPage('ayuda'); });
+  await expect(page.locator('#faq-texto-ordenes')).toContainText('Con el mensual, hasta 1 nueva por mes. Con el anual, hasta 300 nuevas por mes');
+});

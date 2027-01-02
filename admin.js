@@ -185,7 +185,8 @@ body.dark-mode .lic-fila-t b, body.dark-mode .lic-check, body.dark-mode .lic-tab
         <span></span><b class="lic-col">Gratis</b><b class="lic-col">Mensual</b><b class="lic-col">Anual</b>
         <div class="lic-fila-t"><b>Órdenes</b><span>nuevas por mes</span></div>
         <input type="number" inputmode="numeric" id="inputOrdenesPrueba" min="1" max="99999" value="" placeholder="∞" aria-label="Órdenes nuevas por mes, plan Gratis">
-        <span class="lic-col" title="Sin límite">∞</span><span class="lic-col" title="Sin límite">∞</span>
+        <input type="number" inputmode="numeric" id="inputOrdenesMensual" min="1" max="99999" value="" placeholder="∞" aria-label="Órdenes nuevas por mes, plan Mensual">
+        <input type="number" inputmode="numeric" id="inputOrdenesAnual" min="1" max="99999" value="" placeholder="∞" aria-label="Órdenes nuevas por mes, plan Anual">
         <div class="lic-fila-t"><b>Dispositivos</b><span>conectados a la vez</span></div>
         <input type="number" inputmode="numeric" id="inputDispPrueba" min="1" max="50" value="1" aria-label="Dispositivos, plan Gratis">
         <input type="number" inputmode="numeric" id="inputDispMensual" min="1" max="50" value="1" aria-label="Dispositivos, plan Mensual">
@@ -1845,7 +1846,7 @@ function guardarLimitesPlanes() {
     const vals = {};
     for (const [pre, clave, min, max, nombre] of TODOS) {
         vals[clave] = {};
-        for (const plan of clave === 'ordenes' ? ['Prueba'] : ['Prueba', 'Mensual', 'Anual']) {
+        for (const plan of ['Prueba', 'Mensual', 'Anual']) {
             const inp = document.getElementById('input' + pre + plan), t = inp.value.trim();
             const sinLimite = ['facturas', 'ordenes', 'articulosStock'].includes(clave) && !t && !inp.validity.badInput;
             const n = sinLimite ? -1 : /^\d+$/.test(t) ? parseInt(t, 10) : NaN;
@@ -2704,11 +2705,11 @@ db.ref('configuracion/sistema').on('value', snap => {
 // window.LIMITES ya trae los valores por defecto: la completa index.html, que escucha antes.
 db.ref('configuracion/limites').on('value', () => {
     document.getElementById('chkMarcaPDF').checked = window.LIMITES.marcaPDF;
-    _ponerCampoAdmin('inputOrdenesPrueba', window.LIMITES.ordenes.prueba < 0 ? '' : window.LIMITES.ordenes.prueba);
     ['prueba', 'mensual', 'anual'].forEach(plan => {
         const P = plan.charAt(0).toUpperCase() + plan.slice(1), L = window.LIMITES;
         _ponerCampoAdmin('inputDisp' + P, L.dispositivos[plan]);
         _ponerCampoAdmin('inputFotos' + P, L.fotos[plan]);
+        _ponerCampoAdmin('inputOrdenes' + P, L.ordenes[plan] < 0 ? '' : L.ordenes[plan]);
         _ponerCampoAdmin('inputArtStock' + P, L.articulosStock[plan] < 0 ? '' : L.articulosStock[plan]);
         _ponerCampoAdmin('inputFotosStock' + P, L.fotosStock[plan]);
         _ponerCampoAdmin('inputFact' + P, L.facturas[plan] < 0 ? '' : L.facturas[plan]);

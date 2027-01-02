@@ -116,10 +116,16 @@ test('Licencias: planes y precios muestran lo guardado y guardan los cambios', a
   await expect.poll(() => taller.datos('configuracion/limites/fotos/mensual')).toBe(7);
   expect(await taller.datos('configuracion/limites/fotosStock')).toEqual({ prueba: 20, mensual: 150, anual: 500 });
   expect(await taller.datos('configuracion/limites/articulosStock')).toEqual({ prueba: 50, mensual: -1, anual: -1 });
-  expect(await taller.datos('configuracion/limites/ordenes')).toEqual({ prueba: -1 });
+  expect(await taller.datos('configuracion/limites/ordenes')).toEqual({ prueba: -1, mensual: -1, anual: -1 });
   await page.fill('#inputOrdenesPrueba', '20');
   await page.click('#btnGuardarLimites');
   await expect.poll(() => taller.datos('configuracion/limites/ordenes/prueba')).toBe(20);
+  // Cada plan tiene su tope, y vaciar el campo lo deja otra vez sin límite.
+  await page.fill('#inputOrdenesPrueba', '');
+  await page.fill('#inputOrdenesMensual', '100');
+  await page.fill('#inputOrdenesAnual', '300');
+  await page.click('#btnGuardarLimites');
+  await expect.poll(() => taller.datos('configuracion/limites/ordenes')).toEqual({ prueba: -1, mensual: 100, anual: 300 });
 
   // La marca en los PDF se guarda al instante y no se pierde al guardar los límites.
   await expect(page.locator('#chkMarcaPDF')).toBeChecked();
