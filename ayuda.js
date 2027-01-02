@@ -544,7 +544,7 @@
         const faqDisp = document.getElementById('faq-texto-dispositivos');
         if (faqDisp) faqDisp.innerHTML = `Depende del plan: con el plan gratis, ${disp.prueba} ${plural(disp.prueba, 'dispositivo', 'dispositivos')} a la vez. Con licencia mensual, ${disp.mensual}. Con licencia anual, hasta ${disp.anual}. Si te conectás en uno de más, se cierra automáticamente la sesión más vieja (no la que recién abriste) para hacerle lugar.`;
         const faqOrd = document.getElementById('faq-texto-ordenes'), ord = window.LIMITES.ordenes.prueba;
-        if (faqOrd) faqOrd.textContent = ord < 0 ? 'Podés cargar todas las órdenes que quieras.' : `Podés cargar ${ord} ${plural(ord, 'orden nueva', 'órdenes nuevas')} por mes. Las ventas de mostrador no cuentan.`;
+        if (faqOrd) faqOrd.textContent = ord < 0 ? 'Podés cargar todas las órdenes que quieras.' : `Podés cargar ${ord} ${plural(ord, 'orden nueva', 'órdenes nuevas')} por mes. Las ventas de mostrador no cuentan. Con los planes Mensual y Anual no hay límite.`;
         const faqFotos = document.getElementById('faq-texto-fotos');
         if (faqFotos) faqFotos.innerHTML = `Depende del plan: <b>${fotos.prueba} ${plural(fotos.prueba, 'foto', 'fotos')}</b> con el plan gratis, <b>${fotos.mensual}</b> con licencia mensual, <b>${fotos.anual}</b> con licencia anual. El contador junto al botón de fotos te muestra cuántas llevás en tiempo real.`;
         const faqStock = document.getElementById('faq-texto-fotos-stock'), fs = window.LIMITES.fotosStock;

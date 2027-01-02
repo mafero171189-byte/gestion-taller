@@ -107,3 +107,16 @@ test('Licencias: pasar un taller a Gratis le saca el plan y el vencimiento', asy
   const d = await taller.datos('usuarios_registrados/' + taller.wa);
   expect([d.tipoLicencia, d.planTipo, d.fechaExpiracion]).toEqual(['prueba', undefined, undefined]);
 });
+
+test('con tope en el gratis, la portada y Suscripción dicen que Mensual y Anual no tienen límite de órdenes', async ({ page, taller }) => {
+  await taller.datos('configuracion/limites/ordenes', 'PUT', { prueba: 10 });
+  await page.goto('https://mitallerweb.pages.dev/');
+  await expect(page.locator('#landing-plan-prueba')).toContainText('Hasta 10 órdenes nuevas por mes');
+  for (const plan of ['mensual', 'anual']) await expect(page.locator('#landing-plan-' + plan)).toContainText('Órdenes de reparación sin límite');
+  await taller.ingresar();
+  const modal = await suscripcion(page);
+  for (const plan of ['mensual', 'anual']) {
+    await page.evaluate((p) => seleccionarPlanPago(p), plan);
+    await expect(modal.locator('#sbIncluye')).toContainText('Órdenes de reparación sin límite');
+  }
+});
